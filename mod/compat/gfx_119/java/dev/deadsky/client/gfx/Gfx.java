@@ -73,6 +73,8 @@ public final class Gfx {
         return new ButtonWidget(x, y, w, h, Text.literal(label), b -> action.run());
     }
 
+    private static boolean brandingBroken = false;
+
     public static void registerHud() {
         HudRenderCallback.EVENT.register((matrices, tickDelta) -> ModuleManager.renderHud(new Gfx(matrices)));
     }
@@ -84,12 +86,20 @@ public final class Gfx {
         }
         ScreenEvents.afterRender(screen).register((scr, matrices, mx, my, d) -> {
             Gfx g = new Gfx(matrices);
+            if (brandingBroken) {
+                return;
+            }
             g.push();
-            g.translate(scr.width / 2f, 6f);
-            g.scale(2f, 2f);
-            g.drawCenteredTextWithShadow(MinecraftClient.getInstance().textRenderer, "DeadSky Client", 0, 0,
-                    0xFF000000 | Rainbow.rgb(0f));
-            g.pop();
+            try {
+                g.translate(scr.width / 2f, 6f);
+                g.scale(2f, 2f);
+                g.drawCenteredTextWithShadow(MinecraftClient.getInstance().textRenderer, "DeadSky Client", 0, 0,
+                        0xFF000000 | Rainbow.rgb(0f));
+            } catch (Throwable t) {
+                brandingBroken = true;
+            } finally {
+                g.pop();
+            }
         });
     }
 }

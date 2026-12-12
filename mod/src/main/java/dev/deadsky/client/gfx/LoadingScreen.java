@@ -10,7 +10,25 @@ public final class LoadingScreen {
     private LoadingScreen() {
     }
 
+    private static boolean broken = false;
+
+    /** Sicher: bei jedem Fehler wird der eigene Ladebildschirm abgeschaltet, nie das Spiel blockiert. */
     public static void draw(Gfx g) {
+        if (broken) {
+            return;
+        }
+        try {
+            if (start != 0L && System.currentTimeMillis() - start > 90_000L) {
+                broken = true;
+                return;
+            }
+            paint(g);
+        } catch (Throwable t) {
+            broken = true;
+        }
+    }
+
+    private static void paint(Gfx g) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (start == 0L) {
             start = System.currentTimeMillis();
@@ -21,10 +39,13 @@ public final class LoadingScreen {
         float p = Math.min(0.95f, 1f - (float) Math.exp(-t / 2500.0));
         g.fill(0, 0, w, h, 0xFF0B0820);
         g.push();
-        g.translate(w / 2f, h / 2f - 30f);
-        g.scale(3f, 3f);
-        g.drawCenteredTextWithShadow(mc.textRenderer, "DeadSky Client", 0, 0, 0xFF000000 | Rainbow.rgb(0f));
-        g.pop();
+        try {
+            g.translate(w / 2f, h / 2f - 30f);
+            g.scale(3f, 3f);
+            g.drawCenteredTextWithShadow(mc.textRenderer, "DeadSky Client", 0, 0, 0xFF000000 | Rainbow.rgb(0f));
+        } finally {
+            g.pop();
+        }
         g.drawCenteredTextWithShadow(mc.textRenderer, "Wird geladen ...", w / 2, h / 2 + 4, 0xFF8A86B0);
         int bw = Math.min(260, w - 40), bx = (w - bw) / 2, by = h / 2 + 24;
         g.fill(bx - 1, by - 1, bx + bw + 1, by + 9, 0xFF3A3560);
