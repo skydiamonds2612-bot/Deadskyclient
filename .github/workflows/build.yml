@@ -7,6 +7,9 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: DeadSky Build
@@ -20,21 +23,30 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: '21'
 
       - name: Python einrichten
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Mod kompilieren
+      - name: Gradle Wrapper erstellen, falls er fehlt
         working-directory: mod
         run: |
+          if [ ! -f gradlew ]; then
+            sudo apt-get update
+            sudo apt-get install -y gradle
+            gradle wrapper
+          fi
           chmod +x gradlew
-          ./gradlew build
+
+      - name: Mod kompilieren
+        working-directory: mod
+        run: ./gradlew build
 
       - name: Mod-Dateien speichern
         uses: actions/upload-artifact@v4
         with:
           name: DeadSky-Mod
           path: mod/build/libs/*.jar
+          if-no-files-found: error
