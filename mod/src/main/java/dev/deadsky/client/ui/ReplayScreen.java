@@ -64,7 +64,7 @@ public class ReplayScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mx, int my, float delta) {
-        renderBackground(ctx, mx, my, delta);
+        ctx.fill(0, 0, width, height, 0xB0000000);
         int cx = width / 2;
         ctx.fill(cx - 170, 20, cx + 170, height - 40, 0xE00B0820);
         ctx.drawCenteredTextWithShadow(textRenderer, "DeadSky Replay", cx, 30, 0xFF000000 | Rainbow.rgb(0f));

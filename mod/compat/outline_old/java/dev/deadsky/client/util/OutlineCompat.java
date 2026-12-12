@@ -18,6 +18,6 @@ public final class OutlineCompat {
         double x = o.blockPos().getX() - o.cameraX();
         double y = o.blockPos().getY() - o.cameraY();
         double z = o.blockPos().getZ() - o.cameraZ();
-        WorldRenderer.drawShapeOutline(ctx.matrixStack(), vc, shape, x, y, z, c[0], c[1], c[2], 1.0f);
+        WorldRenderer.drawShapeOutline(ctx.matrixStack(), vc, shape, x, y, z, c[0], c[1], c[2], 1.0f, true);
     }
 }
