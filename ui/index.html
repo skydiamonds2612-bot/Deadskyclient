@@ -117,7 +117,8 @@ label.f{display:block;color:var(--muted);font-size:12px;font-weight:650;margin:0
 /* ---------- Mods ---------- */
 .tools{display:flex;gap:10px;margin:16px 0}
 .tools .input{flex:1}
-.mini{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
+.mini{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-weight:800;color:#fff;flex:none;position:relative;overflow:hidden}
+.mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#1b1735}
 .stat{font-variant-numeric:tabular-nums;color:var(--faint);font-size:12px}
 
 /* ---------- Freunde ---------- */
@@ -269,6 +270,7 @@ async function api(path,body){
 function toast(msg,kind){const t=document.createElement('div');t.className='toast '+(kind||'');t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),kind==='bad'?7000:3800)}
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
 const avatar=(n,cls='avatar')=>`<div class="${cls}" style="background:linear-gradient(135deg,hsl(${hue(n)} 70% 55%),hsl(${(hue(n)+50)%360} 70% 42%))">${esc((n||'?')[0].toUpperCase())}</div>`;
+const modIcon=(n,url)=>{const a=avatar(n,'mini');return url&&/^https:\/\//.test(url)?a.replace(/<\/div>$/,`<img src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div>`):a};
 const fmt=n=>Number(n||0).toLocaleString('de-DE');
 
 let S=null, logN=0, page='home', versionsFor=null;
@@ -405,12 +407,12 @@ async function searchMods(){
   const r=await api(`mods/search?source=${modTab}&mc=${encodeURIComponent(mc)}&q=${encodeURIComponent($('#modQ').value)}`);
   if(!r.ok){$('#modList').innerHTML=`<div class="empty">${esc(r.error)}</div>`;return}
   hits=r.hits;hits._tab=modTab;
-  $('#modList').innerHTML=hits.length?hits.map((h,i)=>`<div class="item">${avatar(h.title,'mini')}<div class="grow"><b>${esc(h.title)} <span class="muted small" style="font-weight:500">von ${esc(h.author)}</span></b><span class="d">${esc(h.desc)}</span></div><span class="stat">${fmt(h.downloads)} ↓</span>${h.installed?'<button class="btn sm" disabled>Installiert ✓</button>':`<button class="btn primary sm" data-act="install" data-i="${i}">Installieren</button>`}</div>`).join(''):'<div class="empty">Keine Treffer für diese Version.</div>';
+  $('#modList').innerHTML=hits.length?hits.map((h,i)=>`<div class="item">${modIcon(h.title,h.icon)}<div class="grow"><b>${esc(h.title)} <span class="muted small" style="font-weight:500">von ${esc(h.author)}</span></b><span class="d">${esc(h.desc)}</span></div><span class="stat">${fmt(h.downloads)} ↓</span>${h.installed?'<button class="btn sm" disabled>Installiert ✓</button>':`<button class="btn primary sm" data-act="install" data-i="${i}">Installieren</button>`}</div>`).join(''):'<div class="empty">Keine Treffer für diese Version.</div>';
 }
 async function loadInstalled(){
   const mc=$('#ver').value;const r=await api('mods/installed?mc='+encodeURIComponent(mc));
   if(!r.ok){$('#modList').innerHTML=`<div class="empty">${esc(r.error)}</div>`;return}
-  $('#modList').innerHTML=r.mods.length?r.mods.map(m=>`<div class="item">${avatar(m.title||m.file,'mini')}<div class="grow"><b>${esc(m.title||m.file)}</b><span class="d mono">${esc(m.file)}</span></div><span class="tag">${esc(m.source)}</span><button class="btn danger sm" data-act="remove" data-f="${esc(m.file)}">Entfernen</button></div>`).join(''):'<div class="empty">Noch keine Mods installiert.</div>';
+  $('#modList').innerHTML=r.mods.length?r.mods.map(m=>`<div class="item">${modIcon(m.title||m.file,m.icon)}<div class="grow"><b>${esc(m.title||m.file)}</b><span class="d mono">${esc(m.file)}</span></div><span class="tag">${esc(m.source)}</span>${m.locked?'<span class="tag">Fest eingebaut</span>':`<button class="btn danger sm" data-act="remove" data-f="${esc(m.file)}">Entfernen</button>`}</div>`).join(''):'<div class="empty">Noch keine Mods installiert.</div>';
 }
 $('#modGo').onclick=searchMods;$('#modQ').onkeydown=e=>{if(e.key==='Enter')searchMods()};
 $('#cfSave').onclick=async()=>{await saveCfg({cf_key:$('#cfKey').value});toast('Key gespeichert.','good');modsEnter()};

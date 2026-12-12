@@ -441,7 +441,7 @@ def mr_search(query, mc):
     r = fetch_json(f"{MODRINTH}/search?" + urllib.parse.urlencode(params))
     return [{"source": "modrinth", "id": h["project_id"], "title": h["title"],
              "author": h.get("author", ""), "desc": h.get("description", ""),
-             "downloads": h.get("downloads", 0),
+             "downloads": h.get("downloads", 0), "icon": h.get("icon_url") or "",
              "page": f"https://modrinth.com/mod/{h.get('slug', h['project_id'])}"} for h in r["hits"]]
 
 
@@ -482,6 +482,7 @@ def cf_search(query, mc, key):
     return [{"source": "curseforge", "id": m["id"], "title": m["name"],
              "author": ", ".join(a["name"] for a in m.get("authors", [])),
              "desc": m.get("summary", ""), "downloads": int(m.get("downloadCount", 0)),
+             "icon": (m.get("logo") or {}).get("thumbnailUrl") or "",
              "page": m.get("links", {}).get("websiteUrl", "")} for m in r["data"]]
 
 
@@ -550,7 +551,8 @@ def install_mod(hit, mc, mods: Path, key, log, top=True, seen=None):
         if (m.get("source"), str(m.get("id"))) == sid and old != fn:
             (mods / old).unlink(missing_ok=True)
             del meta[old]
-    meta[fn] = {"source": hit["source"], "id": hit["id"], "title": hit.get("title", fn)}
+    meta[fn] = {"source": hit["source"], "id": hit["id"], "title": hit.get("title", fn),
+                "icon": str(hit.get("icon") or "")[:300]}
     meta_save(mods, meta)
     log(f"Installiert: {fn}")
 
@@ -612,17 +614,42 @@ def install_bundled_mods(mc, mods: Path, log):
     meta_save(mods, meta)
 
 
+def is_deadsky_jar(fn: str) -> bool:
+    return os.path.basename(fn).startswith("deadsky-client-")
+
+
 def list_installed(mods: Path):
+    """DeadSky-Mod steht immer ganz oben, danach der Rest."""
     meta = meta_load(mods)
     out = []
     for p in sorted(mods.glob("*.jar")) if mods.is_dir() else []:
         m = meta.get(p.name, {})
-        out.append((p.name, m.get("title", ""), m.get("source", "manuell")))
-    return out
+        out.append((p.name, m.get("title", ""), m.get("source", "manuell"), m.get("icon", "")))
+    return sorted(out, key=lambda x: (not is_deadsky_jar(x[0]), x[0].lower()))
+
+
+_BASE_TRIED = set()
+
+
+def ensure_base_mods(mc, mods: Path, key, log):
+    """Als Erstes: Fabric API und die DeadSky-Mod, damit sie immer vorhanden sind."""
+    mods.mkdir(parents=True, exist_ok=True)
+    try:
+        if not is_installed(mods, meta_load(mods), "modrinth", MR_FABRIC_API) and (mc, str(mods)) not in _BASE_TRIED:
+            _BASE_TRIED.add((mc, str(mods)))
+            install_mod({"source": "modrinth", "id": MR_FABRIC_API, "title": "Fabric API"}, mc, mods, key, log)
+    except Exception as e:  # noqa: BLE001
+        log(f"Fabric API konnte nicht installiert werden: {e}")
+    try:
+        install_bundled_mods(mc, mods, log)
+    except Exception as e:  # noqa: BLE001
+        log(f"DeadSky-Mod konnte nicht installiert werden: {e}")
 
 
 def remove_mod(mods: Path, fn: str) -> None:
     fn = os.path.basename(fn)
+    if is_deadsky_jar(fn):
+        raise RuntimeError("Die DeadSky-Mod gehört fest zum Client und kann nicht entfernt werden.")
     (mods / fn).unlink(missing_ok=True)
     meta = meta_load(mods)
     meta.pop(fn, None)
@@ -1496,6 +1523,8 @@ class LauncherApp:
         mc = (body.get("mc") or q.get("mc") or self.cfg.get("version") or "").strip()
         if not mc:
             return {"ok": False, "error": "Bitte zuerst eine Version wählen."}
+        if what in ("search", "install", "installed"):
+            ensure_base_mods(mc, self.mods_dir(mc), self.cfg.get("cf_key", ""), self.log)
         if what == "search":
             source, query = q.get("source", "modrinth"), q.get("q", "").strip()
             if source == "modrinth":
@@ -1508,7 +1537,7 @@ class LauncherApp:
                 h["installed"] = is_installed(mods, meta, h.get("source", source), h.get("id"))
             return {"ok": True, "hits": hits}
         if what == "install":
-            hit = {k: body.get(k) for k in ("source", "id", "title", "page", "desc", "author")}
+            hit = {k: body.get(k) for k in ("source", "id", "title", "page", "desc", "author", "icon")}
             if hit["source"] not in ("modrinth", "curseforge") or hit["id"] in (None, ""):
                 return {"ok": False, "error": "Ungültige Mod."}
             try:
@@ -1517,10 +1546,14 @@ class LauncherApp:
                 return {"ok": False, "error": str(e), "page": e.page}
             return {"ok": True}
         if what == "installed":
-            items = [{"file": f, "title": t, "source": s_} for f, t, s_ in list_installed(self.mods_dir(mc))]
+            items = [{"file": f, "title": t, "source": s_, "icon": ic, "locked": is_deadsky_jar(f)}
+                     for f, t, s_, ic in list_installed(self.mods_dir(mc))]
             return {"ok": True, "mods": items, "mc": mc}
         if what == "remove":
-            remove_mod(self.mods_dir(mc), str(body.get("file", "")))
+            try:
+                remove_mod(self.mods_dir(mc), str(body.get("file", "")))
+            except RuntimeError as e:
+                return {"ok": False, "error": str(e)}
             return {"ok": True}
         return {"ok": False, "error": "Unbekannt."}
 
