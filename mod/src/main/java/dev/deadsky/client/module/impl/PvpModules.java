@@ -50,94 +50,6 @@ public final class PvpModules {
         }
     }
 
-    // ------------------------------------------------------------------ Reach
-    public static class Reach extends TextHudModule {
-        private final Setting digits = num("Nachkommastellen", 2, 1, 3, 1);
-        private final Setting hold = num("Anzeigedauer (s)", 5, 1, 30, 1);
-
-        public Reach() {
-            super("Reichweiten-Anzeige", "Zeigt, aus welcher Entfernung dein letzter Treffer kam (nur Anzeige).", false, 145);
-            cat("PvP");
-        }
-
-        @Override
-        protected void lines(MinecraftClient mc, List<String> out, boolean preview) {
-            if (preview) {
-                out.add("Reach: 2.84");
-                return;
-            }
-            boolean fresh = CombatTracker.lastReach >= 0
-                    && System.currentTimeMillis() - CombatTracker.lastReachMs < hold.intValue() * 1000L;
-            out.add("Reach: " + (fresh ? fmt(CombatTracker.lastReach, digits.intValue()) : "-"));
-        }
-    }
-
-    // ------------------------------------------------------------------ Ziel-HUD
-    public static class TargetHud extends Module {
-        private final Setting onlyPlayers = bool("Nur Spieler", false);
-        private final Setting hold = num("Haltezeit (s)", 5, 1, 30, 1);
-
-        public TargetHud() {
-            super("Ziel-HUD", "Name, Leben und Rüstung des Gegners, den du anschaust oder zuletzt getroffen hast.", false);
-            cat("PvP");
-        }
-
-        @Override
-        public boolean isHud() {
-            return true;
-        }
-
-        @Override
-        public int hudWidth(MinecraftClient mc) {
-            return 120;
-        }
-
-        @Override
-        public int hudHeight(MinecraftClient mc) {
-            return 34;
-        }
-
-        @Override
-        protected int defaultX(int sw, int sh) {
-            return sw / 2 + 20;
-        }
-
-        @Override
-        protected int defaultY(int sw, int sh) {
-            return sh / 2 + 20;
-        }
-
-        private LivingEntity target(MinecraftClient mc) {
-            Entity looked = mc.targetedEntity;
-            if (looked instanceof LivingEntity le && (!onlyPlayers.bool() || le instanceof PlayerEntity)) {
-                return le;
-            }
-            LivingEntity last = CombatTracker.lastTarget;
-            if (last != null && last.isAlive() && (!onlyPlayers.bool() || last instanceof PlayerEntity)
-                    && System.currentTimeMillis() - CombatTracker.lastAttackMs < hold.intValue() * 1000L) {
-                return last;
-            }
-            return null;
-        }
-
-        @Override
-        public void renderHud(Gfx g, MinecraftClient mc, int x, int y) {
-            LivingEntity t = mc.player == null ? null : target(mc);
-            g.fill(x, y, x + 120, y + 34, 0x99000000);
-            g.fill(x, y, x + 2, y + 34, RainbowHudTextModule.active ? Rainbow.argb(0f) : 0xFF6C5CE7);
-            String name = t == null ? "Kein Ziel" : t.getName().getString();
-            g.drawTextWithShadow(mc.textRenderer, mc.textRenderer.trimToWidth(name, 110), x + 6, y + 4, 0xFFFFFFFF);
-            float hp = t == null ? 20f : t.getHealth();
-            float max = t == null ? 20f : Math.max(1f, t.getMaxHealth());
-            float frac = Math.max(0f, Math.min(1f, hp / max));
-            int color = frac > 0.6f ? 0xFF55FF55 : frac > 0.3f ? 0xFFFFFF55 : 0xFFFF5555;
-            g.fill(x + 6, y + 16, x + 114, y + 22, 0xFF333333);
-            g.fill(x + 6, y + 16, x + 6 + (int) (108 * frac), y + 22, color);
-            String info = t == null ? "-" : fmt(hp / 2f, 1) + " Herzen  Rüstung " + t.getArmor();
-            g.drawTextWithShadow(mc.textRenderer, mc.textRenderer.trimToWidth(info, 110), x + 6, y + 24, 0xFFB9B4E6);
-        }
-    }
-
     // ------------------------------------------------------------------ Angriffs-Cooldown
     public static class AttackCooldown extends Module {
         private final Setting percent = bool("Prozent zeigen", true);
@@ -181,30 +93,6 @@ public final class PvpModules {
             g.fill(x + 1, y + 11, x + 1 + (int) (68 * p), y + 15, c);
             if (percent.bool()) {
                 g.drawCenteredTextWithShadow(mc.textRenderer, Math.round(p * 100) + "%", x + 35, y, 0xFFFFFFFF);
-            }
-        }
-    }
-
-    // ------------------------------------------------------------------ Crit
-    public static class CritIndicator extends TextHudModule {
-        private final Setting always = bool("Immer anzeigen", false);
-
-        public CritIndicator() {
-            super("Crit-Anzeige", "Zeigt, ob dein nächster Schlag ein kritischer Treffer wäre.", false, 170);
-            cat("PvP");
-        }
-
-        @Override
-        protected void lines(MinecraftClient mc, List<String> out, boolean preview) {
-            ClientPlayerEntity p = mc.player;
-            boolean crit = p != null && p.fallDistance > 0.0f && !p.isOnGround() && !p.isClimbing()
-                    && !p.isTouchingWater() && !p.hasVehicle() && p.getAttackCooldownProgress(0.5f) > 0.9f;
-            if (preview || crit) {
-                out.add("§aCRIT bereit");
-            } else if (always.bool()) {
-                out.add("§7Crit: nein");
-            } else {
-                out.add("");
             }
         }
     }
@@ -478,45 +366,6 @@ public final class PvpModules {
                 g.fill(w - t, t, w, h - t, c);
             }
             g.drawCenteredTextWithShadow(mc.textRenderer, "Niedrige Leben!", x + 45, y, 0xFFFF5555);
-        }
-    }
-
-    // ------------------------------------------------------------------ Spieler-Radar
-    public static class NearbyPlayers extends TextHudModule {
-        private final Setting radius = num("Radius (Blöcke)", 40, 10, 100, 10);
-        private final Setting count = num("Max. Spieler", 5, 3, 10, 1);
-        private final Setting health = bool("Leben zeigen", true);
-
-        public NearbyPlayers() {
-            super("Spieler in der Nähe", "Liste der Spieler in deiner Umgebung mit Abstand (nur geladene Spieler).", false, 295);
-            cat("PvP");
-        }
-
-        @Override
-        protected void lines(MinecraftClient mc, List<String> out, boolean preview) {
-            if (preview || mc.player == null || mc.world == null) {
-                out.add("Steve 12m");
-                out.add("Alex 31m");
-                return;
-            }
-            List<AbstractClientPlayerEntity> list = new ArrayList<>();
-            for (AbstractClientPlayerEntity p : mc.world.getPlayers()) {
-                if (p != mc.player && mc.player.distanceTo(p) <= radius.intValue()) {
-                    list.add(p);
-                }
-            }
-            list.sort(Comparator.comparingDouble(p -> mc.player.distanceTo(p)));
-            int n = 0;
-            for (AbstractClientPlayerEntity p : list) {
-                if (n++ >= count.intValue()) {
-                    break;
-                }
-                String hp = health.bool() ? "  " + fmt(p.getHealth() / 2f, 1) + "♥" : "";
-                out.add(p.getName().getString() + " " + Math.round(mc.player.distanceTo(p)) + "m" + hp);
-            }
-            if (out.isEmpty()) {
-                out.add("§7Niemand in der Nähe");
-            }
         }
     }
 }

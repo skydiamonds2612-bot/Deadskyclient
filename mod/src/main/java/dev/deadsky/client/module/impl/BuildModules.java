@@ -292,58 +292,6 @@ public final class BuildModules {
         }
     }
 
-    // ------------------------------------------------------------------ Block-Nachschub
-    public static class Refill extends Module {
-        private final Setting onlyBlocks = bool("Nur Blöcke", true);
-        private final Setting delay = num("Verzögerung (Ticks)", 1, 0, 10, 1);
-        private Item lastItem;
-        private int lastSlot = -1;
-        private int wait = -1;
-
-        public Refill() {
-            super("Block-Nachschub", "Legt Nachschub in die Hand, wenn dein Stapel aufgebraucht ist. Auf manchen Servern verboten.", false);
-            cat("Bauen");
-        }
-
-        @Override
-        public void tick(MinecraftClient mc) {
-            ClientPlayerEntity p = mc.player;
-            if (p == null || mc.interactionManager == null || mc.currentScreen != null || p.isCreative() || p.isSpectator()) {
-                lastItem = null;
-                return;
-            }
-            int slot = p.getInventory().selectedSlot;
-            ItemStack held = p.getMainHandStack();
-            if (wait >= 0) {
-                if (wait-- == 0 && held.isEmpty() && lastItem != null && slot == lastSlot) {
-                    refill(mc, p, slot);
-                }
-                return;
-            }
-            if (held.isEmpty() && lastItem != null && slot == lastSlot) {
-                wait = delay.intValue();
-                if (wait == 0) {
-                    wait = -1;
-                    refill(mc, p, slot);
-                }
-                return;
-            }
-            lastItem = held.isEmpty() || (onlyBlocks.bool() && !(held.getItem() instanceof BlockItem)) ? null : held.getItem();
-            lastSlot = slot;
-        }
-
-        private void refill(MinecraftClient mc, ClientPlayerEntity p, int hotbarSlot) {
-            for (int i = 9; i < 36; i++) {
-                if (p.getInventory().getStack(i).isOf(lastItem)) {
-                    mc.interactionManager.clickSlot(p.playerScreenHandler.syncId, i, hotbarSlot, SlotActionType.SWAP, p);
-                    break;
-                }
-            }
-            lastItem = null;
-            wait = -1;
-        }
-    }
-
     // ------------------------------------------------------------------ Haltbarkeits-Warnung
     public static class DurabilityWarning extends TextHudModule {
         private final Setting percent = num("Warnung unter (%)", 15, 5, 50, 5);

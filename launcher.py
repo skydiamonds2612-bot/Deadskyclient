@@ -938,8 +938,8 @@ class Core:
 
 # --------------------------------------------------------------------------- Web-Oberfläche
 FEATURES = [
-    {"title": "PvP-Anzeigen", "tag": "PvP", "desc": "Combo, Reichweite, Ziel-HUD, Angriffs-Cooldown, Crit, Kampf-Timer, Kills, Vorrat, Perlen-Timer, Effekte, Low-HP, Spieler in der Nähe. Rechtsklick auf ein Modul öffnet seine Einstellungen."},
-    {"title": "Bau- und Welt-Hilfen", "tag": "Bauen", "desc": "Chunk-Grenzen, Platzier-Vorschau, Linien-Hilfe, Licht-Overlay, Bau-Messer, Block-Nachschub, Kompass, Wegpunkte u. v. m."},
+    {"title": "PvP-Anzeigen", "tag": "PvP", "desc": "Combo, Angriffs-Cooldown, Kampf-Timer, Kill-Statistik, eigener Vorrat, Perlen-Timer, Effekte und Low-HP-Warnung (nur Infos über dich selbst). Rechtsklick auf ein Modul öffnet seine Einstellungen."},
+    {"title": "Bau- und Welt-Hilfen", "tag": "Bauen", "desc": "Chunk-Grenzen, Platzier-Vorschau, Linien-Hilfe, Licht-Overlay, Bau-Messer, Kompass, Wegpunkte u. v. m."},
     {"title": "Replay", "tag": "Neu", "desc": "Spiele aufnehmen und später mit freier Kamera ansehen. ReplayMod oder Flashback mit einem Klick installieren, eigene Oberfläche im Launcher und im Spiel."},
     {"title": "Eigener Ladebildschirm", "tag": "Neu", "desc": "DeadSky-Ladebalken beim Start und \"DeadSky Client\" über dem Minecraft-Logo."},
     {"title": "Ingame-Menü (Rechts-Shift)", "tag": "Menü", "desc": "Alle Funktionen per Klick ein- und ausschalten, mit HUD-Editor und Freundesliste."},
