@@ -5,6 +5,7 @@ import dev.deadsky.client.module.ModuleManager;
 import dev.deadsky.client.module.impl.RainbowGuiModule;
 import dev.deadsky.client.util.Rainbow;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.Screen;
 import dev.deadsky.client.gfx.Gfx;
 import dev.deadsky.client.gfx.DsScreen;
 import net.minecraft.text.Text;

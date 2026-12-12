@@ -3,6 +3,7 @@ package dev.deadsky.client.ui;
 import dev.deadsky.client.util.Rainbow;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.Screen;
 import dev.deadsky.client.gfx.Gfx;
 import dev.deadsky.client.gfx.DsScreen;
 import net.minecraft.text.Text;
