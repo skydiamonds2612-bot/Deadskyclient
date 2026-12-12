@@ -75,16 +75,22 @@ jobs:
           echo "yarn=$YARN fabric-api=$FAPI"
           echo "yarn=$YARN" >> "$GITHUB_OUTPUT"
           echo "fapi=$FAPI" >> "$GITHUB_OUTPUT"
-      - run: >
-          gradle build --no-daemon
-          -Pminecraft_version="${{ matrix.mc }}"
-          "-Pminecraft_dep=${{ matrix.dep }}"
-          "-Pyarn_mappings=${{ steps.ver.outputs.yarn }}"
-          "-Pfabric_version=${{ steps.ver.outputs.fapi }}"
-          -Ploom_version="${{ matrix.loom }}"
-          -Pjava_version="${{ matrix.java }}"
-          -Pcompat_dirs="${{ matrix.compat }}"
-          -Parchives_base_name="deadsky-client-${{ matrix.mc }}"
+      - name: Mod bauen (mit Wiederholung bei Netzwerkfehlern)
+        run: |
+          for i in 1 2 3 4; do
+            gradle build --no-daemon \
+              -Pminecraft_version="${{ matrix.mc }}" \
+              "-Pminecraft_dep=${{ matrix.dep }}" \
+              "-Pyarn_mappings=${{ steps.ver.outputs.yarn }}" \
+              "-Pfabric_version=${{ steps.ver.outputs.fapi }}" \
+              -Ploom_version="${{ matrix.loom }}" \
+              -Pjava_version="${{ matrix.java }}" \
+              -Pcompat_dirs="${{ matrix.compat }}" \
+              -Parchives_base_name="deadsky-client-${{ matrix.mc }}" && exit 0
+            echo "Versuch $i fehlgeschlagen, warte und probiere es nochmal ..."
+            sleep $((i * 45))
+          done
+          exit 1
         working-directory: mod
       - run: rm -f mod/build/libs/*-sources.jar mod/build/libs/*-dev.jar
       - uses: actions/upload-artifact@v4
@@ -158,6 +164,6 @@ jobs:
           cp out/DeadSky-Client-windows/DeadSky-Client.exe DeadSky-Client.exe
           cp out/DeadSky-Client-linux/DeadSky-Client DeadSky-Client-linux
           cp out/DeadSky-Client-macos/DeadSky-Client-macos.zip DeadSky-Client-macos.zip
-          gh release create "v2.${{ github.run_number }}" DeadSky-Client.exe DeadSky-Client-linux DeadSky-Client-macos.zip \
+          gh release create "v2.${{ github.run_number }}.${{ github.run_attempt }}" DeadSky-Client.exe DeadSky-Client-linux DeadSky-Client-macos.zip \
             --repo "$GITHUB_REPOSITORY" --title "DeadSky Client V2 (Build ${{ github.run_number }})" \
             --notes "Windows: nur DeadSky-Client.exe herunterladen und starten. Alles Weitere wird beim ersten Start installiert."
