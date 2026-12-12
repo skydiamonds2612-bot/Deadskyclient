@@ -10,7 +10,6 @@ import net.minecraft.client.toast.SystemToast;
 import net.minecraft.client.toast.SystemToast.Type;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.text.Text;
-import net.minecraft.util.NetworkUtils;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -148,7 +147,7 @@ public final class HubApi {
             return;
         }
         if (!server.isRemote()) {
-            boolean ok = server.openToLan(mc.interactionManager.getCurrentGameMode(), false, NetworkUtils.findLocalPort());
+            boolean ok = server.openToLan(mc.interactionManager.getCurrentGameMode(), false, freePort());
             if (!ok) {
                 setMessage("Die Welt konnte nicht für LAN geöffnet werden.");
                 return;
@@ -181,6 +180,15 @@ public final class HubApi {
         } catch (Exception e) {
             DeadSkyClient.LOGGER.debug("Launcher-API: {}", e.toString());
             return null;
+        }
+    }
+
+    /** Freien lokalen Port finden (ohne versionsabhaengige Minecraft-Klasse). */
+    private static int freePort() {
+        try (java.net.ServerSocket ss = new java.net.ServerSocket(0)) {
+            return ss.getLocalPort();
+        } catch (java.io.IOException e) {
+            return 25565;
         }
     }
 }
