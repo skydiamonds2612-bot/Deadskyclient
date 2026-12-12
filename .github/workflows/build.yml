@@ -1,1 +1,40 @@
 
+name: DeadSky Client Build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: DeadSky Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository herunterladen
+        uses: actions/checkout@v4
+
+      - name: Java einrichten
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Python einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Mod kompilieren
+        working-directory: mod
+        run: |
+          chmod +x gradlew
+          ./gradlew build
+
+      - name: Mod-Dateien speichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeadSky-Mod
+          path: mod/build/libs/*.jar
