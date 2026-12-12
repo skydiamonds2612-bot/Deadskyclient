@@ -4,7 +4,7 @@ import dev.deadsky.client.module.impl.HudBackgroundModule;
 import dev.deadsky.client.module.impl.RainbowHudTextModule;
 import dev.deadsky.client.util.Rainbow;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
+import dev.deadsky.client.gfx.Gfx;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,7 +47,7 @@ public abstract class TextHudModule extends Module {
     }
 
     @Override
-    public void renderHud(DrawContext context, MinecraftClient mc, int x, int y) {
+    public void renderHud(Gfx context, MinecraftClient mc, int x, int y) {
         List<String> lines = collect(mc);
         if (HudBackgroundModule.active) {
             context.fill(x - 2, y - 2, x + hudWidth(mc) + 2, y + hudHeight(mc) + 1, 0x66000000);

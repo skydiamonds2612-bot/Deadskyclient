@@ -5,15 +5,15 @@ import dev.deadsky.client.module.ModuleManager;
 import dev.deadsky.client.module.impl.RainbowGuiModule;
 import dev.deadsky.client.util.Rainbow;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
+import dev.deadsky.client.gfx.Gfx;
+import dev.deadsky.client.gfx.DsScreen;
 import net.minecraft.text.Text;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /** HUD-Editor: Elemente mit der Maus an die gewuenschte Stelle ziehen. Rechtsklick setzt zurueck. */
-public class HudEditorScreen extends Screen {
+public class HudEditorScreen extends DsScreen {
     private final Screen parent;
     private Module dragging;
     private int grabX, grabY;
@@ -47,8 +47,8 @@ public class HudEditorScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        super.render(ctx, mouseX, mouseY, delta);
+    protected void draw(Gfx ctx, int mouseX, int mouseY, float delta) {
+        widgets(ctx, mouseX, mouseY, delta);
         MinecraftClient mc = MinecraftClient.getInstance();
         int accent = RainbowGuiModule.active ? Rainbow.argb(0f) : 0xFF6C5CE7;
         for (Module m : elements()) {

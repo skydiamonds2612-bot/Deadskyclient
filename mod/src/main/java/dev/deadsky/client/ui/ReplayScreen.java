@@ -3,9 +3,8 @@ package dev.deadsky.client.ui;
 import dev.deadsky.client.util.Rainbow;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
+import dev.deadsky.client.gfx.Gfx;
+import dev.deadsky.client.gfx.DsScreen;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 
@@ -18,7 +17,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /** Eigene Replay-Oberflaeche: zeigt den installierten Replay-Mod und die Aufnahmen. */
-public class ReplayScreen extends Screen {
+public class ReplayScreen extends DsScreen {
     private final Screen parent;
     private final List<String> rows = new ArrayList<>();
 
@@ -48,7 +47,7 @@ public class ReplayScreen extends Screen {
             }
         }
         int cx = width / 2;
-        addDrawableChild(ButtonWidget.builder(Text.literal("Ordner öffnen"), b -> {
+        addDrawableChild(Gfx.button("Ordner öffnen", cx - 105, height - 30, 100, 20, () -> {
             File f = gameDir().resolve("replay_recordings").toFile();
             if (!f.isDirectory()) {
                 f = gameDir().resolve("flashback").resolve("replays").toFile();
@@ -57,13 +56,12 @@ public class ReplayScreen extends Screen {
                 f = gameDir().toFile();
             }
             Util.getOperatingSystem().open(f);
-        }).dimensions(cx - 105, height - 30, 100, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Zurück"), b -> close())
-                .dimensions(cx + 5, height - 30, 100, 20).build());
+        }));
+        addDrawableChild(Gfx.button("Zurück", cx + 5, height - 30, 100, 20, this::close));
     }
 
     @Override
-    public void render(DrawContext ctx, int mx, int my, float delta) {
+    protected void draw(Gfx ctx, int mx, int my, float delta) {
         ctx.fill(0, 0, width, height, 0xB0000000);
         int cx = width / 2;
         ctx.fill(cx - 170, 20, cx + 170, height - 40, 0xE00B0820);
@@ -89,7 +87,7 @@ public class ReplayScreen extends Screen {
             ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(r, 320), cx - 160, y, 0xFFFFFFFF);
             y += 11;
         }
-        super.render(ctx, mx, my, delta);
+        widgets(ctx, mx, my, delta);
     }
 
     @Override

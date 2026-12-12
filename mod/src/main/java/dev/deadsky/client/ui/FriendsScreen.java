@@ -7,10 +7,9 @@ import dev.deadsky.client.friends.HubApi;
 import dev.deadsky.client.module.impl.RainbowGuiModule;
 import dev.deadsky.client.util.Rainbow;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
+import dev.deadsky.client.gfx.Gfx;
+import dev.deadsky.client.gfx.DsScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 
@@ -18,9 +17,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Freundesliste: Freunde hinzufuegen, in die eigene Welt einladen, Einladungen annehmen. */
-public class FriendsScreen extends Screen {
+public class FriendsScreen extends DsScreen {
     private final Screen parent;
     private TextFieldWidget codeField;
+    private int codeX, codeY;
     private int shownVersion = -1;
     private int page;
     private final List<String> lines = new ArrayList<>();
@@ -65,20 +65,22 @@ public class FriendsScreen extends Screen {
             JsonObject me = s.getAsJsonObject("me");
             String code = str(me, "code");
             lines.add("Dein Freundescode: " + code);
-            addDrawableChild(ButtonWidget.builder(Text.literal("Kopieren"), b ->
-                    MinecraftClient.getInstance().keyboard.setClipboard(code)).dimensions(left + 230, y + 16, 70, 18).build());
+            addDrawableChild(Gfx.button("Kopieren", left + 230, y + 16, 70, 18, () ->
+                    MinecraftClient.getInstance().keyboard.setClipboard(code)));
         }
         y += 40;
 
+        codeX = left;
+        codeY = y;
         codeField = new TextFieldWidget(textRenderer, left, y, 220, 18, Text.literal("Code"));
         codeField.setMaxLength(32);
         addDrawableChild(codeField);
-        addDrawableChild(ButtonWidget.builder(Text.literal("Hinzufügen"), b -> {
+        addDrawableChild(Gfx.button("Hinzufügen", left + 230, y, 70, 18, () -> {
             String c = codeField.getText().trim();
             if (!c.isEmpty()) {
                 HubApi.post("add", HubApi.obj("code", c), () -> codeField.setText(""));
             }
-        }).dimensions(left + 230, y, 70, 18).build());
+        }));
         y += 26;
 
         List<Row> rows = new ArrayList<>();
@@ -114,23 +116,18 @@ public class FriendsScreen extends Screen {
             Row r = rows.get(i);
             final int ry = y;
             lines.add("@" + ry + "|" + r.label);
-            addDrawableChild(ButtonWidget.builder(Text.literal(r.main), b -> r.mainAction.run())
-                    .dimensions(left + 160, ry, 65, 18).build()).active = r.enabled == null || r.enabled;
-            addDrawableChild(ButtonWidget.builder(Text.literal(r.second), b -> r.secondAction.run())
-                    .dimensions(left + 230, ry, 70, 18).build());
+            addDrawableChild(Gfx.button(r.main, left + 160, ry, 65, 18, () -> r.mainAction.run())).active = r.enabled == null || r.enabled;
+            addDrawableChild(Gfx.button(r.second, left + 230, ry, 70, 18, () -> r.secondAction.run()));
             y += 22;
         }
         if (rows.isEmpty()) {
             lines.add("@" + y + "|§7Noch keine Freunde – gib oben den Code eines Freundes ein.");
         }
         if (pages > 1) {
-            addDrawableChild(ButtonWidget.builder(Text.literal("<"), b -> { page--; build(); })
-                    .dimensions(left, height - 44, 20, 18).build()).active = page > 0;
-            addDrawableChild(ButtonWidget.builder(Text.literal(">"), b -> { page++; build(); })
-                    .dimensions(left + 280, height - 44, 20, 18).build()).active = page < pages - 1;
+            addDrawableChild(Gfx.button("<", left, height - 44, 20, 18, () -> { page--; build(); })).active = page > 0;
+            addDrawableChild(Gfx.button(">", left + 280, height - 44, 20, 18, () -> { page++; build(); })).active = page < pages - 1;
         }
-        addDrawableChild(ButtonWidget.builder(Text.literal("Zurück"), b -> close())
-                .dimensions(width / 2 - 50, height - 24, 100, 18).build());
+        addDrawableChild(Gfx.button("Zurück", width / 2 - 50, height - 24, 100, 18, this::close));
     }
 
     private void join(String iid) {
@@ -155,8 +152,8 @@ public class FriendsScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        super.render(ctx, mouseX, mouseY, delta);
+    protected void draw(Gfx ctx, int mouseX, int mouseY, float delta) {
+        widgets(ctx, mouseX, mouseY, delta);
         int left = width / 2 - 150;
         Text title = RainbowGuiModule.active ? Rainbow.text("DeadSky Freunde") : Text.literal("§bDeadSky§r Freunde");
         ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, 12, 0xFFFFFFFF);
@@ -171,7 +168,7 @@ public class FriendsScreen extends Screen {
             }
         }
         if (codeField != null && codeField.getText().isEmpty() && !codeField.isFocused()) {
-            ctx.drawTextWithShadow(textRenderer, "Freundescode eingeben", codeField.getX() + 4, codeField.getY() + 5, 0xFF777777);
+            ctx.drawTextWithShadow(textRenderer, "Freundescode eingeben", codeX + 4, codeY + 5, 0xFF777777);
         }
         String m = HubApi.message();
         if (!m.isEmpty()) {

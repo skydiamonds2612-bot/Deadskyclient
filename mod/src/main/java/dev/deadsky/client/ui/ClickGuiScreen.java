@@ -6,8 +6,8 @@ import dev.deadsky.client.module.ModuleManager;
 import dev.deadsky.client.module.impl.RainbowGuiModule;
 import dev.deadsky.client.util.Rainbow;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
+import dev.deadsky.client.gfx.Gfx;
+import dev.deadsky.client.gfx.DsScreen;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** DeadSky-Menue (Rechts-Shift): Kategorien links, Funktionen als Schalter rechts. */
-public class ClickGuiScreen extends Screen {
+public class ClickGuiScreen extends DsScreen {
     private static final String[] CATEGORIES = {"HUD", "Info", "Bauen", "Render", "Bewegung"};
     private static int selected;
     private static final int W = 360, H = 244, SIDE = 90, ROW = 26, PER_PAGE = 6;
@@ -53,8 +53,8 @@ public class ClickGuiScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        super.render(ctx, mouseX, mouseY, delta);
+    protected void draw(Gfx ctx, int mouseX, int mouseY, float delta) {
+        widgets(ctx, mouseX, mouseY, delta);
         ctx.fill(px, py, px + W, py + H, 0xEE0E0B1E);
         ctx.fill(px, py, px + SIDE, py + H, 0xFF14102A);
         ctx.fill(px, py, px + W, py + 2, accent());

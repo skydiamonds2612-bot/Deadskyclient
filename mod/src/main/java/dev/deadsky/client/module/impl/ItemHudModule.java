@@ -2,7 +2,7 @@ package dev.deadsky.client.module.impl;
 
 import dev.deadsky.client.module.Module;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
+import dev.deadsky.client.gfx.Gfx;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -42,7 +42,7 @@ public class ItemHudModule extends Module {
     }
 
     @Override
-    public void renderHud(DrawContext context, MinecraftClient mc, int x, int y) {
+    public void renderHud(Gfx context, MinecraftClient mc, int x, int y) {
         PlayerEntity p = mc.player;
         row(context, mc, x, y, new ItemStack(Items.TOTEM_OF_UNDYING),
                 p == null ? 2 : count(p, Items.TOTEM_OF_UNDYING));
@@ -58,7 +58,7 @@ public class ItemHudModule extends Module {
         }
     }
 
-    private static void row(DrawContext context, MinecraftClient mc, int x, int y, ItemStack icon, int amount) {
+    private static void row(Gfx context, MinecraftClient mc, int x, int y, ItemStack icon, int amount) {
         context.drawItem(icon, x, y);
         context.drawTextWithShadow(mc.textRenderer, "x" + amount, x + 20, y + 4, amount > 0 ? 0xFFFFFFFF : 0xFFFF5555);
     }

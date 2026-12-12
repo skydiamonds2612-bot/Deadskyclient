@@ -2,7 +2,7 @@ package dev.deadsky.client.module.impl;
 
 import dev.deadsky.client.module.Module;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
+import dev.deadsky.client.gfx.Gfx;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -43,7 +43,7 @@ public class ArmorHudModule extends Module {
     }
 
     @Override
-    public void renderHud(DrawContext context, MinecraftClient mc, int x, int y) {
+    public void renderHud(Gfx context, MinecraftClient mc, int x, int y) {
         for (int i = 0; i < SLOTS.length; i++) {
             ItemStack stack = stackFor(mc, i);
             if (stack.isEmpty()) {

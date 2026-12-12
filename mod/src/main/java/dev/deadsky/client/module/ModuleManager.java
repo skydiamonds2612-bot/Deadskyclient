@@ -22,7 +22,7 @@ import dev.deadsky.client.module.impl.RainbowNamesModule;
 import dev.deadsky.client.module.impl.ToggleSprintModule;
 import dev.deadsky.client.module.impl.ZoomModule;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
+import dev.deadsky.client.gfx.Gfx;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -101,7 +101,7 @@ public final class ModuleManager {
         }
     }
 
-    public static void renderHud(DrawContext context) {
+    public static void renderHud(Gfx context) {
         frames++;
         long now = System.currentTimeMillis();
         if (now - lastFpsUpdate >= 1000) {

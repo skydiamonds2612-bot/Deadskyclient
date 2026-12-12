@@ -3,7 +3,7 @@ package dev.deadsky.client.module.impl;
 import dev.deadsky.client.module.Module;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.DrawContext;
+import dev.deadsky.client.gfx.Gfx;
 import net.minecraft.client.option.GameOptions;
 
 public class KeystrokesModule extends Module {
@@ -36,7 +36,7 @@ public class KeystrokesModule extends Module {
     }
 
     @Override
-    public void renderHud(DrawContext context, MinecraftClient mc, int x, int y) {
+    public void renderHud(Gfx context, MinecraftClient mc, int x, int y) {
         GameOptions o = mc.options;
         TextRenderer font = mc.textRenderer;
         boolean live = mc.player != null;
@@ -50,7 +50,7 @@ public class KeystrokesModule extends Module {
         box(context, font, "SPACE", x, y + 3 * STEP, 3 * SIZE + 2 * GAP, 14, live && o.jumpKey.isPressed());
     }
 
-    private static void box(DrawContext context, TextRenderer font, String label,
+    private static void box(Gfx context, TextRenderer font, String label,
                             int x, int y, int w, int h, boolean pressed) {
         context.fill(x, y, x + w, y + h, pressed ? 0xAAFFFFFF : 0x66000000);
         int textWidth = font.getWidth(label);

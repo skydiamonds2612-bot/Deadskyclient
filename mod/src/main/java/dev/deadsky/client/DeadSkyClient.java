@@ -1,5 +1,6 @@
 package dev.deadsky.client;
 
+import dev.deadsky.client.gfx.Gfx;
 import dev.deadsky.client.module.ModuleManager;
 import dev.deadsky.client.ui.ClickGuiScreen;
 import dev.deadsky.client.ui.ScreenHooks;
@@ -7,7 +8,6 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
@@ -41,7 +41,7 @@ public class DeadSkyClient implements ClientModInitializer {
         });
         ScreenHooks.register();
         ClientTickEvents.END_CLIENT_TICK.register(ScreenHooks::tick);
-        HudRenderCallback.EVENT.register((context, tickCounter) -> ModuleManager.renderHud(context));
+        Gfx.registerHud();
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> ModuleManager.shutdown());
 
         LOGGER.info("{} {} geladen", NAME, VERSION);

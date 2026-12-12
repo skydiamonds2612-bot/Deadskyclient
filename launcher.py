@@ -559,6 +559,7 @@ def install_mod(hit, mc, mods: Path, key, log, top=True, seen=None):
 
 # Welche Minecraft-Versionen eine mitgelieferte Mod-Jar abdeckt (Schlüssel = Version, gegen die sie gebaut wurde).
 MOD_COVERS = {
+    "1.19.2": ["1.19.1", "1.19.2"],
     "1.20.1": ["1.20", "1.20.1"],
     "1.20.4": ["1.20.2", "1.20.3", "1.20.4"],
     "1.20.6": ["1.20.5", "1.20.6"],

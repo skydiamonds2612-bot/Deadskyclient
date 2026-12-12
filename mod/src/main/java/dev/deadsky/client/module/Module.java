@@ -1,7 +1,7 @@
 package dev.deadsky.client.module;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
+import dev.deadsky.client.gfx.Gfx;
 
 import java.util.List;
 
@@ -70,7 +70,7 @@ public abstract class Module {
     }
 
     /** Zeichnet das Element mit der linken oberen Ecke bei (x, y). */
-    public void renderHud(DrawContext context, MinecraftClient mc, int x, int y) {
+    public void renderHud(Gfx context, MinecraftClient mc, int x, int y) {
     }
 
     protected int defaultX(int sw, int sh) {
