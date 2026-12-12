@@ -73,7 +73,7 @@ public final class BuildModules {
             int cx = (mc.player.getBlockX() >> 4) << 4;
             int cz = (mc.player.getBlockZ() >> 4) << 4;
             int baseY = ((mc.player.getBlockY() >> 4) << 4);
-            int bottom = mc.world.getBottomY(), top = mc.world.getTopY();
+            int bottom = mc.world.getBottomY(), top = bottom + mc.world.getHeight();
             int r = neighbours.bool() ? 1 : 0;
             float[] c = color(col);
             for (int dx = -r; dx <= r; dx++) {
