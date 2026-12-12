@@ -24,7 +24,7 @@ jobs:
             java: "17"
             loom: "1.7-SNAPSHOT"
             gradle: "8.10.2"
-            compat: "hud_old,label_5,outline_old"
+            compat: "hud_old,label_5,outline_1204"
           - mc: "1.20.6"
             dep: ">=1.20.5 <=1.20.6"
             java: "21"
