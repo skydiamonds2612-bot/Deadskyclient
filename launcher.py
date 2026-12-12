@@ -374,10 +374,10 @@ def ms_device_flow(client_id, log, prompt=None, cancelled=None):
 
 def ms_login(cfg, log, prompt=None, cancelled=None):
     """Gibt (name, uuid, minecraft_token) zurück."""
-    cid = cfg.get("ms_client_id", "").strip() or ms_builtin_id()
+    cid = ms_builtin_id()
     if not cid:
-        raise RuntimeError("Für den Microsoft-Login fehlt die App-Kennung (Azure-Client-ID). "
-                           "Trage sie in den Einstellungen ein oder baue sie als ms_client_id.txt ein (siehe README).")
+        raise RuntimeError("Die Microsoft-Anmeldung ist in dieser Version noch nicht freigeschaltet. "
+                           "Du kannst im Offline-Modus spielen.")
     acc = cfg.setdefault("ms_account", {})
     tok = None
     if acc.get("refresh_token"):
@@ -938,6 +938,8 @@ class Core:
 
 # --------------------------------------------------------------------------- Web-Oberfläche
 FEATURES = [
+    {"title": "PvP-Anzeigen", "tag": "PvP", "desc": "Combo, Reichweite, Ziel-HUD, Angriffs-Cooldown, Crit, Kampf-Timer, Kills, Vorrat, Perlen-Timer, Effekte, Low-HP, Spieler in der Nähe. Rechtsklick auf ein Modul öffnet seine Einstellungen."},
+    {"title": "Bau- und Welt-Hilfen", "tag": "Bauen", "desc": "Chunk-Grenzen, Platzier-Vorschau, Linien-Hilfe, Licht-Overlay, Bau-Messer, Block-Nachschub, Kompass, Wegpunkte u. v. m."},
     {"title": "Replay", "tag": "Neu", "desc": "Spiele aufnehmen und später mit freier Kamera ansehen. ReplayMod oder Flashback mit einem Klick installieren, eigene Oberfläche im Launcher und im Spiel."},
     {"title": "Eigener Ladebildschirm", "tag": "Neu", "desc": "DeadSky-Ladebalken beim Start und \"DeadSky Client\" über dem Minecraft-Logo."},
     {"title": "Ingame-Menü (Rechts-Shift)", "tag": "Menü", "desc": "Alle Funktionen per Klick ein- und ausschalten, mit HUD-Editor und Freundesliste."},

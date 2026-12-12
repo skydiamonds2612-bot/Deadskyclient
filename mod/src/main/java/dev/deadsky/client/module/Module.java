@@ -3,6 +3,7 @@ package dev.deadsky.client.module;
 import net.minecraft.client.MinecraftClient;
 import dev.deadsky.client.gfx.Gfx;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Basis fuer alle Funktionen, die im DeadSky-Menue ein- und ausgeschaltet werden. */
@@ -17,6 +18,30 @@ public abstract class Module {
         this.name = name;
         this.description = description;
         this.defaultEnabled = defaultEnabled;
+    }
+
+    private final List<Setting> settings = new ArrayList<>();
+
+    public List<Setting> settings() {
+        return settings;
+    }
+
+    protected Setting bool(String name, boolean def) {
+        Setting s = Setting.ofBool(name, def);
+        settings.add(s);
+        return s;
+    }
+
+    protected Setting num(String name, double def, double min, double max, double step) {
+        Setting s = Setting.ofNum(name, def, min, max, step);
+        settings.add(s);
+        return s;
+    }
+
+    protected Setting mode(String name, String def, String... options) {
+        Setting s = Setting.ofMode(name, def, options);
+        settings.add(s);
+        return s;
     }
 
     public Module cat(String c) {

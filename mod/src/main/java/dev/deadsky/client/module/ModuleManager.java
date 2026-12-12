@@ -2,6 +2,8 @@ package dev.deadsky.client.module;
 
 import dev.deadsky.client.Config;
 import dev.deadsky.client.module.impl.ArmorHudModule;
+import dev.deadsky.client.module.impl.BuildModules;
+import dev.deadsky.client.module.impl.PvpModules;
 import dev.deadsky.client.module.impl.CoordinatesModule;
 import dev.deadsky.client.module.impl.FastBreakModule;
 import dev.deadsky.client.module.impl.FastPlaceModule;
@@ -21,6 +23,7 @@ import dev.deadsky.client.module.impl.RainbowGuiModule;
 import dev.deadsky.client.module.impl.RainbowNamesModule;
 import dev.deadsky.client.module.impl.ToggleSprintModule;
 import dev.deadsky.client.module.impl.ZoomModule;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
 import dev.deadsky.client.gfx.Gfx;
 
@@ -59,6 +62,30 @@ public final class ModuleManager {
         MODULES.add(InfoModules.blockInfo());
         MODULES.add(new InfoModules.DeathPoint());
         MODULES.add(new InfoModules.ArmorWarning());
+        MODULES.add(new PvpModules.Combo());
+        MODULES.add(new PvpModules.Reach());
+        MODULES.add(new PvpModules.TargetHud());
+        MODULES.add(new PvpModules.AttackCooldown());
+        MODULES.add(new PvpModules.CritIndicator());
+        MODULES.add(new PvpModules.CombatTimer());
+        MODULES.add(new PvpModules.KillStats());
+        MODULES.add(new PvpModules.Consumables());
+        MODULES.add(new PvpModules.PearlTimer());
+        MODULES.add(new PvpModules.Effects());
+        MODULES.add(new PvpModules.LowHealth());
+        MODULES.add(new PvpModules.NearbyPlayers());
+        MODULES.add(new BuildModules.ChunkBorders());
+        MODULES.add(new BuildModules.PlacePreview());
+        MODULES.add(new BuildModules.LineGuide());
+        MODULES.add(new BuildModules.LightOverlay());
+        MODULES.add(new BuildModules.Measure());
+        MODULES.add(new BuildModules.Refill());
+        MODULES.add(new BuildModules.DurabilityWarning());
+        MODULES.add(new BuildModules.InventoryWarning());
+        MODULES.add(new BuildModules.Compass());
+        MODULES.add(new BuildModules.BlockSupply());
+        MODULES.add(new BuildModules.FallInfo());
+        MODULES.add(new BuildModules.Waypoints());
         MODULES.add(new FastPlaceModule().cat("Bauen"));
         MODULES.add(new FastBreakModule().cat("Bauen"));
         MODULES.add(new ToggleSprintModule().cat("Bewegung"));
@@ -76,6 +103,14 @@ public final class ModuleManager {
         for (Module module : MODULES) {
             module.loadState(saved.enabled.getOrDefault(module.name, module.defaultEnabled));
             module.loadHudPos(saved.positions.get(module.name));
+            Map<String, String> values = saved.settings.get(module.name);
+            if (values != null) {
+                for (Setting st : module.settings()) {
+                    if (values.containsKey(st.name)) {
+                        st.load(values.get(st.name));
+                    }
+                }
+            }
         }
     }
 
@@ -124,10 +159,34 @@ public final class ModuleManager {
         }
     }
 
+    /** Zeichnet die 3D-Hilfen aller eingeschalteten Welt-Module. */
+    public static void renderWorld(WorldRenderContext ctx) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player == null || mc.world == null) {
+            return;
+        }
+        for (Module module : MODULES) {
+            if (module.isEnabled() && module instanceof WorldRenderable w) {
+                try {
+                    w.renderWorld(ctx, mc);
+                } catch (RuntimeException ignored) {
+                    // eine kaputte Hilfe darf das Spiel nie blockieren
+                }
+            }
+        }
+    }
+
     public static void save() {
         Config.Data data = new Config.Data();
         for (Module module : MODULES) {
             data.enabled.put(module.name, module.isEnabled());
+            if (!module.settings().isEmpty()) {
+                Map<String, String> values = new HashMap<>();
+                for (Setting st : module.settings()) {
+                    values.put(st.name, st.serialize());
+                }
+                data.settings.put(module.name, values);
+            }
             if (module.hudPosOrNull() != null) {
                 data.positions.put(module.name, module.hudPosOrNull());
             }

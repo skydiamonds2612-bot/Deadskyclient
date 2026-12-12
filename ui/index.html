@@ -220,7 +220,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
             <div class="fld" id="msBox"><label class="f">Microsoft-Konto</label>
               <div id="msStatus" style="font-size:13.5px;margin:2px 0 10px"></div>
               <button class="btn primary sm" id="msBtn">Mit Microsoft anmelden</button> <button class="btn sm" id="msOut" style="display:none">Abmelden</button>
-              <div id="msIdWrap" style="margin-top:14px"><label class="f">Azure-Client-ID (nur nötig, wenn keine eingebaut ist)</label><input class="input" id="sClient"></div></div>
+              </div>
           </div>
           <div class="card"><h3>Spiel</h3>
             <div class="fld"><label class="f">Arbeitsspeicher: <b id="ramVal"></b></label><input type="range" id="sRam" min="1024" max="16384" step="512"></div>
@@ -314,7 +314,7 @@ let loginErrShown='';
 async function firstRun(){
   if(!S.cfg.setup_done)api('prepare',{});
   if(S.cfg.onboarded)return;
-  if(S.ms_builtin||S.cfg.ms_client_id){await api('config',{mode:'microsoft'});S.cfg.mode='microsoft';fillSettings();api('login',{})}
+  if(S.ms_builtin){await api('config',{mode:'microsoft'});S.cfg.mode='microsoft';fillSettings();api('login',{})}
   else await api('config',{onboarded:true});
 }
 function renderLogin(){
@@ -324,7 +324,7 @@ function renderLogin(){
   const b=$('#msBtn');if(b){
     $('#msStatus').textContent=S.ms_name?('Angemeldet als '+S.ms_name):'Noch nicht angemeldet.';
     b.style.display=S.ms_name?'none':'inline-flex';b.disabled=!!S.login_busy;$('#msOut').style.display=S.ms_name?'inline-flex':'none';
-    $('#msIdWrap').style.display=S.ms_builtin?'none':'block';
+    if(!S.ms_builtin){$('#msStatus').textContent='Microsoft-Anmeldung ist in dieser Version noch nicht freigeschaltet. Spiele solange im Offline-Modus.';b.style.display='none'}
   }
 }
 $('#loginOpen').onclick=()=>window.open($('#loginModal').dataset.url,'_blank');
@@ -514,7 +514,7 @@ function fillSettings(){
   const c=S.cfg;
   $$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===c.mode));
   $('#msBox').style.display=c.mode==='microsoft'?'block':'none';
-  $('#sName').value=c.name||'';$('#sClient').value=c.ms_client_id||'';
+  $('#sName').value=c.name||'';
   $('#sRam').value=c.ram;$('#ramVal').textContent=(c.ram/1024).toFixed(1)+' GB';ramFill();
   $('#sJava').value=c.java||'';$('#sJvm').value=c.jvm_args||'';
   $('#swFabric').classList.toggle('on',!!c.fabric);$('#swSnap').classList.toggle('on',!!c.snapshots);
@@ -522,9 +522,9 @@ function fillSettings(){
   $('#sAllow').value=c.allow_offline===true?'on':c.allow_offline===false?'off':'auto';
 }
 $('#modeSeg').onclick=async e=>{const b=e.target.closest('button');if(!b)return;await saveCfg({mode:b.dataset.v});fillSettings();toast('Gespeichert.','good');
-  if(b.dataset.v==='microsoft'&&!S.ms_name&&(S.ms_builtin||S.cfg.ms_client_id))api('login',{})};
+  if(b.dataset.v==='microsoft'&&!S.ms_name&&S.ms_builtin)api('login',{})};
 const bind=(id,key,fn)=>$(id).addEventListener('input',e=>debounced({[key]:fn?fn(e.target.value):e.target.value}));
-bind('#sName','name');bind('#sClient','ms_client_id');bind('#sJava','java');bind('#sJvm','jvm_args');bind('#sHub','hub_addr');bind('#sHubKey','hub_key');bind('#sCf','cf_key');
+bind('#sName','name');bind('#sJava','java');bind('#sJvm','jvm_args');bind('#sHub','hub_addr');bind('#sHubKey','hub_key');bind('#sCf','cf_key');
 const ramFill=()=>{const r=$('#sRam'),p=100*(r.value-r.min)/(r.max-r.min);r.style.background=`linear-gradient(90deg,#8b5cf6 ${p}%,rgba(255,255,255,.12) ${p}%)`};
 $('#sRam').addEventListener('input',e=>{$('#ramVal').textContent=(e.target.value/1024).toFixed(1)+' GB';ramFill();debounced({ram:+e.target.value})});
 $('#sAllow').onchange=e=>{saveCfg({allow_offline:e.target.value==='auto'?null:e.target.value==='on'});toast('Gespeichert.','good')};

@@ -21,4 +21,12 @@ public final class OutlineCompat {
         int argb = 0xFF000000 | ((int) (c[0] * 255) << 16) | ((int) (c[1] * 255) << 8) | (int) (c[2] * 255);
         VertexRendering.drawOutline(ctx.matrixStack(), vc, shape, x, y, z, argb);
     }
+
+    /** Zeichnet einen beliebigen Rahmen (Position relativ zur Kamera). */
+    public static void drawShape(WorldRenderContext ctx, VoxelShape shape, double x, double y, double z,
+                                 float r, float g, float b, float a) {
+        VertexConsumer vc = ctx.consumers().getBuffer(RenderLayer.getLines());
+        VertexRendering.drawOutline(ctx.matrixStack(), vc, shape, x, y, z,
+                (Math.round(a * 255f) << 24) | (Math.round(r * 255f) << 16) | (Math.round(g * 255f) << 8) | Math.round(b * 255f));
+    }
 }

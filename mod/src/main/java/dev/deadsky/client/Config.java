@@ -21,6 +21,7 @@ public final class Config {
     public static final class Data {
         public final Map<String, Boolean> enabled = new HashMap<>();
         public final Map<String, int[]> positions = new HashMap<>();
+        public final Map<String, Map<String, String>> settings = new HashMap<>();
     }
 
     private Config() {
@@ -55,6 +56,19 @@ public final class Config {
                     }
                 }
             }
+            if (root.has("settings") && root.get("settings").isJsonObject()) {
+                for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("settings").entrySet()) {
+                    if (e.getValue().isJsonObject()) {
+                        Map<String, String> m = new HashMap<>();
+                        for (Map.Entry<String, JsonElement> v : e.getValue().getAsJsonObject().entrySet()) {
+                            if (v.getValue().isJsonPrimitive()) {
+                                m.put(v.getKey(), v.getValue().getAsString());
+                            }
+                        }
+                        data.settings.put(e.getKey(), m);
+                    }
+                }
+            }
         } catch (Exception e) {
             // keine oder kaputte Datei: Standardwerte
         }
@@ -74,6 +88,13 @@ public final class Config {
             hud.add(name, o);
         });
         root.add("hud", hud);
+        JsonObject settings = new JsonObject();
+        data.settings.forEach((module, values) -> {
+            JsonObject o = new JsonObject();
+            values.forEach(o::addProperty);
+            settings.add(module, o);
+        });
+        root.add("settings", settings);
         try {
             Files.createDirectories(file().getParent());
             try (Writer writer = Files.newBufferedWriter(file())) {

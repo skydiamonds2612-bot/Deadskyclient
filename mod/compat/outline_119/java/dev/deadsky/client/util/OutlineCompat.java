@@ -20,4 +20,11 @@ public final class OutlineCompat {
         double z = o.blockPos().getZ() - o.cameraZ();
         WorldRenderer.drawShapeOutline(ctx.matrixStack(), vc, shape, x, y, z, c[0], c[1], c[2], 1.0f);
     }
+
+    /** Zeichnet einen beliebigen Rahmen (Position relativ zur Kamera). */
+    public static void drawShape(WorldRenderContext ctx, VoxelShape shape, double x, double y, double z,
+                                 float r, float g, float b, float a) {
+        VertexConsumer vc = ctx.consumers().getBuffer(RenderLayer.getLines());
+        WorldRenderer.drawShapeOutline(ctx.matrixStack(), vc, shape, x, y, z, r, g, b, a);
+    }
 }

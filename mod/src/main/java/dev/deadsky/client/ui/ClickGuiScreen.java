@@ -16,9 +16,9 @@ import java.util.List;
 
 /** DeadSky-Menue (Rechts-Shift): Kategorien links, Funktionen als Schalter rechts. */
 public class ClickGuiScreen extends DsScreen {
-    private static final String[] CATEGORIES = {"HUD", "Info", "Bauen", "Render", "Bewegung"};
+    private static final String[] CATEGORIES = {"HUD", "Info", "PvP", "Bauen", "Render", "Bewegung"};
     private static int selected;
-    private static final int W = 360, H = 244, SIDE = 90, ROW = 26, PER_PAGE = 6;
+    private static final int W = 360, H = 262, SIDE = 90, ROW = 26, PER_PAGE = 6;
 
     private int px, py, page;
 
@@ -98,7 +98,11 @@ public class ClickGuiScreen extends DsScreen {
             boolean hover = inside(mouseX, mouseY, x0, ry, x1 - x0, ROW - 3);
             ctx.fill(x0, ry, x1, ry + ROW - 3, hover ? 0xFF211B40 : 0xFF181332);
             ctx.drawTextWithShadow(textRenderer, m.name, x0 + 8, ry + 4, 0xFFFFFFFF);
-            String desc = textRenderer.trimToWidth(m.description, x1 - x0 - 60);
+            boolean hasSet = !m.settings().isEmpty();
+            String desc = textRenderer.trimToWidth(m.description, x1 - x0 - (hasSet ? 100 : 60));
+            if (hasSet) {
+                ctx.drawTextWithShadow(textRenderer, "§7Einst.", x1 - 74, ry + 6, 0xFFFFFFFF);
+            }
             ctx.drawTextWithShadow(textRenderer, desc, x0 + 8, ry + 14, 0xFF8A86B0);
             int tx = x1 - 34, ty = ry + 5;
             ctx.fill(tx, ty, tx + 26, ty + 12, on ? accent() : 0xFF3A3560);
@@ -117,7 +121,7 @@ public class ClickGuiScreen extends DsScreen {
             ctx.fill(x0 + 78, by, x0 + 96, by + 14, page < pages - 1 ? 0xFF3A3560 : 0xFF1B1735);
             ctx.drawCenteredTextWithShadow(textRenderer, ">", x0 + 87, by + 3, 0xFFFFFFFF);
         }
-        ctx.drawTextWithShadow(textRenderer, "Rechts-Shift: schließen", px + W - 110, py + H - 11, 0x66FFFFFF);
+        ctx.drawTextWithShadow(textRenderer, "Rechtsklick: Einstellungen · Rechts-Shift: schließen", px + W - 205, py + H - 11, 0x66FFFFFF);
     }
 
     private static boolean inside(double mx, double my, int x, int y, int w, int h) {
@@ -126,6 +130,19 @@ public class ClickGuiScreen extends DsScreen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (button == 1) {
+            int x0r = px + SIDE + 10, x1r = px + W - 10, ryr = py + 12;
+            List<Module> allr = current();
+            int pagesr = Math.max(1, (allr.size() + PER_PAGE - 1) / PER_PAGE);
+            int pg = Math.min(page, pagesr - 1);
+            for (Module m : allr.subList(pg * PER_PAGE, Math.min(allr.size(), (pg + 1) * PER_PAGE))) {
+                if (inside(mx, my, x0r, ryr, x1r - x0r, ROW - 3) && !m.settings().isEmpty()) {
+                    MinecraftClient.getInstance().setScreen(new ModuleSettingsScreen(this, m));
+                    return true;
+                }
+                ryr += ROW;
+            }
+        }
         if (button == 0) {
             int y = py + 44;
             for (int i = 0; i < CATEGORIES.length; i++) {
