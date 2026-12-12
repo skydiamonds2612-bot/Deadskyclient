@@ -4,30 +4,35 @@ name: Generate Gradle Wrapper
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  wrapper:
+  generate:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
-      - name: Generate Gradle Wrapper
+      - name: Install Gradle
         run: |
           sudo apt-get update
           sudo apt-get install -y gradle
-          gradle wrapper
+
+      - name: Generate Wrapper
+        run: gradle wrapper
 
       - name: Commit Wrapper
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add gradlew gradlew.bat gradle/wrapper/
-          git diff --cached --quiet || git commit -m "Generate Gradle Wrapper"
+          git diff --cached --quiet || git commit -m "Add Gradle Wrapper"
           git push
