@@ -1,2 +1,2 @@
-# Application (client) ID der Azure-App (oeffentlich, keine Geheimnis).
-f3eb061b-d7ea-45fe-bea7-de5971d2d632
+# Application (client) ID der Azure-App (oeffentlich, kein Geheimnis).
+3e755a45-ec84-4223-a2b2-3902f265d89b
