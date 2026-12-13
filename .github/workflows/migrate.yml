@@ -47,8 +47,11 @@ jobs:
           gradle migrateMappings --no-daemon --info \
             -Pminecraft_version=1.21.11 "-Pminecraft_dep=~1.21.11" "-Pyarn_mappings=$YARN" "-Pfabric_version=$FAPI" \
             -Ploom_version=1.13-SNAPSHOT -Ploader_version=0.18.1 -Pjava_version=21 -Pcompat_dirs=none \
-            --mappings "net.minecraft:mappings:1.21.11" --overrideInputsIHaveABackup 2>&1 | grep -iE "migrat|remap|input|output|source|file" | grep -v "^Download\|Resolve\|cache" | head -60 || true
-          ls; ls src/main/java | head -3; find . -maxdepth 2 -name 'remapped*' | head; find / -type d -name 'remappedSrc' 2>/dev/null | head -3 || true
+            --mappings "net.minecraft:mappings:1.21.11" --overrideInputsIHaveABackup > migrate.log 2>&1 || true
+          awk '/Task :migrateMappings/{f=1} f' migrate.log | head -40
+          echo "--- geaenderte Dateien:"; find / -newer build.gradle -type f \( -name '*.java' -o -name '*.tiny' \) -not -path '/proc/*' -not -path '*/.gradle/*' -not -path '/home/runner/.gradle/*' 2>/dev/null | head -10 || true
+          echo "--- DrawContext noch in Quellen:"; grep -rl 'gui.DrawContext' src/main/java | head -3 || true
+          echo "--- build:"; ls build | head; ls ../ | head -20
           if [ -d remappedSrc ]; then rm -rf "$GITHUB_WORKSPACE/remapped"; cp -r remappedSrc "$GITHUB_WORKSPACE/remapped"; fi
       - name: Ergebnis ins Repo legen (mod26/)
         run: |
