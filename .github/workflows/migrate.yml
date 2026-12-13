@@ -52,12 +52,11 @@ jobs:
           echo "--- geaenderte Dateien:"; find / -newer build.gradle -type f \( -name '*.java' -o -name '*.tiny' \) -not -path '/proc/*' -not -path '*/.gradle/*' -not -path '/home/runner/.gradle/*' 2>/dev/null | head -10 || true
           echo "--- DrawContext noch in Quellen:"; grep -rl 'gui.DrawContext' src/main/java | head -3 || true
           echo "--- build:"; ls build | head; ls ../ | head -20
-          if [ -d remappedSrc ]; then rm -rf "$GITHUB_WORKSPACE/remapped"; cp -r remappedSrc "$GITHUB_WORKSPACE/remapped"; fi
       - name: Ergebnis ins Repo legen (mod26/)
         run: |
           rm -rf mod26/src
           mkdir -p mod26/src/main
-          cp -r remapped mod26/src/main/java
+          cp -r work/src/main/java mod26/src/main/java
           cp -r mod/src/main/resources mod26/src/main/resources
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
