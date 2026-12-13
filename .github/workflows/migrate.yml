@@ -1,0 +1,63 @@
+name: Auf Mojang-Namen umstellen (26.x, einmalig)
+
+# Startet nur, wenn .github/migrate-trigger.txt geaendert wird.
+on:
+  push:
+    paths: ['.github/migrate-trigger.txt']
+
+permissions:
+  contents: write
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - name: Verfuegbare 26.x-Versionen anzeigen
+        run: |
+          echo "== Minecraft 26.x laut Fabric =="
+          curl -fsSL https://meta.fabricmc.net/v2/versions/game | jq -r '.[] | select(.version|startswith("26")) | "\(.version) stable=\(.stable)"' | head -20 || true
+          echo "== Fabric API fuer 26.x (Modrinth) =="
+          for v in 26.1 26.1.1 26.1.2 26.2 26.3; do
+            echo -n "$v: "
+            curl -fsSL "https://api.modrinth.com/v2/project/P7dR8mSH/version?game_versions=%5B%22$v%22%5D&loaders=%5B%22fabric%22%5D" | jq -r '.[0].version_number // "-"' || echo "?"
+          done
+          echo "== Loader =="
+          curl -fsSL https://meta.fabricmc.net/v2/versions/loader | jq -r '.[0:3][] | .version' || true
+      - name: Quelltext der 1.21.11-Variante zusammenfuehren
+        run: |
+          rm -rf work && cp -r mod work
+          cd work
+          for d in hud_1211 label_state outline_stub gfx_1211 world_stub; do
+            cp -r compat/$d/java/. src/main/java/
+          done
+          rm -rf compat
+      - name: Von Yarn auf Mojang-Namen umschreiben
+        working-directory: work
+        run: |
+          YARN=$(curl -fsSL "https://meta.fabricmc.net/v2/versions/yarn/1.21.11" | jq -r '.[0].version')
+          FAPI=$(curl -fsSL "https://api.modrinth.com/v2/project/P7dR8mSH/version?game_versions=%5B%221.21.11%22%5D&loaders=%5B%22fabric%22%5D" | jq -r '.[0].version_number')
+          gradle migrateMappings --no-daemon \
+            -Pminecraft_version=1.21.11 "-Pminecraft_dep=~1.21.11" "-Pyarn_mappings=$YARN" "-Pfabric_version=$FAPI" \
+            -Ploom_version=1.13-SNAPSHOT -Ploader_version=0.18.1 -Pjava_version=21 -Pcompat_dirs=none \
+            --mappings "net.minecraft:mappings:1.21.11" --input src/main/java --output remappedSrc --overrideInputsIHaveABackup
+          ls remappedSrc | head
+      - name: Ergebnis ins Repo legen (mod26/)
+        run: |
+          rm -rf mod26/src
+          mkdir -p mod26/src/main
+          cp -r work/remappedSrc mod26/src/main/java
+          cp -r mod/src/main/resources mod26/src/main/resources
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mod26
+          git commit -m "mod26: Quelltext automatisch auf Mojang-Namen umgeschrieben" || echo "nichts zu committen"
+          git pull --rebase origin main
+          git push origin HEAD:main
