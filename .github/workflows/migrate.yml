@@ -44,12 +44,12 @@ jobs:
         run: |
           YARN=$(curl -fsSL "https://meta.fabricmc.net/v2/versions/yarn/1.21.11" | jq -r '.[0].version')
           FAPI=$(curl -fsSL "https://api.modrinth.com/v2/project/P7dR8mSH/version?game_versions=%5B%221.21.11%22%5D&loaders=%5B%22fabric%22%5D" | jq -r '.[0].version_number')
-          gradle migrateMappings --no-daemon \
+          gradle migrateMappings --no-daemon --info \
             -Pminecraft_version=1.21.11 "-Pminecraft_dep=~1.21.11" "-Pyarn_mappings=$YARN" "-Pfabric_version=$FAPI" \
             -Ploom_version=1.13-SNAPSHOT -Ploader_version=0.18.1 -Pjava_version=21 -Pcompat_dirs=none \
-            --mappings "net.minecraft:mappings:1.21.11" --input "$PWD/src/main/java" --output "$GITHUB_WORKSPACE/remapped" --overrideInputsIHaveABackup
-          cd ..; ls remapped | head || true; find / -name 'DeadSkyClient.java' -not -path '*/mod/*' -not -path '*/work/src/*' 2>/dev/null | head || true
-          grep -rl 'net.minecraft.client.gui.GuiGraphics' remapped | head -3; grep -rl 'net.minecraft.client.gui.DrawContext' remapped | head -3 || true
+            --mappings "net.minecraft:mappings:1.21.11" --overrideInputsIHaveABackup 2>&1 | grep -iE "migrat|remap|input|output|source|file" | grep -v "^Download\|Resolve\|cache" | head -60 || true
+          ls; ls src/main/java | head -3; find . -maxdepth 2 -name 'remapped*' | head; find / -type d -name 'remappedSrc' 2>/dev/null | head -3 || true
+          if [ -d remappedSrc ]; then rm -rf "$GITHUB_WORKSPACE/remapped"; cp -r remappedSrc "$GITHUB_WORKSPACE/remapped"; fi
       - name: Ergebnis ins Repo legen (mod26/)
         run: |
           rm -rf mod26/src
