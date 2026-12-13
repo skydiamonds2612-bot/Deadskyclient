@@ -57,6 +57,13 @@ jobs:
             loom: "1.9-SNAPSHOT"
             gradle: "8.12"
             compat: "hud_new,label_state,outline_1214,gfx_dc"
+          - mc: "1.21.11"
+            dep: "~1.21.11"
+            java: "21"
+            loom: "1.14-SNAPSHOT"
+            gradle: "8.14.3"
+            loader: "0.18.1"
+            compat: "hud_new,label_state,outline_1214,gfx_dc"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -90,6 +97,7 @@ jobs:
               "-Pyarn_mappings=${{ steps.ver.outputs.yarn }}" \
               "-Pfabric_version=${{ steps.ver.outputs.fapi }}" \
               -Ploom_version="${{ matrix.loom }}" \
+              -Ploader_version="${{ matrix.loader || '0.16.5' }}" \
               -Pjava_version="${{ matrix.java }}" \
               -Pcompat_dirs="${{ matrix.compat }}" \
               -Parchives_base_name="deadsky-client-${{ matrix.mc }}" && exit 0
