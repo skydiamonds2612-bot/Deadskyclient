@@ -47,14 +47,14 @@ jobs:
           gradle migrateMappings --no-daemon \
             -Pminecraft_version=1.21.11 "-Pminecraft_dep=~1.21.11" "-Pyarn_mappings=$YARN" "-Pfabric_version=$FAPI" \
             -Ploom_version=1.13-SNAPSHOT -Ploader_version=0.18.1 -Pjava_version=21 -Pcompat_dirs=none \
-            --mappings "net.minecraft:mappings:1.21.11" --input src/main/java --output src/main/java --overrideInputsIHaveABackup
-          grep -rl 'net.minecraft.client.gui.GuiGraphics\|net.minecraft.client.Minecraft;' src/main/java | head -3
-          grep -rl 'net.minecraft.client.gui.DrawContext' src/main/java | head -3 || true
+            --mappings "net.minecraft:mappings:1.21.11" --input "$PWD/src/main/java" --output "$GITHUB_WORKSPACE/remapped" --overrideInputsIHaveABackup
+          cd ..; ls remapped | head || true; find / -name 'DeadSkyClient.java' -not -path '*/mod/*' -not -path '*/work/src/*' 2>/dev/null | head || true
+          grep -rl 'net.minecraft.client.gui.GuiGraphics' remapped | head -3; grep -rl 'net.minecraft.client.gui.DrawContext' remapped | head -3 || true
       - name: Ergebnis ins Repo legen (mod26/)
         run: |
           rm -rf mod26/src
           mkdir -p mod26/src/main
-          cp -r work/src/main/java mod26/src/main/java
+          cp -r remapped mod26/src/main/java
           cp -r mod/src/main/resources mod26/src/main/resources
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
