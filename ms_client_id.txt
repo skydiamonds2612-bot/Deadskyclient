@@ -1,3 +1,2 @@
-# Hier die Application (client) ID deiner Azure-App eintragen (eine Zeile, ohne Anführungszeichen).
-# Wenn sie drinsteht, fragt der Launcher beim Umschalten auf "Microsoft" einfach nach der Anmeldung.
-# Anleitung: README, Abschnitt "Microsoft-Login".
+# Application (client) ID der Azure-App (oeffentlich, keine Geheimnis).
+f3eb061b-d7ea-45fe-bea7-de5971d2d632
