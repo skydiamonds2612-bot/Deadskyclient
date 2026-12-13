@@ -74,3 +74,10 @@ Modrinth braucht keinen Key.
 
 ## Replay
 Im Launcher unter **Replay** installierst du ReplayMod (oder Flashback) mit einem Klick und siehst deine Aufnahmen. Im Spiel: Rechts-Shift → **Replay**. Beim Spielstart zeigt DeadSky einen eigenen Ladebalken, im Hauptmenü steht „DeadSky Client“ über dem Logo.
+
+## Instanzen und Modpacks
+
+* **Instanzen:** Jede Instanz hat eigene Mods, Welten und Einstellungen (Minecraft-Version, Loader Fabric, Quilt, Forge oder NeoForge, Arbeitsspeicher). Anlegen und verwalten auf der Seite „Instanzen“, auswählen im Feld unten links.
+* **Modpacks:** Seite „Modpacks“ (Modrinth und CurseForge) oder „Modpack-Datei importieren“ (`.mrpack` bzw. CurseForge-ZIP). Das Modpack wird als eigene Instanz installiert, inklusive Loader.
+* Der „Schnellstart“ verhält sich wie bisher (Version wählen und losspielen).
+* Mods werden passend zum Loader der aktiven Instanz gesucht und installiert.

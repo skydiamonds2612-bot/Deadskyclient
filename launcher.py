@@ -1505,9 +1505,8 @@ def open_window(url):
 REPLAY_BACKENDS = [("replaymod", "ReplayMod"), ("flashback", "Flashback")]
 
 
-def replay_dirs(mc):
-    inst = instance_dir(mc, True)
-    return [inst / "replay_recordings", inst / "flashback" / "replays"]
+def replay_dirs(game: Path):
+    return [game / "replay_recordings", game / "flashback" / "replays"]
 
 
 def replay_installed(mods: Path):
@@ -1521,9 +1520,9 @@ def replay_installed(mods: Path):
     return found
 
 
-def replay_recordings(mc):
+def replay_recordings(game: Path):
     out = []
-    for d in replay_dirs(mc):
+    for d in replay_dirs(game):
         if d.is_dir():
             for p in d.iterdir():
                 if p.is_file() and p.suffix.lower() in (".mcpr", ".zip"):
@@ -1670,11 +1669,15 @@ class LauncherApp:
         if route == "stop":
             return self.stop_game()
         if route == "open/instance":
-            open_folder(instance_dir(self.cfg.get("version") or DEFAULT_VERSION, bool(self.cfg.get("fabric"))))
+            open_folder(Path(self.active()["dir"]))
             return {"ok": True}
         if route == "open/mods":
-            open_folder(self.mods_dir(self.cfg.get("version") or DEFAULT_VERSION))
+            open_folder(self.mods_dir())
             return {"ok": True}
+        if route.startswith("instances/"):
+            return self.instances_api(route[10:], q, body)
+        if route.startswith("packs/"):
+            return self.packs_api(route[6:], q, body)
         if route.startswith("mods/"):
             return self.mods_api(route[5:], q, body)
         if route == "friends":
@@ -1737,6 +1740,9 @@ class LauncherApp:
                     "bundled": sorted(bundled_versions()), "features": FEATURES, "version": LAUNCHER_VERSION,
                     "os": OS_NAME, "default_version": DEFAULT_VERSION,
                     "login": self.login, "login_busy": self.login_busy, "login_error": self.login_error,
+                    "instance": self.public_instance(self.active()),
+                    "instances": [self.public_instance(i) for i in instance_list()],
+                    "loaders": [[k, LOADER_TITLES[k]] for k in LOADERS],
                     "ms_builtin": bool(ms_builtin_id()), "ms_name": (self.cfg.get("ms_account") or {}).get("name", "")}
 
     def manifest_cached(self):
@@ -1804,11 +1810,13 @@ class LauncherApp:
             core.on_login = self.set_login_prompt
             proc = core.launch()
             self.proc = proc
+            started = time.time()
             self.phase = "running"
             self.progress = {"label": "Spiel läuft", "done": 1, "total": 1}
             for line in proc.stdout:
                 self.log(line.rstrip())
             self.log(f"Minecraft beendet (Exit-Code {proc.wait()}).")
+            self._add_playtime(core.inst, int(time.time() - started))
         except Exception as e:  # noqa: BLE001
             self.error = str(e) or e.__class__.__name__
             self.log(f"FEHLER: {self.error}")
@@ -1851,30 +1859,35 @@ class LauncherApp:
             self.progress = {"label": "", "done": 0, "total": 0}
 
     def replay_api(self, what, q, body):
-        mc = (body.get("mc") or q.get("mc") or self.cfg.get("version") or "").strip() or DEFAULT_VERSION
-        mods = self.mods_dir(mc)
+        inst = self.active()
+        mc, loader = inst.get("mc") or DEFAULT_VERSION, inst.get("loader", "vanilla")
+        game = Path(inst["dir"])
+        mods = game / "mods"
         if what == "status":
             have = replay_installed(mods)
-            return {"ok": True, "mc": mc, "backends": [{"slug": s_, "title": t, "installed": s_ in have} for s_, t in REPLAY_BACKENDS],
-                    "recordings": replay_recordings(mc)}
+            return {"ok": True, "mc": mc, "loader": loader, "instance": inst.get("name", ""),
+                    "backends": [{"slug": s_, "title": t, "installed": s_ in have} for s_, t in REPLAY_BACKENDS],
+                    "recordings": replay_recordings(game)}
         if what == "install":
             want = str(body.get("slug") or "")
             order = [b for b in REPLAY_BACKENDS if not want or b[0] == want] or REPLAY_BACKENDS
+            if loader == "vanilla":
+                return {"ok": False, "error": "Für Replay braucht die Instanz einen Mod-Loader (Fabric oder Forge)."}
             errors = []
             for slug, title in order:
                 try:
-                    install_mod({"source": "modrinth", "id": slug, "title": title}, mc, mods, "", self.log)
+                    install_mod({"source": "modrinth", "id": slug, "title": title}, mc, mods, "", self.log, loader)
                     return {"ok": True, "title": title}
                 except Exception as e:  # noqa: BLE001
                     errors.append(f"{title}: {e}")
             return {"ok": False, "error": "Kein Replay-Mod für Minecraft " + mc + " gefunden. " + " | ".join(errors)}
         if what == "folder":
-            dirs = replay_dirs(mc)
+            dirs = replay_dirs(game)
             open_folder(next((d for d in dirs if d.is_dir()), dirs[0]))
             return {"ok": True}
         if what == "delete":
             name = os.path.basename(str(body.get("name", "")))
-            for d in replay_dirs(mc):
+            for d in replay_dirs(game):
                 target = d / name
                 if name and target.is_file() and target.suffix.lower() in (".mcpr", ".zip"):
                     target.unlink()
@@ -1890,23 +1903,28 @@ class LauncherApp:
         return {"ok": False, "error": "Das Spiel läuft nicht."}
 
     # ------------------------------------------------------------------ Mods
-    @staticmethod
-    def mods_dir(mc):
-        return instance_dir(mc, True) / "mods"
+    def mods_dir(self, mc=None):
+        return Path(self.active()["dir"]) / "mods"
 
     def mods_api(self, what, q, body):
-        mc = (body.get("mc") or q.get("mc") or self.cfg.get("version") or "").strip()
+        inst = self.active()
+        mc, loader = inst.get("mc", ""), inst.get("loader", "vanilla")
         if not mc:
-            return {"ok": False, "error": "Bitte zuerst eine Version wählen."}
-        if what in ("search", "install", "installed"):
-            ensure_base_mods(mc, self.mods_dir(mc), self.cfg.get("cf_key", ""), self.log)
+            return {"ok": False, "error": "Bitte zuerst eine Instanz oder Version wählen."}
+        mods = self.mods_dir()
+        if what in ("search", "install") and loader == "vanilla":
+            return {"ok": False, "error": "Diese Instanz ist Vanilla. Erstelle eine Instanz mit Fabric, Quilt, Forge oder NeoForge, um Mods zu nutzen."}
+        base = loader == "fabric" and inst.get("deadsky", True) and (
+            inst.get("source") in ("schnellstart", "manuell")
+            or any(p.name.lower().startswith("fabric-api") for p in mods.glob("*.jar")))
+        if what in ("search", "install", "installed") and base:
+            ensure_base_mods(mc, mods, self.cfg.get("cf_key", ""), self.log)
         if what == "search":
             source, query = q.get("source", "modrinth"), q.get("q", "").strip()
             if source == "modrinth":
-                hits = mr_search(query, mc)
+                hits = mr_search(query, mc, loader)
             else:
-                hits = cf_search(query, mc, self.cfg.get("cf_key", ""))
-            mods = self.mods_dir(mc)
+                hits = cf_search(query, mc, self.cfg.get("cf_key", ""), loader)
             meta = meta_load(mods)
             for h in hits:
                 h["installed"] = is_installed(mods, meta, h.get("source", source), h.get("id"))
@@ -1916,21 +1934,210 @@ class LauncherApp:
             if hit["source"] not in ("modrinth", "curseforge") or hit["id"] in (None, ""):
                 return {"ok": False, "error": "Ungültige Mod."}
             try:
-                install_mod(hit, mc, self.mods_dir(mc), self.cfg.get("cf_key", ""), self.log)
+                install_mod(hit, mc, mods, self.cfg.get("cf_key", ""), self.log, loader)
             except ManualDownload as e:
                 return {"ok": False, "error": str(e), "page": e.page}
             return {"ok": True}
         if what == "installed":
             items = [{"file": f, "title": t, "source": s_, "icon": ic, "locked": is_deadsky_jar(f)}
-                     for f, t, s_, ic in list_installed(self.mods_dir(mc))]
-            return {"ok": True, "mods": items, "mc": mc}
+                     for f, t, s_, ic in list_installed(mods)]
+            return {"ok": True, "mods": items, "mc": mc, "loader": loader, "instance": inst.get("name", "")}
         if what == "remove":
             try:
-                remove_mod(self.mods_dir(mc), str(body.get("file", "")))
+                remove_mod(mods, str(body.get("file", "")))
             except RuntimeError as e:
                 return {"ok": False, "error": str(e)}
             return {"ok": True}
         return {"ok": False, "error": "Unbekannt."}
+
+    # ------------------------------------------------------------------ Instanzen & Modpacks
+    def active(self):
+        return resolve_instance(self.cfg)
+
+    @staticmethod
+    def public_instance(inst):
+        keys = ("id", "name", "mc", "loader", "loader_version", "source", "deadsky", "ram", "playtime",
+                "last_played", "icon", "created")
+        out = {k: inst.get(k) for k in keys}
+        out["loader_title"] = LOADER_TITLES.get(inst.get("loader", "vanilla"), "")
+        return out
+
+    def _add_playtime(self, inst, seconds):
+        if not inst.get("id") or seconds <= 0:
+            return
+        cur = instance_load(inst["id"])
+        if cur:
+            cur["playtime"] = int(cur.get("playtime", 0)) + seconds
+            cur["last_played"] = int(time.time())
+            instance_save(cur)
+
+    def run_task(self, label, fn, done_msg=""):
+        """Startet eine längere Aufgabe im Hintergrund (Anzeige wie beim Spielstart)."""
+        with self.lock:
+            if self.phase != "idle":
+                return {"ok": False, "error": "Der Launcher ist gerade beschäftigt. Bitte kurz warten."}
+            self.phase, self.error = "preparing", ""
+            self.progress = {"label": label, "done": 0, "total": 0}
+
+        def work():
+            try:
+                fn()
+                if done_msg:
+                    self.log(done_msg)
+            except Exception as e:  # noqa: BLE001
+                self.error = str(e) or e.__class__.__name__
+                self.log(f"FEHLER: {self.error}")
+            finally:
+                self.phase = "idle"
+                self.progress = {"label": "", "done": 0, "total": 0}
+        threading.Thread(target=work, daemon=True).start()
+        return {"ok": True}
+
+    def _select(self, iid):
+        with self.lock:
+            inst = instance_load(iid) if iid else None
+            self.cfg["instance"] = inst["id"] if inst else ""
+            if inst:
+                self.cfg["version"] = inst["mc"]
+                self.cfg["fabric"] = inst["loader"] == "fabric"
+            save_cfg(self.cfg)
+
+    def _install_instance(self, iid):
+        """Instanz auswählen und Minecraft/Loader/Java dafür herunterladen."""
+        self._select(iid)
+        self.log("Instanz wird installiert ...")
+        try:
+            Core(dict(self.cfg), self.log, self._progress).prepare()
+            self.log("Instanz bereit. Du kannst jetzt spielen.")
+        except Exception as e:  # noqa: BLE001
+            self.log(f"Installation nicht abgeschlossen: {e} (wird beim Spielstart nachgeholt)")
+
+    def instances_api(self, what, q, body):
+        if what == "list":
+            return {"ok": True, "instances": [self.public_instance(i) for i in instance_list()],
+                    "active": self.cfg.get("instance", "")}
+        if what == "folder":
+            inst = instance_load(body.get("id", "")) if body.get("id") else self.active()
+            open_folder(Path(inst["dir"]))
+            return {"ok": True}
+        if self.phase != "idle":
+            return {"ok": False, "error": "Das geht erst, wenn das Spiel beendet bzw. der Launcher fertig ist."}
+        if what == "select":
+            iid = str(body.get("id", ""))
+            if iid and not instance_load(iid):
+                return {"ok": False, "error": "Instanz nicht gefunden."}
+            self._select(iid)
+            return {"ok": True}
+        if what == "create":
+            try:
+                inst = instance_new(str(body.get("name") or "Neue Instanz"), str(body.get("mc", "")),
+                                    str(body.get("loader", "vanilla")), str(body.get("loader_version", "")))
+            except RuntimeError as e:
+                return {"ok": False, "error": str(e)}
+            r = self.run_task("Instanz wird installiert", lambda: self._install_instance(inst["id"]))
+            return {**r, "id": inst["id"]}
+        if what == "update":
+            inst = instance_load(body.get("id", ""))
+            if not inst:
+                return {"ok": False, "error": "Instanz nicht gefunden."}
+            if "name" in body:
+                inst["name"] = str(body["name"]).strip()[:40] or inst["name"]
+            if "ram" in body:
+                inst["ram"] = max(0, min(65536, int(body["ram"] or 0)))
+            if "deadsky" in body:
+                inst["deadsky"] = bool(body["deadsky"])
+            if "icon" in body:
+                inst["icon"] = str(body["icon"])[:500]
+            instance_save(inst)
+            return {"ok": True}
+        if what == "delete":
+            iid = os.path.basename(str(body.get("id", "")))
+            inst = instance_load(iid)
+            if not inst:
+                return {"ok": False, "error": "Instanz nicht gefunden."}
+            target = (INSTANCES / iid).resolve()
+            if target.parent != INSTANCES.resolve():
+                return {"ok": False, "error": "Ungültiger Pfad."}
+            shutil.rmtree(target, ignore_errors=True)
+            if self.cfg.get("instance") == iid:
+                self._select("")
+            return {"ok": True}
+        if what == "loader_versions":
+            return self.loader_versions(str(q.get("mc", "")), str(q.get("loader", "")))
+        return {"ok": False, "error": "Unbekannt."}
+
+    def loader_versions(self, mc, loader):
+        """Verfügbare Loader-Versionen (die erste ist die empfohlene)."""
+        try:
+            if loader in ("fabric", "quilt"):
+                meta = FABRIC_META if loader == "fabric" else QUILT_META
+                data = fetch_json(f"{meta}/versions/loader/{urllib.parse.quote(mc)}")
+                vers = [d["loader"]["version"] for d in data][:30]
+            elif loader == "forge":
+                promos = fetch_json(FORGE_PROMOS)["promos"]
+                vers = [promos[k] for k in (f"{mc}-recommended", f"{mc}-latest") if k in promos]
+                vers = list(dict.fromkeys(vers))
+            elif loader == "neoforge":
+                v = neoforge_latest(mc)
+                vers = [v] if v else []
+            else:
+                vers = []
+        except Exception as e:  # noqa: BLE001
+            return {"ok": False, "error": f"Loader-Versionen nicht abrufbar: {e}"}
+        return {"ok": True, "versions": vers}
+
+    def packs_api(self, what, q, body):
+        if what == "search":
+            try:
+                if q.get("source", "modrinth") == "modrinth":
+                    hits = mr_search_packs(q.get("q", "").strip())
+                else:
+                    hits = cf_search_packs(q.get("q", "").strip(), self.cfg.get("cf_key", ""))
+            except RuntimeError as e:
+                return {"ok": False, "error": str(e)}
+            return {"ok": True, "hits": hits}
+        if what == "pick_file":
+            return {"ok": True, "path": pick_file_dialog()}
+        if what == "install":
+            source, pid = str(body.get("source", "")), body.get("id")
+            title, icon = str(body.get("title", "")), str(body.get("icon", ""))
+            if source not in ("modrinth", "curseforge") or pid in (None, ""):
+                return {"ok": False, "error": "Ungültiges Modpack."}
+            return self.run_task("Modpack wird installiert", lambda: self._install_pack(source, pid, title, icon))
+        if what == "import_file":
+            path = Path(str(body.get("path", "")))
+            if not path.is_file() or path.suffix.lower() not in (".mrpack", ".zip"):
+                return {"ok": False, "error": "Bitte eine .mrpack- oder .zip-Modpack-Datei wählen."}
+            return self.run_task("Modpack wird installiert", lambda: self._finish_pack(
+                lambda: import_pack_file(path, self.cfg.get("cf_key", ""), self.log, self._progress)))
+        return {"ok": False, "error": "Unbekannt."}
+
+    def _finish_pack(self, importer):
+        before = {i["id"] for i in instance_list()}
+        try:
+            inst = importer()
+        except Exception:
+            for i in instance_list():           # halb angelegte Instanz wieder entfernen
+                if i["id"] not in before:
+                    shutil.rmtree(INSTANCES / i["id"], ignore_errors=True)
+            raise
+        self._install_instance(inst["id"])
+
+    def _install_pack(self, source, pid, title, icon):
+        tmp = ROOT / "cache"
+        tmp.mkdir(parents=True, exist_ok=True)
+        if source == "modrinth":
+            url, fn, _ = mr_pack_file(pid)
+        else:
+            url, fn, _ = cf_pack_file(pid, self.cfg.get("cf_key", ""))
+        dest = tmp / ("pack_" + os.path.basename(fn))
+        self.log(f"Lade Modpack {title or fn} ...")
+        download(url, dest, None)
+        try:
+            self._finish_pack(lambda: import_pack_file(dest, self.cfg.get("cf_key", ""), self.log,
+                                                       self._progress, name=title or None, icon=icon))
+        finally:
+            dest.unlink(missing_ok=True)
 
     # ------------------------------------------------------------------ Freunde
     def friends_api(self, what, body):

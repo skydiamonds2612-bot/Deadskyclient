@@ -135,6 +135,19 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid #8b5cf6;box-shadow:0 0 14px rgba(139,92,246,.7);cursor:pointer}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid #8b5cf6;cursor:pointer}
 
+
+/* ---------- Instanzen ---------- */
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.icard{position:relative;border-radius:16px;background:var(--panel);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px;transition:.15s}
+.icard:hover{border-color:rgba(139,92,246,.45)}
+.icard.sel{border-color:rgba(139,92,246,.9);box-shadow:0 0 0 1px rgba(139,92,246,.5),0 12px 34px -16px rgba(139,92,246,.7)}
+.icard .head{display:flex;gap:12px;align-items:center}
+.icard .head .mini{width:52px;height:52px;border-radius:14px;font-size:20px}
+.icard .head b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icard .acts{display:flex;gap:6px;flex-wrap:wrap}
+.modal{display:none;position:fixed;inset:0;background:rgba(5,4,15,.78);z-index:60;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.modal .card{width:100%;max-width:460px;background:#10121b}
 #toasts{position:fixed;right:22px;bottom:96px;display:flex;flex-direction:column;gap:10px;z-index:50}
 .toast{background:#171a26;border:1px solid var(--line);border-left:4px solid var(--a1);border-radius:12px;padding:12px 16px;max-width:380px;box-shadow:0 14px 40px rgba(0,0,0,.5);animation:in .2s ease;font-size:13.5px}
 .toast.bad{border-left-color:var(--bad)}.toast.good{border-left-color:var(--good)}
@@ -150,6 +163,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     </div>
     <nav class="nav" id="nav">
       <button data-page="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+      <button data-page="inst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Instanzen</button>
+      <button data-page="packs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/><path d="M7.5 5.5l9 5"/></svg>Modpacks</button>
       <button data-page="mods"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>Mods</button>
       <button data-page="replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg>Replay</button>
       <button data-page="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-5-6.7"/></svg>Freunde<span class="badge" id="fbadge">0</span></button>
@@ -180,6 +195,21 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
         </div>
         <div class="grid g3" style="margin-top:16px" id="feats"></div>
         <div class="card" style="margin-top:16px"><h3>Freunde online</h3><div id="homeFriends" class="list"></div></div>
+      </section>
+
+      <!-- INSTANZEN -->
+      <section class="page" id="page-inst">
+        <div class="row sp" style="margin-bottom:14px"><span class="muted small">Jede Instanz hat ihre eigenen Mods, Welten und Einstellungen.</span>
+          <div class="row" style="gap:8px"><button class="btn" id="instImport">Modpack-Datei importieren</button><button class="btn primary" id="instNew">+ Neue Instanz</button></div></div>
+        <div class="igrid" id="instGrid"></div>
+      </section>
+
+      <!-- MODPACKS -->
+      <section class="page" id="page-packs">
+        <div class="row sp"><div class="seg" id="packTabs"><button data-t="modrinth" class="on">Modrinth</button><button data-t="curseforge">CurseForge</button></div><span class="muted small">Ein Klick legt eine fertige Instanz an.</span></div>
+        <div class="card" id="packCf" style="display:none;margin-top:14px"><label class="f">CurseForge-API-Key (kostenlos auf console.curseforge.com)</label><div class="row"><input class="input" id="packCfKey" type="password" placeholder="API-Key einfügen"><button class="btn primary" id="packCfSave">Speichern</button></div></div>
+        <div class="tools"><input class="input" id="packQ" placeholder="Modpacks suchen … (leer = beliebteste)"><button class="btn primary" id="packGo">Suchen</button></div>
+        <div class="list" id="packList"></div>
       </section>
 
       <!-- MODS -->
@@ -241,7 +271,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     </div>
 
     <div class="dock" id="dock">
-      <div class="ctl"><label class="f" style="margin:0">Version</label><select class="select" id="ver"></select></div>
+      <div class="ctl"><label class="f" style="margin:0">Instanz</label><select class="select" id="instSel"></select><select class="select" id="ver" style="margin-top:4px"></select></div>
       <div class="mid"><div class="st"><span id="stTxt">Bereit</span><span class="stat" id="stNum"></span></div><div class="bar" id="bar"><i id="barFill"></i></div><div class="hint" id="hint"></div></div>
       <button class="play" id="play">SPIELEN</button>
     </div>
@@ -256,6 +286,21 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     <div style="margin-top:12px"><button class="btn sm" id="loginSkip">Später / Offline spielen</button></div>
     <div style="color:var(--mut,#9aa0b5);font-size:12.5px;margin-top:14px">Dieses Fenster schließt sich automatisch, sobald du angemeldet bist.</div>
   </div></div>
+<div class="modal" id="instModal"><div class="card">
+  <h3 id="imTitle">Neue Instanz</h3>
+  <div class="fld"><label class="f">Name</label><input class="input" id="imName" maxlength="40" placeholder="z. B. Horror-Pack"></div>
+  <div class="fld"><label class="f">Minecraft-Version</label><select class="select" id="imMc"></select></div>
+  <div class="fld"><label class="f">Loader</label><select class="select" id="imLoader"></select></div>
+  <div class="fld" id="imLvWrap"><label class="f">Loader-Version</label><select class="select" id="imLv"></select></div>
+  <div class="row" style="justify-content:flex-end;gap:8px;margin-top:6px"><button class="btn" id="imCancel">Abbrechen</button><button class="btn primary" id="imOk">Erstellen</button></div>
+</div></div>
+<div class="modal" id="editModal"><div class="card">
+  <h3>Instanz bearbeiten</h3>
+  <div class="fld"><label class="f">Name</label><input class="input" id="emName" maxlength="40"></div>
+  <div class="fld"><label class="f">Arbeitsspeicher: <b id="emRamVal"></b></label><input type="range" id="emRam" min="0" max="16384" step="512"></div>
+  <div class="fld row sp" id="emDsWrap"><div><b>DeadSky-Mod einbauen</b><div class="muted small">Nur für Fabric-Instanzen</div></div><div class="switch" id="emDs"></div></div>
+  <div class="row" style="justify-content:flex-end;gap:8px;margin-top:6px"><button class="btn" id="emCancel">Abbrechen</button><button class="btn primary" id="emOk">Speichern</button></div>
+</div></div>
 <div id="toasts"></div>
 
 <script>
@@ -273,7 +318,7 @@ const avatar=(n,cls='avatar')=>`<div class="${cls}" style="background:linear-gra
 const modIcon=(n,url)=>{const a=avatar(n,'mini');return url&&/^https:\/\//.test(url)?a.replace(/<\/div>$/,`<img src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div>`):a};
 const fmt=n=>Number(n||0).toLocaleString('de-DE');
 
-let S=null, logN=0, page='home', versionsFor=null;
+let S=null, logN=0, page='home', versionsFor=null, VERS=[];
 
 /* ---------- Hero-Grafik ---------- */
 (function art(){
@@ -287,13 +332,15 @@ let S=null, logN=0, page='home', versionsFor=null;
 })();
 
 /* ---------- Navigation ---------- */
-const TITLES={home:'Home',mods:'Mods',replay:'Replay',friends:'Freunde',console:'Konsole',settings:'Einstellungen'};
+const TITLES={home:'Home',inst:'Instanzen',packs:'Modpacks',mods:'Mods',replay:'Replay',friends:'Freunde',console:'Konsole',settings:'Einstellungen'};
 function go(p){
   page=p;$$('.page').forEach(e=>e.classList.toggle('on',e.id==='page-'+p));
   $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
   $('#title').textContent=TITLES[p];
   $('#scroll').scrollTop=0;
   if(p==='mods')modsEnter();
+  if(p==='inst')renderInst();
+  if(p==='packs')packsEnter();
   if(p==='replay')replayEnter();
   if(p==='console')scrollConsole(true);
 }
@@ -306,7 +353,7 @@ async function refresh(){
   if(!r.ok)return;
   const first=!S;S=r;
   if(r.logs.length){appendLog(r.logs);logN=r.log_n}
-  renderChrome();renderDock();renderLogin();
+  renderChrome();renderDock();renderLogin();renderInstSel();if(page==='inst')renderInst();
   if(first){renderFeatures();fillSettings();loadVersions();firstRun();}
   renderHomeFriends();renderFriends();
 }
@@ -342,7 +389,7 @@ function renderChrome(){
   $('#hubDot').className='dot '+dot;$('#hubTxt').textContent=txt;
   const n=(h.invites||[]).length+(h.incoming||[]).length;
   const b=$('#fbadge');b.style.display=n?'inline-flex':'none';b.textContent=n;
-  $('#heroSub').textContent=`Minecraft ${c.version||S.default_version} · ${c.fabric?'Fabric · DeadSky-Menü (Rechte Shift)':'Vanilla'}`;
+  const I=S.instance||{};$('#heroSub').textContent=`${I.name||'Schnellstart'} · Minecraft ${I.mc||c.version||S.default_version} · ${I.loader_title||'Vanilla'}${I.loader==='fabric'&&I.deadsky!==false?' · DeadSky-Menü (Rechte Shift)':''}`;
 }
 function renderDock(){
   const p=S.phase,pr=S.progress,btn=$('#play');
@@ -354,16 +401,19 @@ function renderDock(){
     $('#stTxt').textContent=S.error?'Fehler: '+S.error:'Bereit';$('#stNum').textContent=''}
   const v=$('#ver').value,have=S.bundled||[];
   let hint='';
-  if(!S.cfg.fabric)hint='Vanilla-Modus: ohne DeadSky-Menü und Mods.';
+  const I=S.instance||{};
+  if(I.id)hint=(I.loader==='fabric'&&I.deadsky!==false)?(have.includes(I.mc)?'✓ DeadSky-Menü für '+esc(I.mc)+' (Rechte Shift im Spiel).':'Für '+esc(I.mc)+' gibt es kein DeadSky-Menü.'):esc(I.loader_title)+'-Instanz: '+esc(I.name);
+  else if(!S.cfg.fabric)hint='Vanilla-Modus: ohne DeadSky-Menü und Mods.';
   else if(!have.length)hint='DeadSky-Mod nicht mitgeliefert (Entwickler-Build) - siehe README.';
   else if(have.includes(v))hint='✓ DeadSky-Menü für '+esc(v)+' enthalten (Rechte Shift im Spiel).';
   else hint='Für '+esc(v)+' gibt es kein DeadSky-Menü (verfügbar: '+have.map(esc).join(', ')+').';
+  if(I.id&&!hint)hint=esc(I.name);
   $('#hint').innerHTML=hint;
 }
 $('#play').onclick=async()=>{
   if(!S)return;
   if(S.phase==='running'){await api('stop',{});return}
-  await saveCfg({version:$('#ver').value});
+  if(!(S.instance&&S.instance.id))await saveCfg({version:$('#ver').value});
   const r=await api('play',{});if(!r.ok)toast(r.error,'bad');refresh();
 };
 
@@ -371,7 +421,7 @@ $('#play').onclick=async()=>{
 async function loadVersions(){
   const r=await api('versions?snapshots='+(S.cfg.snapshots?1:0));
   if(!r.ok)return;
-  const sel=$('#ver');sel.innerHTML=r.versions.map(v=>`<option>${esc(v)}</option>`).join('');
+  VERS=r.versions;const sel=$('#ver');sel.innerHTML=r.versions.map(v=>`<option>${esc(v)}</option>`).join('');
   const want=[S.cfg.version,S.default_version,r.latest].find(v=>v&&r.versions.includes(v));
   if(want)sel.value=want;
   if(r.offline)toast('Offline: nur installierte Versionen werden angezeigt.');
@@ -394,8 +444,8 @@ function renderHomeFriends(){
 let modTab='modrinth',hits=[];
 $('#modTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;modTab=b.dataset.t;$$('#modTabs button').forEach(x=>x.classList.toggle('on',x===b));modsEnter()});
 function modsEnter(){
-  const mc=$('#ver').value||S?.cfg.version||'';
-  $('#modTarget').textContent=mc?`Ziel: Minecraft ${mc} · Fabric`:'';
+  const I=S?.instance||{};
+  $('#modTarget').textContent=I.mc?`Ziel: ${I.name} · Minecraft ${I.mc} · ${I.loader_title}`:'';
   $('#cfBanner').style.display=(modTab==='curseforge'&&!S?.cfg.cf_key)?'block':'none';
   $('#modTools').style.display=modTab==='installed'?'none':'flex';
   if(modTab==='installed')loadInstalled();
@@ -429,22 +479,124 @@ $('#modList').addEventListener('click',async e=>{
   }
 });
 
+
+/* ---------- Instanzen ---------- */
+const LOADER_ICON={vanilla:'V',fabric:'F',quilt:'Q',forge:'Fo',neoforge:'N'};
+function fmtTime(sec){sec=+sec||0;if(sec<60)return 'noch nie gespielt';const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return (h?h+' Std ':'')+m+' Min gespielt'}
+function renderInstSel(){
+  const sel=$('#instSel');if(!sel||!S)return;
+  const cur=(S.instance&&S.instance.id)||'';
+  const opts='<option value="">Schnellstart</option>'+(S.instances||[]).map(i=>`<option value="${esc(i.id)}">${esc(i.name)} · ${esc(i.loader_title)} ${esc(i.mc)}</option>`).join('');
+  if(sel.dataset.sig!==opts){sel.innerHTML=opts;sel.dataset.sig=opts}
+  if(document.activeElement!==sel)sel.value=cur;
+  $('#ver').style.display=cur?'none':'block';
+  sel.disabled=S.phase!=='idle';
+}
+$('#instSel').onchange=async()=>{const r=await api('instances/select',{id:$('#instSel').value});if(!r.ok)toast(r.error,'bad');await refresh();renderInstSel();renderDock()};
+function renderInst(){
+  if(!S)return;
+  const cur=(S.instance&&S.instance.id)||'';
+  const quick=`<div class="icard ${cur===''?'sel':''}"><div class="head">${avatar('Schnellstart','mini')}<div style="min-width:0"><b>Schnellstart</b><span class="muted small">Version frei wählen · ${S.cfg.fabric?'Fabric':'Vanilla'}</span></div></div><div class="acts"><button class="btn sm ${cur===''?'':'primary'}" data-ia="select" data-id="">${cur===''?'Aktiv ✓':'Auswählen'}</button><button class="btn sm" data-ia="folder" data-id="">Ordner</button></div></div>`;
+  const cards=(S.instances||[]).map(i=>`<div class="icard ${cur===i.id?'sel':''}"><div class="head">${modIcon(i.name,i.icon)}<div style="min-width:0"><b>${esc(i.name)}</b><span class="muted small">${esc(i.loader_title)}${i.loader_version?' '+esc(i.loader_version):''} · MC ${esc(i.mc)}</span></div></div>
+    <div class="muted small">${fmtTime(i.playtime)}${i.source&&i.source!=='manuell'?' · '+esc(i.source):''}</div>
+    <div class="acts"><button class="btn sm ${cur===i.id?'':'primary'}" data-ia="select" data-id="${esc(i.id)}">${cur===i.id?'Aktiv ✓':'Auswählen'}</button><button class="btn sm" data-ia="mods" data-id="${esc(i.id)}">Mods</button><button class="btn sm" data-ia="folder" data-id="${esc(i.id)}">Ordner</button><button class="btn sm" data-ia="edit" data-id="${esc(i.id)}">Bearbeiten</button><button class="btn danger sm" data-ia="del" data-id="${esc(i.id)}">Löschen</button></div></div>`).join('');
+  $('#instGrid').innerHTML=quick+cards;
+}
+$('#instGrid').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-ia]');if(!b)return;const id=b.dataset.id,a=b.dataset.ia;
+  if(a==='select'||a==='mods'){const r=await api('instances/select',{id});if(!r.ok){toast(r.error,'bad');return}await refresh();renderInst();if(a==='mods')go('mods');else toast('Instanz ausgewählt.','good')}
+  else if(a==='folder')api('instances/folder',{id});
+  else if(a==='edit')openEdit(id);
+  else if(a==='del'){const i=S.instances.find(x=>x.id===id);if(!confirm('Instanz „'+(i?i.name:id)+'“ mit allen Mods und Welten wirklich löschen?'))return;
+    const r=await api('instances/delete',{id});if(!r.ok)toast(r.error,'bad');else toast('Gelöscht.','good');await refresh();renderInst()}
+});
+async function fillLoaderVersions(){
+  const loader=$('#imLoader').value,mc=$('#imMc').value;
+  $('#imLvWrap').style.display=loader==='vanilla'?'none':'block';
+  if(loader==='vanilla'){$('#imLv').innerHTML='';return}
+  $('#imLv').innerHTML='<option>Lade …</option>';
+  const r=await api(`instances/loader_versions?mc=${encodeURIComponent(mc)}&loader=${loader}`);
+  $('#imLv').innerHTML=(r.ok&&r.versions.length)?r.versions.map(v=>`<option>${esc(v)}</option>`).join(''):'<option value="">(keine gefunden)</option>';
+  if(!r.ok)toast(r.error,'bad');
+}
+$('#instNew').onclick=()=>{
+  $('#imName').value='';
+  $('#imMc').innerHTML=VERS.map(v=>`<option>${esc(v)}</option>`).join('');
+  const want=[S.default_version,VERS[0]].find(v=>VERS.includes(v));if(want)$('#imMc').value=want;
+  $('#imLoader').innerHTML=(S.loaders||[]).map(l=>`<option value="${l[0]}">${esc(l[1])}</option>`).join('');$('#imLoader').value='fabric';
+  $('#instModal').classList.add('on');fillLoaderVersions();
+};
+$('#imMc').onchange=fillLoaderVersions;$('#imLoader').onchange=fillLoaderVersions;
+$('#imCancel').onclick=()=>$('#instModal').classList.remove('on');
+$('#imOk').onclick=async()=>{
+  const loader=$('#imLoader').value,lv=$('#imLv').value;
+  if(loader!=='vanilla'&&!lv){toast('Für diese Kombination gibt es keinen Loader.','bad');return}
+  const name=$('#imName').value.trim()||('Neue Instanz');
+  $('#imOk').disabled=true;
+  const r=await api('instances/create',{name,mc:$('#imMc').value,loader,loader_version:lv});
+  $('#imOk').disabled=false;
+  if(!r.ok){toast(r.error,'bad');return}
+  $('#instModal').classList.remove('on');toast('Instanz wird installiert … (Fortschritt unten)','good');await refresh();renderInst();
+};
+let editId='';
+function openEdit(id){
+  const i=S.instances.find(x=>x.id===id);if(!i)return;editId=id;
+  $('#emName').value=i.name;$('#emRam').value=i.ram||0;$('#emRamVal').textContent=i.ram?(i.ram/1024).toFixed(1)+' GB':'Standard';
+  $('#emDs').classList.toggle('on',i.deadsky!==false);$('#emDsWrap').style.display=i.loader==='fabric'?'flex':'none';
+  $('#editModal').classList.add('on');
+}
+$('#emRam').oninput=()=>{const v=+$('#emRam').value;$('#emRamVal').textContent=v?(v/1024).toFixed(1)+' GB':'Standard'};
+$('#emDs').onclick=()=>$('#emDs').classList.toggle('on');
+$('#emCancel').onclick=()=>$('#editModal').classList.remove('on');
+$('#emOk').onclick=async()=>{
+  const r=await api('instances/update',{id:editId,name:$('#emName').value,ram:+$('#emRam').value,deadsky:$('#emDs').classList.contains('on')});
+  if(!r.ok)toast(r.error,'bad');$('#editModal').classList.remove('on');await refresh();renderInst();
+};
+$('#instImport').onclick=async()=>{
+  const f=await api('packs/pick_file',{});if(!f.ok||!f.path)return;
+  const r=await api('packs/import_file',{path:f.path});
+  if(!r.ok)toast(r.error,'bad');else toast('Modpack wird installiert … (Fortschritt unten)','good');refresh();
+};
+
+/* ---------- Modpacks ---------- */
+let packTab='modrinth',packHits=[];
+$('#packTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;packTab=b.dataset.t;$$('#packTabs button').forEach(x=>x.classList.toggle('on',x===b));packsEnter()});
+function packsEnter(){
+  $('#packCf').style.display=(packTab==='curseforge'&&!S?.cfg.cf_key)?'block':'none';
+  if(!packHits.length||packHits._tab!==packTab){packHits=[];$('#packList').innerHTML='<div class="empty">Suchbegriff eingeben oder direkt auf „Suchen“ klicken.</div>'}
+}
+async function searchPacks(){
+  $('#packList').innerHTML='<div class="empty">Suche …</div>';
+  const r=await api(`packs/search?source=${packTab}&q=${encodeURIComponent($('#packQ').value)}`);
+  if(!r.ok){$('#packList').innerHTML=`<div class="empty">${esc(r.error)}</div>`;return}
+  packHits=r.hits;packHits._tab=packTab;
+  $('#packList').innerHTML=packHits.length?packHits.map((h,i)=>`<div class="item">${modIcon(h.title,h.icon)}<div class="grow"><b>${esc(h.title)} <span class="muted small" style="font-weight:500">von ${esc(h.author)}</span></b><span class="d">${esc(h.desc)}</span></div><span class="stat">${fmt(h.downloads)} ↓</span><button class="btn primary sm" data-pi="${i}">Installieren</button></div>`).join(''):'<div class="empty">Nichts gefunden.</div>';
+}
+$('#packGo').onclick=searchPacks;$('#packQ').onkeydown=e=>{if(e.key==='Enter')searchPacks()};
+$('#packCfSave').onclick=async()=>{await saveCfg({cf_key:$('#packCfKey').value});toast('Key gespeichert.','good');packsEnter()};
+$('#packList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-pi]');if(!b)return;const h=packHits[+b.dataset.pi];
+  if(!confirm('Modpack „'+h.title+'“ als neue Instanz installieren?'))return;
+  const r=await api('packs/install',{source:h.source,id:h.id,title:h.title,icon:h.icon});
+  if(!r.ok){toast(r.error,'bad');return}
+  toast('Modpack wird installiert … (Fortschritt unten)','good');refresh();
+});
+
 /* ---------- Replay ---------- */
 async function replayEnter(){
-  const mc=$('#ver').value||S?.cfg.version||'';
-  const r=await api('replay/status?mc='+encodeURIComponent(mc));
+  const r=await api('replay/status');
   if(!r.ok){$('#rpList').innerHTML=`<div class="empty">${esc(r.error||'Fehler')}</div>`;return}
   $('#rpMc').textContent=r.mc;
   $('#rpBackends').innerHTML=r.backends.map(b=>`<div class="pill"><i class="dot ${b.installed?'on':'bad'}"></i>${esc(b.title)}: ${b.installed?'installiert':'nicht installiert'}</div>`).join('')+
     (r.backends.some(b=>b.installed)?'':'<button class="btn primary" id="rpInstall">Replay-Mod installieren</button>');
-  const ib=$('#rpInstall');if(ib)ib.onclick=async()=>{ib.disabled=true;ib.textContent='Installiere …';const x=await api('replay/install',{mc});
+  const ib=$('#rpInstall');if(ib)ib.onclick=async()=>{ib.disabled=true;ib.textContent='Installiere …';const x=await api('replay/install',{});
     if(x.ok)toast(x.title+' installiert.','good');else toast(x.error,'bad');replayEnter()};
   const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
   $('#rpList').innerHTML=r.recordings.length?r.recordings.map(x=>`<div class="item">${avatar(x.name,'mini')}<div class="grow"><b>${esc(x.name)}</b><span class="d">${new Date(x.time*1000).toLocaleString('de-DE')} · ${kb(x.size)}</span></div><button class="btn danger sm" data-rdel="${esc(x.name)}">Löschen</button></div>`).join(''):'<div class="empty">Noch keine Aufnahmen vorhanden.</div>';
 }
-$('#rpFolder').onclick=()=>api('replay/folder',{mc:$('#ver').value});
+$('#rpFolder').onclick=()=>api('replay/folder',{});
 $('#rpList').addEventListener('click',async e=>{const b=e.target.closest('[data-rdel]');if(!b)return;
-  if(!confirm('Aufnahme wirklich löschen?'))return;await api('replay/delete',{mc:$('#ver').value,name:b.dataset.rdel});replayEnter()});
+  if(!confirm('Aufnahme wirklich löschen?'))return;await api('replay/delete',{name:b.dataset.rdel});replayEnter()});
 
 /* ---------- Freunde ---------- */
 let lastFr='';
