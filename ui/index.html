@@ -172,7 +172,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
       <button data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Einstellungen</button>
     </nav>
     <div class="spacer"></div>
-    <div class="acct"><div class="avatar" id="acAv">P</div><div><b id="acName">Player</b><small id="acMode">Offline-Konto</small></div></div>
+    <div class="acct"><div class="avatar" id="acAv">P</div><div><b id="acName">Player</b><small id="acMode">Nicht angemeldet</small></div></div>
     <div class="ver">DEADSKY CLIENT v<span id="vnum2">1</span></div>
   </aside>
 
@@ -245,8 +245,6 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
       <section class="page" id="page-settings">
         <div class="set">
           <div class="card"><h3>Konto</h3>
-            <div class="fld"><div class="seg" id="modeSeg"><button data-v="offline">Offline</button><button data-v="microsoft">Microsoft</button></div></div>
-            <div class="fld"><label class="f">Spielername</label><input class="input" id="sName" maxlength="16"></div>
             <div class="fld" id="msBox"><label class="f">Microsoft-Konto</label>
               <div id="msStatus" style="font-size:13.5px;margin:2px 0 10px"></div>
               <button class="btn primary sm" id="msBtn">Mit Microsoft anmelden</button> <button class="btn sm" id="msOut" style="display:none">Abmelden</button>
@@ -263,7 +261,6 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
           <div class="card"><h3>Freunde-Hub</h3>
             <div class="fld"><label class="f">Hub-Adresse (z. B. mein-server.de:25800 oder tls://mein-server.de:25800)</label><input class="input" id="sHub" placeholder="leer = Freunde-Funktion aus"></div>
             <div class="fld"><label class="f">Hub-Schlüssel (falls der Hub einen verlangt)</label><input class="input" id="sHubKey" type="password"></div>
-            <div class="fld"><label class="f">Offline-Konten in meine Welt lassen</label><select class="select" id="sAllow"><option value="auto">Automatisch (an bei Offline-Konto)</option><option value="on">Immer an</option><option value="off">Aus (nur Microsoft-Konten)</option></select></div>
           </div>
           <div class="card"><h3>CurseForge</h3><div class="fld"><label class="f">Eigener API-Key (optional, sonst der eingebaute)</label><input class="input" id="sCf" type="password"></div></div>
         </div>
@@ -283,7 +280,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
     <div style="color:var(--mut,#9aa0b5);font-size:13.5px;margin-bottom:14px">Öffne die Seite und gib diesen Code ein:</div>
     <div id="loginCode" style="font-size:34px;font-weight:800;letter-spacing:4px;margin:8px 0 16px;user-select:all"></div>
     <button class="btn primary" id="loginOpen">Seite öffnen</button> <button class="btn sm" id="loginCopy">Code kopieren</button>
-    <div style="margin-top:12px"><button class="btn sm" id="loginSkip">Später / Offline spielen</button></div>
+    <div style="margin-top:12px"><button class="btn sm" id="loginSkip">Abbrechen</button></div>
     <div style="color:var(--mut,#9aa0b5);font-size:12.5px;margin-top:14px">Dieses Fenster schließt sich automatisch, sobald du angemeldet bist.</div>
   </div></div>
 <div class="modal" id="instModal"><div class="card">
@@ -361,7 +358,7 @@ let loginErrShown='';
 async function firstRun(){
   if(!S.cfg.setup_done)api('prepare',{});
   if(S.cfg.onboarded)return;
-  if(S.ms_builtin){await api('config',{mode:'microsoft'});S.cfg.mode='microsoft';fillSettings();api('login',{})}
+  if(S.ms_builtin&&!S.ms_name)api('login',{});
   else await api('config',{onboarded:true});
 }
 function renderLogin(){
@@ -371,7 +368,7 @@ function renderLogin(){
   const b=$('#msBtn');if(b){
     $('#msStatus').textContent=S.ms_name?('Angemeldet als '+S.ms_name):'Noch nicht angemeldet.';
     b.style.display=S.ms_name?'none':'inline-flex';b.disabled=!!S.login_busy;$('#msOut').style.display=S.ms_name?'inline-flex':'none';
-    if(!S.ms_builtin){$('#msStatus').textContent='Microsoft-Anmeldung ist in dieser Version noch nicht freigeschaltet. Spiele solange im Offline-Modus.';b.style.display='none'}
+    if(!S.ms_builtin){$('#msStatus').textContent='Microsoft-Anmeldung ist in dieser Version noch nicht freigeschaltet.';b.style.display='none'}
   }
 }
 $('#loginOpen').onclick=()=>window.open($('#loginModal').dataset.url,'_blank');
@@ -382,8 +379,8 @@ $('#msOut').onclick=async()=>{await api('logout',{});toast('Abgemeldet.','good')
 function renderChrome(){
   const c=S.cfg;
   $('#vnum').textContent=$('#vnum2').textContent=S.version;
-  $('#acName').textContent=(c.mode==='microsoft'&&S.ms_name)?S.ms_name:(c.name||'Player');$('#acMode').textContent=c.mode==='microsoft'?'Microsoft-Konto':'Offline-Konto';
-  $('#acAv').outerHTML=avatar(c.name||'P').replace('class="avatar"','class="avatar" id="acAv"');
+  $('#acName').textContent=S.ms_name||'Spieler';$('#acMode').textContent=S.ms_name?'Microsoft-Konto':'Nicht angemeldet';
+  $('#acAv').outerHTML=avatar(S.ms_name||'P').replace('class="avatar"','class="avatar" id="acAv"');
   const h=S.hub;let dot='',txt='';
   if(!h.configured){dot='';txt='Hub nicht eingerichtet'}else if(h.connected){dot='on';txt='Hub verbunden'}else{dot='bad';txt='Hub getrennt'}
   $('#hubDot').className='dot '+dot;$('#hubTxt').textContent=txt;
@@ -664,22 +661,15 @@ async function saveCfg(upd){Object.assign(S.cfg,upd);return api('config',upd)}
 function debounced(upd){Object.assign(S.cfg,upd);clearTimeout(saveT);saveT=setTimeout(async()=>{const r=await api('config',upd);if(r.ok)toast('Gespeichert.','good')},500)}
 function fillSettings(){
   const c=S.cfg;
-  $$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===c.mode));
-  $('#msBox').style.display=c.mode==='microsoft'?'block':'none';
-  $('#sName').value=c.name||'';
   $('#sRam').value=c.ram;$('#ramVal').textContent=(c.ram/1024).toFixed(1)+' GB';ramFill();
   $('#sJava').value=c.java||'';$('#sJvm').value=c.jvm_args||'';
   $('#swFabric').classList.toggle('on',!!c.fabric);$('#swSnap').classList.toggle('on',!!c.snapshots);
   $('#sHub').value=c.hub_addr||'';$('#sHubKey').value=c.hub_key||'';$('#sCf').value=c.cf_key||'';
-  $('#sAllow').value=c.allow_offline===true?'on':c.allow_offline===false?'off':'auto';
 }
-$('#modeSeg').onclick=async e=>{const b=e.target.closest('button');if(!b)return;await saveCfg({mode:b.dataset.v});fillSettings();toast('Gespeichert.','good');
-  if(b.dataset.v==='microsoft'&&!S.ms_name&&S.ms_builtin)api('login',{})};
 const bind=(id,key,fn)=>$(id).addEventListener('input',e=>debounced({[key]:fn?fn(e.target.value):e.target.value}));
-bind('#sName','name');bind('#sJava','java');bind('#sJvm','jvm_args');bind('#sHub','hub_addr');bind('#sHubKey','hub_key');bind('#sCf','cf_key');
+bind('#sJava','java');bind('#sJvm','jvm_args');bind('#sHub','hub_addr');bind('#sHubKey','hub_key');bind('#sCf','cf_key');
 const ramFill=()=>{const r=$('#sRam'),p=100*(r.value-r.min)/(r.max-r.min);r.style.background=`linear-gradient(90deg,#8b5cf6 ${p}%,rgba(255,255,255,.12) ${p}%)`};
 $('#sRam').addEventListener('input',e=>{$('#ramVal').textContent=(e.target.value/1024).toFixed(1)+' GB';ramFill();debounced({ram:+e.target.value})});
-$('#sAllow').onchange=e=>{saveCfg({allow_offline:e.target.value==='auto'?null:e.target.value==='on'});toast('Gespeichert.','good')};
 $('#swFabric').onclick=async()=>{await saveCfg({fabric:!S.cfg.fabric});fillSettings();renderDock();renderChrome()};
 $('#swSnap').onclick=async()=>{await saveCfg({snapshots:!S.cfg.snapshots});fillSettings();loadVersions()};
 $('#openInst').onclick=()=>api('open/instance',{});$('#openMods').onclick=()=>api('open/mods',{});

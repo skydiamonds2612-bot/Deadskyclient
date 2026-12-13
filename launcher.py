@@ -6,7 +6,7 @@ Funktionen
   * Lädt den OFFIZIELLEN Minecraft-Client, Bibliotheken, Assets und die passende Java-Runtime von Mojang
   * Alle Release- (und optional Snapshot-)Versionen
   * Fabric Loader + DeadSky-Mod (Ingame-Menü, Rainbow-Module, Freunde), Mods in <Datenordner>/instances/*/mods
-  * Login: Offline-Modus oder Microsoft-Konto (Device-Code-Login)
+  * Login: Microsoft-Konto (Device-Code-Login), Besitzprüfung über die offiziellen Minecraft-Dienste
   * Einstellbarer RAM, eigener Java-Pfad, zusätzliche JVM-Argumente
   * Mod-Manager mit Modrinth- und CurseForge-Tab (inkl. Abhängigkeiten);
     Fabric API wird beim Start automatisch installiert
@@ -133,7 +133,7 @@ DEFAULT_VERSION = "1.21.1"
 CONFIG = ROOT / "launcher_config.json"
 
 DEFAULT_CFG = {
-    "mode": "offline",       # offline | microsoft
+    "mode": "microsoft",     # immer Microsoft (kein Offline-Modus)
     "name": "Player",
     "version": "",
     "instance": "",
@@ -162,6 +162,8 @@ def load_cfg() -> dict:
         cfg.update(json.loads(CONFIG.read_text(encoding="utf-8")))
     except Exception:
         pass
+    cfg["mode"] = "microsoft"          # alte Offline-Einstellungen werden übernommen
+    cfg["allow_offline"] = False
     return cfg
 
 
@@ -397,8 +399,7 @@ def ms_login(cfg, log, prompt=None, cancelled=None):
     """Gibt (name, uuid, minecraft_token) zurück."""
     cid = ms_builtin_id()
     if not cid:
-        raise RuntimeError("Die Microsoft-Anmeldung ist in dieser Version noch nicht freigeschaltet. "
-                           "Du kannst im Offline-Modus spielen.")
+        raise RuntimeError("Die Microsoft-Anmeldung ist in dieser Version noch nicht freigeschaltet.")
     acc = cfg.setdefault("ms_account", {})
     tok = None
     if acc.get("refresh_token"):
@@ -1255,16 +1256,12 @@ class Core:
             self.on_login(info)
 
     def auth(self):
-        if self.cfg["mode"] == "microsoft":
-            self.log("Microsoft-Login ...")
-            name, uid, token = ms_login(self.cfg, self.log, self.set_login_prompt)
-            save_cfg(self.cfg)
-            self.log(f"Angemeldet als {name}")
-            return name, uid, token, "msa"
-        name = self.cfg["name"].strip()
-        if not re.fullmatch(r"[A-Za-z0-9_]{3,16}", name):
-            raise RuntimeError("Spielername: 3-16 Zeichen (Buchstaben, Zahlen, _).")
-        return name, offline_uuid(name), "0", "legacy"
+        """Anmeldung mit Microsoft-Konto; ohne gültiges Konto mit Minecraft Java startet das Spiel nicht."""
+        self.log("Microsoft-Login ...")
+        name, uid, token = ms_login(self.cfg, self.log, self.set_login_prompt)
+        save_cfg(self.cfg)
+        self.log(f"Angemeldet als {name}")
+        return name, uid, token, "msa"
 
     # -- Start
     def prepare(self):
@@ -1734,11 +1731,11 @@ class LauncherApp:
         return {"ok": True}
 
     def cancel_login(self):
-        """Anmeldung abbrechen und offline weiterspielen (merkt sich, dass die Ersteinrichtung erledigt ist)."""
+        """Anmeldung abbrechen. Gespielt werden kann erst nach erfolgreicher Anmeldung."""
         self.login_cancel = True
         self.login = None
         with self.lock:
-            self.cfg["mode"], self.cfg["onboarded"] = "offline", True
+            self.cfg["onboarded"] = True
             save_cfg(self.cfg)
         return {"ok": True, "cfg": self.public_cfg()}
 
@@ -1792,8 +1789,8 @@ class LauncherApp:
                 v = None if (k == "allow_offline" and v is None) else bool(v)
             else:
                 v = str(v).strip()
-            if k == "mode" and v not in ("offline", "microsoft"):
-                continue
+            if k in ("mode", "allow_offline"):
+                continue                # Offline-Modus gibt es nicht
             if self.cfg.get(k) != v:
                 changed.add(k)
             self.cfg[k] = v
@@ -1818,8 +1815,7 @@ class LauncherApp:
     def _run_game(self):
         try:
             cfg = dict(self.cfg)
-            allow = cfg.get("allow_offline")
-            allow = (cfg.get("mode") == "offline") if allow is None else bool(allow)
+            allow = False
             extra = [f"-Ddeadsky.api=http://127.0.0.1:{self.port}", f"-Ddeadsky.token={self.token}",
                      f"-Ddeadsky.offline={'true' if allow else 'false'}"]
             core = Core(cfg, self.log, self._progress, extra_jvm=extra)
