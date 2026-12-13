@@ -62,8 +62,10 @@ Damit das ohne Eingabe funktioniert, muss **einmal vom Entwickler** eine Azure-A
 Ohne `ms_client_id.txt` kann jeder Spieler seine eigene ID in den Einstellungen eintragen.
 
 ### CurseForge
-Kostenloser API-Key von https://console.curseforge.com/, einmal in den Einstellungen eintragen.
+Für Nutzer ist nichts nötig, wenn der Entwickler einen Key eingebaut hat. Sonst gibt es einen kostenlosen API-Key auf https://console.curseforge.com/, der in den Einstellungen eingetragen wird.
 Modrinth braucht keinen Key.
+
+**Key fest einbauen (Entwickler, einmalig):** Key auf console.curseforge.com erzeugen, dann im GitHub-Repo unter *Settings → Secrets and variables → Actions* ein Secret `CF_API_KEY` mit dem Key anlegen. Der nächste Build baut ihn in die Programmdatei ein. Lokal geht auch eine Datei `cf_key.txt` neben `launcher.py`. Ebenso funktioniert das Secret `MS_CLIENT_ID` für die Microsoft-Anmeldung.
 
 ## Entwickler
 - Mod bauen: am einfachsten über den GitHub-Workflow (baut je eine Jar pro Minecraft-Version, siehe Matrix in `build.yml`). Versionsabhängiger Code liegt in `mod/compat/`.

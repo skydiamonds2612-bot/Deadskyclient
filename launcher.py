@@ -322,6 +322,21 @@ def substitute(s: str, variables: dict) -> str:
     return re.sub(r"\$\{(\w+)\}", lambda m: str(variables.get(m.group(1), m.group(0))), s)
 
 
+def cf_builtin_key():
+    """Vom Entwickler eingebauter CurseForge-Schlüssel (cf_key.txt in der Programmdatei oder Umgebungsvariable)."""
+    key = os.environ.get("DEADSKY_CF_KEY", "").strip()
+    if key:
+        return key
+    try:
+        for line in (app_dir() / "cf_key.txt").read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#"):
+                return line
+    except OSError:
+        pass
+    return ""
+
+
 # --------------------------------------------------------------------------- Microsoft-Login
 def ms_builtin_id():
     """Von dir (dem Entwickler) einmal registrierte App-Kennung, fest in der Programmdatei: ms_client_id.txt oder Umgebungsvariable."""
@@ -1744,7 +1759,7 @@ class LauncherApp:
                     "instance": self.public_instance(self.active()),
                     "instances": [self.public_instance(i) for i in instance_list()],
                     "loaders": [[k, LOADER_TITLES[k]] for k in LOADERS],
-                    "ms_builtin": bool(ms_builtin_id()), "ms_name": (self.cfg.get("ms_account") or {}).get("name", "")}
+                    "ms_builtin": bool(ms_builtin_id()), "cf_ready": bool(self.cf_key()), "ms_name": (self.cfg.get("ms_account") or {}).get("name", "")}
 
     def manifest_cached(self):
         if self.manifest and time.time() - self.manifest_time < 600:
@@ -1919,13 +1934,13 @@ class LauncherApp:
             inst.get("source") in ("schnellstart", "manuell")
             or any(p.name.lower().startswith("fabric-api") for p in mods.glob("*.jar")))
         if what in ("search", "install", "installed") and base:
-            ensure_base_mods(mc, mods, self.cfg.get("cf_key", ""), self.log)
+            ensure_base_mods(mc, mods, self.cf_key(), self.log)
         if what == "search":
             source, query = q.get("source", "modrinth"), q.get("q", "").strip()
             if source == "modrinth":
                 hits = mr_search(query, mc, loader)
             else:
-                hits = cf_search(query, mc, self.cfg.get("cf_key", ""), loader)
+                hits = cf_search(query, mc, self.cf_key(), loader)
             meta = meta_load(mods)
             for h in hits:
                 h["installed"] = is_installed(mods, meta, h.get("source", source), h.get("id"))
@@ -1935,7 +1950,7 @@ class LauncherApp:
             if hit["source"] not in ("modrinth", "curseforge") or hit["id"] in (None, ""):
                 return {"ok": False, "error": "Ungültige Mod."}
             try:
-                install_mod(hit, mc, mods, self.cfg.get("cf_key", ""), self.log, loader)
+                install_mod(hit, mc, mods, self.cf_key(), self.log, loader)
             except ManualDownload as e:
                 return {"ok": False, "error": str(e), "page": e.page}
             return {"ok": True}
@@ -1954,6 +1969,10 @@ class LauncherApp:
     # ------------------------------------------------------------------ Instanzen & Modpacks
     def active(self):
         return resolve_instance(self.cfg)
+
+    def cf_key(self):
+        """Eigener Schlüssel des Nutzers (falls eingetragen), sonst der eingebaute."""
+        return (self.cfg.get("cf_key") or "").strip() or cf_builtin_key()
 
     @staticmethod
     def public_instance(inst):
@@ -2093,7 +2112,7 @@ class LauncherApp:
                 if q.get("source", "modrinth") == "modrinth":
                     hits = mr_search_packs(q.get("q", "").strip())
                 else:
-                    hits = cf_search_packs(q.get("q", "").strip(), self.cfg.get("cf_key", ""))
+                    hits = cf_search_packs(q.get("q", "").strip(), self.cf_key())
             except RuntimeError as e:
                 return {"ok": False, "error": str(e)}
             return {"ok": True, "hits": hits}
@@ -2110,7 +2129,7 @@ class LauncherApp:
             if not path.is_file() or path.suffix.lower() not in (".mrpack", ".zip"):
                 return {"ok": False, "error": "Bitte eine .mrpack- oder .zip-Modpack-Datei wählen."}
             return self.run_task("Modpack wird installiert", lambda: self._finish_pack(
-                lambda: import_pack_file(path, self.cfg.get("cf_key", ""), self.log, self._progress)))
+                lambda: import_pack_file(path, self.cf_key(), self.log, self._progress)))
         return {"ok": False, "error": "Unbekannt."}
 
     def _finish_pack(self, importer):
@@ -2130,12 +2149,12 @@ class LauncherApp:
         if source == "modrinth":
             url, fn, _ = mr_pack_file(pid)
         else:
-            url, fn, _ = cf_pack_file(pid, self.cfg.get("cf_key", ""))
+            url, fn, _ = cf_pack_file(pid, self.cf_key())
         dest = tmp / ("pack_" + os.path.basename(fn))
         self.log(f"Lade Modpack {title or fn} ...")
         download(url, dest, None)
         try:
-            self._finish_pack(lambda: import_pack_file(dest, self.cfg.get("cf_key", ""), self.log,
+            self._finish_pack(lambda: import_pack_file(dest, self.cf_key(), self.log,
                                                        self._progress, name=title or None, icon=icon))
         finally:
             dest.unlink(missing_ok=True)

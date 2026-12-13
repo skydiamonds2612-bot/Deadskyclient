@@ -146,6 +146,14 @@ jobs:
       - name: pywebview (eigenes Fenster) auf Windows und macOS
         if: runner.os != 'Linux'
         run: python -m pip install pywebview
+      - name: Schluessel aus GitHub-Secrets einbauen (optional)
+        shell: bash
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          MS_CLIENT_ID: ${{ secrets.MS_CLIENT_ID }}
+        run: |
+          if [ -n "$CF_API_KEY" ]; then printf '%s\n' "$CF_API_KEY" > cf_key.txt; echo "CurseForge-Key eingebaut"; fi
+          if [ -n "$MS_CLIENT_ID" ]; then printf '%s\n' "$MS_CLIENT_ID" > ms_client_id.txt; echo "Microsoft-ID eingebaut"; fi
       - run: python build.py
       - name: Selbsttest der Programmdatei (Windows)
         if: runner.os == 'Windows'

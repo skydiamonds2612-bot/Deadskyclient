@@ -47,5 +47,10 @@ if Path("ms_client_id.txt").exists():
 else:
     print("Hinweis: ms_client_id.txt fehlt - Microsoft-Login braucht dann eine eigene Client-ID in den Einstellungen.")
 
+if Path("cf_key.txt").exists():
+    cmd[-1:-1] = ["--add-data", f"cf_key.txt{sep}."]
+else:
+    print("Hinweis: cf_key.txt fehlt - CurseForge braucht dann einen eigenen API-Key des Nutzers.")
+
 subprocess.check_call(cmd)
 print("\nFertig: siehe Ordner dist/")
