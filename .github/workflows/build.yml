@@ -100,7 +100,10 @@ jobs:
               -Ploader_version="${{ matrix.loader || '0.16.5' }}" \
               -Pjava_version="${{ matrix.java }}" \
               -Pcompat_dirs="${{ matrix.compat }}" \
-              -Parchives_base_name="deadsky-client-${{ matrix.mc }}" && exit 0
+              -Parchives_base_name="deadsky-client-${{ matrix.mc }}" 2>&1 | tee build.log
+            [ "${PIPESTATUS[0]}" = "0" ] && exit 0
+            # Echte Programmierfehler nicht wiederholen, nur Netzwerkfehler
+            if grep -q "Execution failed for task ':compileJava'" build.log; then exit 1; fi
             echo "Versuch $i fehlgeschlagen, warte und probiere es nochmal ..."
             sleep $((i * 45))
           done
