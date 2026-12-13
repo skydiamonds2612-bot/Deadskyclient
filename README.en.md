@@ -1,0 +1,71 @@
+# DeadSky Client (v2)
+
+[🇩🇪 Deutsch](README.md) · 🇬🇧 English
+
+A free community launcher for Minecraft: Java Edition with a mod manager (Modrinth + CurseForge), instances and modpacks,
+its own fair Fabric client mod (in-game menu, HUD, replay, building helpers) and a friends list with fake LAN.
+
+> You need a Microsoft account that owns Minecraft: Java Edition. The launcher verifies ownership through the official Minecraft services; there is no offline mode.
+> DeadSky Client is a fan project and is not affiliated with Mojang, Microsoft or any other brand.
+
+## Download (one file)
+After every build, `DeadSky-Client.exe` is published under **Releases**. Download that single file and run it:
+1. On first start you choose where to store everything (C:, D:, E: ...) and whether to create a desktop shortcut.
+2. The launcher creates a `DeadSky` folder there and copies itself into it. Minecraft, Java, mods and settings all live in that folder.
+3. Missing Windows components (WebView2) as well as Minecraft, Java, Fabric and the DeadSky mod are installed automatically.
+4. On first start you pick your language (English or German) and sign in with Microsoft.
+
+Afterwards you can delete the downloaded `.exe` and start the launcher from the shortcut or from the `DeadSky` folder.
+Mac and Linux builds are available as `DeadSky-Client-macos.zip` and `DeadSky-Client-linux`.
+
+## For players
+- **Home:** choose an instance or version, press **PLAY**.
+- **Instances:** separate mods, worlds and settings per instance (Fabric, Quilt, Forge, NeoForge).
+- **Modpacks:** search Modrinth and CurseForge and install with one click, or import a `.mrpack` / CurseForge ZIP.
+- **Mods:** Modrinth / CurseForge / Installed; dependencies are installed automatically.
+- **Replay**, **Friends**, **Console**, **Settings** (language, RAM, Java, hub, CurseForge key).
+
+Default location if you don't choose one: `%APPDATA%\.deadsky` (Windows), `~/Library/Application Support/deadsky` (macOS), `~/.deadsky` (Linux).
+Run `DeadSky-Client.exe --setup` to choose a new location (existing data is not moved).
+
+### In game (DeadSky mod, Fabric)
+The mod is built for Minecraft 1.19.2, 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.3, 1.21.4 and 1.21.11 (neighbouring versions are covered too, see `MOD_COVERS` in `launcher.py`).
+- **Right Shift** opens the DeadSky menu. Right-click a module to open its settings.
+- **HUD and info:** FPS, coordinates, CPS, ping, keystrokes, armor with durability, items, clock, biome, light level and more; movable in the **HUD editor**.
+- **PvP (fair):** combo counter, attack cooldown, combat timer, kill stats, supply display, ender pearl timer, effect display, low-health warning.
+- **Building:** chunk borders, placement preview, line guide, light overlay, measuring tool, durability and inventory warnings, compass, block supply, fall info, waypoints.
+- **Render and movement:** zoom, fullbright, auto sprint, **Dark mode** (dark menus), rainbow options, replay.
+- The client deliberately contains **no cheats** (no KillAura, reach, scaffold, X-ray, radar). Fast Place and Fast Break are off by default; many servers forbid such features.
+- On Minecraft 1.21.11 the 3D helpers (chunk borders, placement preview, block outline) are not available yet.
+
+### Friends and fake LAN
+A small relay server (the "hub") connects the players. The launcher keeps the connection; a friend joins through a local
+port that shows up as a LAN world in the multiplayer menu.
+1. One person runs the hub on a publicly reachable machine/VPS: `python hub_server.py`
+   (port 25800; optional `--key SECRET`, `--tls-cert/--tls-key` for encryption).
+2. Everyone enters the hub address under **Friends** in the launcher (`host:25800`, or `tls://host:25800` with TLS).
+3. Exchange friend codes. In game open your world → **DeadSky Friends → Invite**; your friend clicks **Join**.
+
+Note: this is a relay, not a real VPN. Without TLS the data travels unencrypted through the hub. Only players with a Microsoft account can join.
+
+### Microsoft sign-in
+Players don't have to enter anything: a window shows a code and a button that opens the Microsoft sign-in page.
+The launcher remembers the account afterwards.
+
+**For the operator (one time):** register an Azure app and put its *Application (client) ID* into `ms_client_id.txt`
+(or into the GitHub secret `MS_CLIENT_ID`):
+1. https://portal.azure.com → App registrations → New registration (account type: include personal Microsoft accounts).
+2. Settings → *Allow public client flows* = Yes.
+3. Have Mojang approve the app: https://aka.ms/mce-reviewappid (otherwise sign-in reports "Invalid app registration").
+
+### CurseForge
+Users don't need to do anything if the operator has embedded a key. Otherwise get a free API key at https://console.curseforge.com/
+and enter it in the settings. Modrinth needs no key.
+**Embedding a key:** create the GitHub secret `CF_API_KEY` (Settings → Secrets and variables → Actions); locally a `cf_key.txt` next to `launcher.py` works too.
+
+## Developers
+- Build the mod via the GitHub workflow (one jar per Minecraft version, see the matrix in `build.yml`). Version-specific code lives in `mod/compat/`.
+- New version: add an entry to the matrix in `build.yml` and pick or create matching `compat` folders.
+- Executable: `pip install pyinstaller certifi`, `python build.py`.
+- All three platforms and the mod automatically: `.github/workflows/build.yml` (push to `main` or "Run workflow").
+- Run from source: `python launcher.py` (Python 3.9+).
