@@ -222,8 +222,7 @@ public final class BuildModules {
         public Measure() {
             super("Bau-Messer", "Taste J: Punkt A, dann Punkt B setzen, dann löschen. Zeigt die Größe und den Bereich.", false, 320);
             cat("Bauen");
-            key = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                    "key.deadsky.measure", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, "category.deadsky"));
+            key = dev.deadsky.client.gfx.KeyCompat.bind("key.deadsky.measure", GLFW.GLFW_KEY_J);
         }
 
         @Override
@@ -436,7 +435,7 @@ public final class BuildModules {
 
         @Override
         protected void lines(MinecraftClient mc, List<String> out, boolean preview) {
-            float f = preview ? 8.4f : (mc.player == null ? 0f : mc.player.fallDistance);
+            float f = preview ? 8.4f : (mc.player == null ? 0f : (float) mc.player.fallDistance);
             if (f < min.intValue()) {
                 out.add("");
                 return;
@@ -460,8 +459,7 @@ public final class BuildModules {
         public Waypoints() {
             super("Wegpunkte", "Taste K: Punkt setzen, Shift+K: alle löschen. Zeigt Richtung und Entfernung.", false, 430);
             cat("Bauen");
-            key = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                    "key.deadsky.waypoint", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, "category.deadsky"));
+            key = dev.deadsky.client.gfx.KeyCompat.bind("key.deadsky.waypoint", GLFW.GLFW_KEY_K);
         }
 
         @Override
@@ -470,7 +468,7 @@ public final class BuildModules {
                 if (mc.player == null || mc.currentScreen != null) {
                     continue;
                 }
-                if (Screen.hasShiftDown()) {
+                if (dev.deadsky.client.gfx.KeyCompat.shift()) {
                     points.clear();
                 } else {
                     points.add(new int[]{mc.player.getBlockX(), mc.player.getBlockY(), mc.player.getBlockZ()});

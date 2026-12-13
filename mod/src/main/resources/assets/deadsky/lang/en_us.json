@@ -1,5 +1,6 @@
 {
   "category.deadsky": "DeadSky Client",
+  "key.category.deadsky.main": "DeadSky Client",
   "key.deadsky.menu": "Open DeadSky menu",
   "key.deadsky.zoom": "Zoom (hold)",
   "key.deadsky.measure": "Measure tool point",

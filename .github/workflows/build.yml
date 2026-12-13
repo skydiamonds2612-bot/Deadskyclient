@@ -63,7 +63,7 @@ jobs:
             loom: "1.13-SNAPSHOT"
             gradle: "8.14.3"
             loader: "0.18.1"
-            compat: "hud_new,label_state,outline_1214,gfx_dc"
+            compat: "hud_1211,label_state,outline_stub,gfx_1211,world_stub"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

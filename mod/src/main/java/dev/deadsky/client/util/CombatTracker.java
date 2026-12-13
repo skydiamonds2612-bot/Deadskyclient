@@ -33,7 +33,7 @@ public final class CombatTracker {
         }
         registered = true;
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
-            if (world.isClient && entity instanceof LivingEntity target) {
+            if (world.isClient() && entity instanceof LivingEntity target) {
                 long now = System.currentTimeMillis();
                 if (target.hurtTime <= 0) {
                     combo++;

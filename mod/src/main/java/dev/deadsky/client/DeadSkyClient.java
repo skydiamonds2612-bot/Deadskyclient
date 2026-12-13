@@ -24,10 +24,8 @@ public class DeadSkyClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.deadsky.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.deadsky"));
-        zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.deadsky.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, "category.deadsky"));
+        menuKey = dev.deadsky.client.gfx.KeyCompat.bind("key.deadsky.menu", GLFW.GLFW_KEY_RIGHT_SHIFT);
+        zoomKey = dev.deadsky.client.gfx.KeyCompat.bind("key.deadsky.zoom", GLFW.GLFW_KEY_C);
 
         dev.deadsky.client.util.CombatTracker.init();
         net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(ModuleManager::renderWorld);

@@ -76,7 +76,7 @@ public class HudEditorScreen extends DsScreen {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    protected boolean onClick(double mx, double my, int button) {
         MinecraftClient mc = MinecraftClient.getInstance();
         List<Module> list = elements();
         for (int i = list.size() - 1; i >= 0; i--) {
@@ -94,11 +94,11 @@ public class HudEditorScreen extends DsScreen {
                 return true;
             }
         }
-        return super.mouseClicked(mx, my, button);
+        return false;
     }
 
     @Override
-    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+    protected boolean onDrag(double mx, double my, int button, double dx, double dy) {
         if (dragging != null && button == 0) {
             MinecraftClient mc = MinecraftClient.getInstance();
             int x = (int) mx - grabX, y = (int) my - grabY;
@@ -107,17 +107,17 @@ public class HudEditorScreen extends DsScreen {
             dragging.setHudPos(x, y);
             return true;
         }
-        return super.mouseDragged(mx, my, button, dx, dy);
+        return false;
     }
 
     @Override
-    public boolean mouseReleased(double mx, double my, int button) {
+    protected boolean onRelease(double mx, double my, int button) {
         if (dragging != null && button == 0) {
             dragging = null;
             ModuleManager.save();
             return true;
         }
-        return super.mouseReleased(mx, my, button);
+        return false;
     }
 
     @Override

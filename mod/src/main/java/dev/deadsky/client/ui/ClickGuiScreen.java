@@ -129,7 +129,7 @@ public class ClickGuiScreen extends DsScreen {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    protected boolean onClick(double mx, double my, int button) {
         if (button == 1) {
             int x0r = px + SIDE + 10, x1r = px + W - 10, ryr = py + 12;
             List<Module> allr = current();
@@ -187,15 +187,15 @@ public class ClickGuiScreen extends DsScreen {
                 ry += ROW;
             }
         }
-        return super.mouseClicked(mx, my, button);
+        return false;
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    protected boolean onKey(int keyCode, int scanCode, int modifiers) {
         if (keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) {
             close();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return false;
     }
 }

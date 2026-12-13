@@ -40,7 +40,7 @@ public class ToggleSprintModule extends Module {
         KeyBinding sprint = mc.options.sprintKey;
         InputUtil.Key key = KeyBindingHelper.getBoundKeyOf(sprint);
         boolean physical = key.getCategory() == InputUtil.Type.KEYSYM
-                && InputUtil.isKeyPressed(mc.getWindow().getHandle(), key.getCode());
+                && dev.deadsky.client.gfx.KeyCompat.isDown(mc, key.getCode());
         sprint.setPressed(physical);
     }
 }
