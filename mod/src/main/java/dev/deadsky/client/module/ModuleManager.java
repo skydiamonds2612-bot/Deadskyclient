@@ -5,6 +5,7 @@ import dev.deadsky.client.module.impl.ArmorHudModule;
 import dev.deadsky.client.module.impl.BuildModules;
 import dev.deadsky.client.module.impl.PvpModules;
 import dev.deadsky.client.module.impl.CoordinatesModule;
+import dev.deadsky.client.module.impl.DarkModeModule;
 import dev.deadsky.client.module.impl.FastBreakModule;
 import dev.deadsky.client.module.impl.FastPlaceModule;
 import dev.deadsky.client.module.impl.CpsModule;
@@ -88,6 +89,7 @@ public final class ModuleManager {
         MODULES.add(new FullbrightModule().cat("Render"));
         MODULES.add(new RainbowBlockOutlineModule().cat("Render"));
         MODULES.add(new RainbowGuiModule().cat("Render"));
+        MODULES.add(new DarkModeModule().cat("Render"));
         MODULES.add(new RainbowNamesModule().cat("Render"));
         MODULES.add(new RainbowHudTextModule().cat("Render"));
         MODULES.add(new HudBackgroundModule().cat("Render"));

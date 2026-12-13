@@ -102,4 +102,37 @@ public final class Gfx {
             }
         });
     }
+
+    private static boolean darkBroken = false;
+
+    private static void darken(Gfx g) {
+        if (darkBroken || !dev.deadsky.client.module.impl.DarkModeModule.active) {
+            return;
+        }
+        try {
+            int a = dev.deadsky.client.module.impl.DarkModeModule.alpha();
+            if (a > 0) {
+                g.fill(0, 0, g.scaledWidth(), g.scaledHeight(), (a << 24) | 0x05060C);
+            }
+        } catch (Throwable t) {
+            darkBroken = true;
+        }
+    }
+
+    /** Darkmode: in der Welt vor dem Menue (Widgets bleiben hell), im Hauptmenue darueber. */
+    public static void registerDarkMode(net.minecraft.client.gui.screen.Screen screen) {
+        if (screen.getClass().getName().startsWith("dev.deadsky")) {
+            return;
+        }
+        ScreenEvents.beforeRender(screen).register((scr, matrices, mx, my, d) -> {
+            if (MinecraftClient.getInstance().world != null) {
+                darken(new Gfx(matrices));
+            }
+        });
+        ScreenEvents.afterRender(screen).register((scr, matrices, mx, my, d) -> {
+            if (MinecraftClient.getInstance().world == null) {
+                darken(new Gfx(matrices));
+            }
+        });
+    }
 }

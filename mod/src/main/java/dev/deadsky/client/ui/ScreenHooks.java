@@ -15,6 +15,7 @@ public final class ScreenHooks {
 
     public static void register() {
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
+            Gfx.registerDarkMode(screen);
             Gfx.registerTitleBranding(screen);
             if (screen instanceof TitleScreen || screen instanceof GameMenuScreen) {
                 Screens.getButtons(screen).add(Gfx.button("§bDeadSky§r Freunde", w - 112, 6, 106, 20,
