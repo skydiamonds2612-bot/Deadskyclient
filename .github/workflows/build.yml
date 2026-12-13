@@ -60,7 +60,7 @@ jobs:
           - mc: "1.21.11"
             dep: "~1.21.11"
             java: "21"
-            loom: "1.14-SNAPSHOT"
+            loom: "1.13-SNAPSHOT"
             gradle: "8.14.3"
             loader: "0.18.1"
             compat: "hud_new,label_state,outline_1214,gfx_dc"
