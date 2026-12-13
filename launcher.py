@@ -59,6 +59,11 @@ RESOURCES_URL = "https://resources.download.minecraft.net"
 RUNTIME_ALL_URL = ("https://launchermeta.mojang.com/v1/products/java-runtime/"
                    "2ec0cc96c44e5a76b9c8b7c39df7210883d12871/all.json")
 FABRIC_META = "https://meta.fabricmc.net/v2"
+QUILT_META = "https://meta.quiltmc.org/v3"
+FORGE_PROMOS = "https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json"
+FORGE_MAVEN = "https://maven.minecraftforge.net/net/minecraftforge/forge"
+NEOFORGE_MAVEN = "https://maven.neoforged.net/releases/net/neoforged/neoforge"
+NEOFORGE_VERSIONS = "https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge"
 MODRINTH = "https://api.modrinth.com/v2"
 CURSEFORGE = "https://api.curseforge.com/v1"
 
@@ -131,6 +136,7 @@ DEFAULT_CFG = {
     "mode": "offline",       # offline | microsoft
     "name": "Player",
     "version": "",
+    "instance": "",
     "snapshots": False,
     "fabric": True,
     "ram": 3072,
@@ -425,6 +431,92 @@ def instance_dir(mc: str, fabric: bool) -> Path:
     return INSTANCES / f"{mc}-{'fabric' if fabric else 'vanilla'}"
 
 
+# --------------------------------------------------------------------------- Instanzen
+LOADERS = ("vanilla", "fabric", "quilt", "forge", "neoforge")
+LOADER_TITLES = {"vanilla": "Vanilla", "fabric": "Fabric", "quilt": "Quilt", "forge": "Forge", "neoforge": "NeoForge"}
+
+
+def slugify(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", str(text).lower()).strip("-")[:40] or "instanz"
+
+
+def instance_load(iid: str):
+    """Lädt eine Instanz anhand ihrer ID; None, wenn es sie nicht gibt."""
+    iid = os.path.basename(str(iid or ""))
+    f = INSTANCES / iid / "instance.json"
+    if not iid or not f.is_file():
+        return None
+    try:
+        data = json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    data["id"] = iid
+    data["dir"] = str(INSTANCES / iid)
+    data.setdefault("loader", "vanilla")
+    data.setdefault("loader_version", "")
+    data.setdefault("deadsky", data.get("loader") == "fabric")
+    data.setdefault("ram", 0)
+    data.setdefault("playtime", 0)
+    return data
+
+
+def instance_save(inst: dict) -> None:
+    d = INSTANCES / inst["id"]
+    d.mkdir(parents=True, exist_ok=True)
+    data = {k: v for k, v in inst.items() if k not in ("id", "dir")}
+    (d / "instance.json").write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
+
+
+def instance_list():
+    out = []
+    if INSTANCES.is_dir():
+        for d in sorted(INSTANCES.iterdir(), key=lambda p: p.name.lower()):
+            inst = instance_load(d.name) if d.is_dir() else None
+            if inst:
+                out.append(inst)
+    return out
+
+
+def instance_new(name, mc, loader="vanilla", loader_version="", **extra):
+    if loader not in LOADERS:
+        raise RuntimeError("Unbekannter Loader.")
+    if not mc:
+        raise RuntimeError("Bitte eine Minecraft-Version wählen.")
+    base = slugify(name)
+    iid, n = base, 2
+    while (INSTANCES / iid).exists():
+        iid, n = f"{base}-{n}", n + 1
+    inst = {"id": iid, "name": str(name).strip()[:40] or "Instanz", "mc": mc, "loader": loader,
+            "loader_version": loader_version, "created": int(time.time()), "source": "manuell",
+            "deadsky": loader == "fabric", "ram": 0, "playtime": 0, "last_played": 0, "icon": ""}
+    inst.update(extra)
+    (INSTANCES / iid / "mods").mkdir(parents=True, exist_ok=True)
+    instance_save(inst)
+    return instance_load(iid)
+
+
+def resolve_instance(cfg):
+    """Die aktive Instanz - oder der "Schnellstart" aus Version + Fabric-Schalter (alte Ordner bleiben erhalten)."""
+    inst = instance_load(cfg.get("instance", ""))
+    if inst:
+        return inst
+    mc = cfg.get("version", "")
+    fabric = bool(cfg.get("fabric", False))
+    return {"id": "", "name": "Schnellstart", "mc": mc, "loader": "fabric" if fabric else "vanilla",
+            "loader_version": "", "dir": str(instance_dir(mc, fabric)), "deadsky": fabric, "ram": 0,
+            "playtime": 0, "source": "schnellstart"}
+
+
+def safe_join(base: Path, rel: str):
+    """Pfad innerhalb von base - verhindert, dass Archive außerhalb schreiben."""
+    rel = str(rel).replace("\\", "/").lstrip("/")
+    dest = (base / rel).resolve()
+    root = base.resolve()
+    if dest != root and root not in dest.parents:
+        return None
+    return dest
+
+
 class ManualDownload(Exception):
     """CurseForge-Mod, den der Autor nicht über Launcher-APIs freigegeben hat."""
 
@@ -434,8 +526,10 @@ class ManualDownload(Exception):
         self.page = page
 
 
-def mr_search(query, mc):
-    facets = [["project_type:mod"], ["categories:fabric"], [f"versions:{mc}"]]
+def mr_search(query, mc, loader="fabric"):
+    facets = [["project_type:mod"], [f"versions:{mc}"]]
+    if loader != "vanilla":
+        facets.append([f"categories:{loader}"])
     params = {"query": query, "facets": json.dumps(facets), "limit": 30,
               "index": "relevance" if query else "downloads"}
     r = fetch_json(f"{MODRINTH}/search?" + urllib.parse.urlencode(params))
@@ -445,11 +539,11 @@ def mr_search(query, mc):
              "page": f"https://modrinth.com/mod/{h.get('slug', h['project_id'])}"} for h in r["hits"]]
 
 
-def mr_pick(pid, mc):
-    params = {"game_versions": json.dumps([mc]), "loaders": json.dumps(["fabric"])}
+def mr_pick(pid, mc, loader="fabric"):
+    params = {"game_versions": json.dumps([mc]), "loaders": json.dumps([loader])}
     vs = fetch_json(f"{MODRINTH}/project/{pid}/version?" + urllib.parse.urlencode(params))
     if not vs:
-        raise RuntimeError(f"Keine Fabric-Version für Minecraft {mc} vorhanden.")
+        raise RuntimeError(f"Keine {loader.capitalize()}-Version für Minecraft {mc} vorhanden.")
     v = next((x for x in vs if x.get("version_type") == "release"), vs[0])
     f = next((x for x in v["files"] if x.get("primary")), v["files"][0])
     deps = []
@@ -473,9 +567,14 @@ def cf_json(path, params, key):
     return r
 
 
-def cf_search(query, mc, key):
-    params = {"gameId": 432, "classId": 6, "gameVersion": mc, "modLoaderType": 4,
+CF_LOADER = {"fabric": 4, "forge": 1, "quilt": 5, "neoforge": 6}
+
+
+def cf_search(query, mc, key, loader="fabric"):
+    params = {"gameId": 432, "classId": 6, "gameVersion": mc,
               "sortField": 2, "sortOrder": "desc", "pageSize": 30}
+    if loader in CF_LOADER:
+        params["modLoaderType"] = CF_LOADER[loader]
     if query:
         params["searchFilter"] = query
     r = cf_json("/mods/search", params, key)
@@ -486,11 +585,14 @@ def cf_search(query, mc, key):
              "page": m.get("links", {}).get("websiteUrl", "")} for m in r["data"]]
 
 
-def cf_pick(mid, mc, key, page=""):
-    r = cf_json(f"/mods/{mid}/files", {"gameVersion": mc, "modLoaderType": 4, "pageSize": 30}, key)
+def cf_pick(mid, mc, key, page="", loader="fabric"):
+    params = {"gameVersion": mc, "pageSize": 30}
+    if loader in CF_LOADER:
+        params["modLoaderType"] = CF_LOADER[loader]
+    r = cf_json(f"/mods/{mid}/files", params, key)
     files = sorted(r["data"], key=lambda x: x["fileDate"], reverse=True)
     if not files:
-        raise RuntimeError(f"Keine Fabric-Datei für Minecraft {mc} vorhanden.")
+        raise RuntimeError(f"Keine {loader.capitalize()}-Datei für Minecraft {mc} vorhanden.")
     f = next((x for x in files if x.get("releaseType") == 1), files[0])
     if not f.get("downloadUrl"):
         raise ManualDownload(f["fileName"], page or f"https://www.curseforge.com/projects/{mid}")
@@ -522,7 +624,7 @@ def is_installed(mods: Path, meta: dict, source: str, mid) -> bool:
     return False
 
 
-def install_mod(hit, mc, mods: Path, key, log, top=True, seen=None):
+def install_mod(hit, mc, mods: Path, key, log, top=True, seen=None, loader="fabric"):
     """Installiert eine Mod samt benötigter Abhängigkeiten in den mods-Ordner."""
     seen = set() if seen is None else seen
     sid = (hit["source"], str(hit["id"]))
@@ -533,15 +635,15 @@ def install_mod(hit, mc, mods: Path, key, log, top=True, seen=None):
     if not top and is_installed(mods, meta_load(mods), *sid):
         return
     if hit["source"] == "modrinth":
-        pick = mr_pick(hit["id"], mc)
+        pick = mr_pick(hit["id"], mc, loader)
     else:
-        pick = cf_pick(hit["id"], mc, key, hit.get("page", ""))
+        pick = cf_pick(hit["id"], mc, key, hit.get("page", ""), loader)
     fn = os.path.basename(pick["filename"])
     if not fn or fn.startswith("."):
         raise RuntimeError("Ungültiger Dateiname in der Mod-Quelle.")
     for dep in pick["deps"]:  # Abhängigkeiten zuerst
         try:
-            install_mod(dep, mc, mods, key, log, False, seen)
+            install_mod(dep, mc, mods, key, log, False, seen, loader)
         except Exception as e:  # noqa: BLE001
             log(f"  Abhängigkeit {dep['id']} nicht installiert: {e}")
     log(f"Lade {fn} ...")
@@ -658,12 +760,223 @@ def remove_mod(mods: Path, fn: str) -> None:
 
 
 # --------------------------------------------------------------------------- Kernlogik
+# --------------------------------------------------------------------------- Modpacks
+MRPACK_LOADERS = {"fabric-loader": "fabric", "quilt-loader": "quilt", "forge": "forge", "neoforge": "neoforge"}
+
+
+def mr_search_packs(query):
+    facets = [["project_type:modpack"]]
+    params = {"query": query, "facets": json.dumps(facets), "limit": 30,
+              "index": "relevance" if query else "downloads"}
+    r = fetch_json(f"{MODRINTH}/search?" + urllib.parse.urlencode(params))
+    return [{"source": "modrinth", "id": h["project_id"], "title": h["title"], "author": h.get("author", ""),
+             "desc": h.get("description", ""), "downloads": h.get("downloads", 0), "icon": h.get("icon_url") or "",
+             "page": f"https://modrinth.com/modpack/{h.get('slug', h['project_id'])}"} for h in r["hits"]]
+
+
+def mr_pack_file(pid):
+    vs = fetch_json(f"{MODRINTH}/project/{pid}/version")
+    if not vs:
+        raise RuntimeError("Dieses Modpack hat keine Dateien.")
+    v = next((x for x in vs if x.get("version_type") == "release"), vs[0])
+    f = next((x for x in v["files"] if x.get("primary")), v["files"][0])
+    return f["url"], f["filename"], v.get("name", "")
+
+
+def cf_search_packs(query, key):
+    params = {"gameId": 432, "classId": 4471, "sortField": 2, "sortOrder": "desc", "pageSize": 30}
+    if query:
+        params["searchFilter"] = query
+    r = cf_json("/mods/search", params, key)
+    return [{"source": "curseforge", "id": m["id"], "title": m["name"],
+             "author": ", ".join(a["name"] for a in m.get("authors", [])), "desc": m.get("summary", ""),
+             "downloads": int(m.get("downloadCount", 0)), "icon": (m.get("logo") or {}).get("thumbnailUrl") or "",
+             "page": m.get("links", {}).get("websiteUrl", "")} for m in r["data"]]
+
+
+def cf_file_url(f):
+    """Download-Adresse einer CurseForge-Datei; falls der Autor sie sperrt, hilft meist der CDN-Pfad."""
+    if f.get("downloadUrl"):
+        return f["downloadUrl"]
+    fid = int(f["id"])
+    return f"https://edge.forgecdn.net/files/{fid // 1000}/{fid % 1000}/{urllib.parse.quote(f['fileName'])}"
+
+
+def cf_pack_file(mid, key):
+    r = cf_json(f"/mods/{mid}/files", {"pageSize": 20}, key)
+    files = sorted(r["data"], key=lambda x: x["fileDate"], reverse=True)
+    if not files:
+        raise RuntimeError("Dieses Modpack hat keine Dateien.")
+    f = next((x for x in files if x.get("releaseType") == 1), files[0])
+    return cf_file_url(f), f["fileName"], f.get("displayName", "")
+
+
+def _extract_overrides(z: zipfile.ZipFile, prefixes, game: Path):
+    for m in z.infolist():
+        for pre in prefixes:
+            if m.filename.startswith(pre + "/") and not m.is_dir():
+                dest = safe_join(game, m.filename[len(pre) + 1:])
+                if dest is None:
+                    break
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with z.open(m) as src, open(dest, "wb") as out:
+                    shutil.copyfileobj(src, out)
+                break
+
+
+def _download_many(jobs, label, progress, workers=8):
+    """jobs: Liste (url, dest, sha1). Fehler einzelner Dateien werden gesammelt statt alles abzubrechen."""
+    failed = []
+    total = len(jobs)
+    if not total:
+        return failed
+    progress(0, total, label)
+    done = 0
+    with ThreadPoolExecutor(workers) as ex:
+        futs = {ex.submit(download, u, d, sh): (u, d) for u, d, sh in jobs}
+        for f in as_completed(futs):
+            try:
+                f.result()
+            except Exception as e:  # noqa: BLE001
+                failed.append(f"{futs[f][1].name}: {e}")
+            done += 1
+            progress(done, total, label)
+    return failed
+
+
+def import_mrpack(path: Path, log, progress, name=None, icon=""):
+    with zipfile.ZipFile(path) as z:
+        index = json.loads(z.read("modrinth.index.json").decode("utf-8"))
+        deps = index.get("dependencies", {})
+        mc = deps.get("minecraft")
+        loader, lver = "vanilla", ""
+        for k, v in deps.items():
+            if k in MRPACK_LOADERS:
+                loader, lver = MRPACK_LOADERS[k], str(v)
+        if not mc:
+            raise RuntimeError("Das Modpack nennt keine Minecraft-Version.")
+        inst = instance_new(name or index.get("name") or path.stem, mc, loader, lver, source="modrinth",
+                            pack_version=str(index.get("versionId", "")), icon=icon)
+        game = Path(inst["dir"])
+        log(f"Modpack: {inst['name']} (Minecraft {mc}, {LOADER_TITLES[loader]} {lver})")
+        jobs = []
+        for f in index.get("files", []):
+            if (f.get("env") or {}).get("client") == "unsupported":
+                continue
+            dest = safe_join(game, f.get("path", ""))
+            urls = f.get("downloads") or []
+            if dest is None or not urls:
+                continue
+            jobs.append((urls[0], dest, (f.get("hashes") or {}).get("sha1")))
+        failed = _download_many(jobs, "Modpack-Dateien", progress)
+        _extract_overrides(z, ("overrides", "client-overrides"), game)
+    if failed:
+        log(f"{len(failed)} Dateien konnten nicht geladen werden: " + "; ".join(failed[:5]))
+    inst["deadsky"] = loader == "fabric"
+    instance_save(inst)
+    return inst
+
+
+def import_cfpack(path: Path, key, log, progress, name=None, icon=""):
+    with zipfile.ZipFile(path) as z:
+        man = json.loads(z.read("manifest.json").decode("utf-8"))
+        mc = man.get("minecraft", {}).get("version")
+        loaders = man.get("minecraft", {}).get("modLoaders", [])
+        pick = next((l for l in loaders if l.get("primary")), loaders[0] if loaders else None)
+        loader, lver = "vanilla", ""
+        if pick:
+            kind, _, ver = str(pick.get("id", "")).partition("-")
+            if kind in LOADERS:
+                loader, lver = kind, ver
+        if not mc:
+            raise RuntimeError("Das Modpack nennt keine Minecraft-Version.")
+        inst = instance_new(name or man.get("name") or path.stem, mc, loader, lver, source="curseforge",
+                            pack_version=str(man.get("version", "")), icon=icon)
+        game = Path(inst["dir"])
+        log(f"Modpack: {inst['name']} (Minecraft {mc}, {LOADER_TITLES[loader]} {lver})")
+        ids = [int(f["fileID"]) for f in man.get("files", []) if f.get("required", True)]
+        pids = list({int(f["projectID"]) for f in man.get("files", []) if f.get("required", True)})
+        infos = {}
+        for i in range(0, len(ids), 100):
+            r = http_json(f"{CURSEFORGE}/mods/files", data={"fileIds": ids[i:i + 100]}, headers={"x-api-key": key})
+            if isinstance(r, dict) and "_status" in r:
+                raise RuntimeError(f"CurseForge: HTTP {r['_status']} (API-Key korrekt?)")
+            for f in r.get("data", []):
+                infos[int(f["id"])] = f
+        classes = {}
+        for i in range(0, len(pids), 100):
+            r = http_json(f"{CURSEFORGE}/mods", data={"modIds": pids[i:i + 100]}, headers={"x-api-key": key})
+            for m in (r.get("data", []) if isinstance(r, dict) else []):
+                classes[int(m["id"])] = m.get("classId")
+        folders = {12: "resourcepacks", 6552: "shaderpacks", 6945: "datapacks"}
+        jobs = []
+        for f in infos.values():
+            sub = folders.get(classes.get(int(f.get("modId", 0))), "mods")
+            sha1 = next((h["value"] for h in f.get("hashes", []) if h.get("algo") == 1), None)
+            jobs.append((cf_file_url(f), game / sub / os.path.basename(f["fileName"]), sha1))
+        failed = _download_many(jobs, "Modpack-Dateien", progress)
+        _extract_overrides(z, (man.get("overrides") or "overrides",), game)
+    if failed:
+        log(f"{len(failed)} Dateien konnten nicht geladen werden: " + "; ".join(failed[:5]))
+    inst["deadsky"] = loader == "fabric"
+    instance_save(inst)
+    return inst
+
+
+def import_pack_file(path: Path, key, log, progress, name=None, icon=""):
+    with zipfile.ZipFile(path) as z:
+        names = set(z.namelist())
+    if "modrinth.index.json" in names:
+        return import_mrpack(path, log, progress, name, icon)
+    if "manifest.json" in names:
+        return import_cfpack(path, key, log, progress, name, icon)
+    raise RuntimeError("Das ist kein Modpack (weder .mrpack noch CurseForge-ZIP).")
+
+
+def pick_file_dialog():
+    """Datei-Auswahlfenster (nur auf dem eigenen Rechner); gibt den Pfad oder "" zurück."""
+    try:
+        import tkinter
+        from tkinter import filedialog
+        root = tkinter.Tk()
+        root.withdraw()
+        root.attributes("-topmost", True)
+        p = filedialog.askopenfilename(title="Modpack wählen", filetypes=[("Modpack", "*.mrpack *.zip"), ("Alle", "*.*")])
+        root.destroy()
+        return p or ""
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def forge_latest(mc):
+    promos = fetch_json(FORGE_PROMOS).get("promos", {})
+    v = promos.get(f"{mc}-recommended") or promos.get(f"{mc}-latest")
+    if not v:
+        raise RuntimeError(f"Für Minecraft {mc} gibt es kein Forge.")
+    return v
+
+
+def neoforge_latest(mc):
+    parts = mc.split(".")
+    if len(parts) < 2 or parts[0] != "1":
+        raise RuntimeError(f"Für Minecraft {mc} gibt es kein NeoForge.")
+    prefix = f"{parts[1]}.{parts[2] if len(parts) > 2 else '0'}."
+    versions = fetch_json(NEOFORGE_VERSIONS).get("versions", [])
+    cand = [v for v in versions if v.startswith(prefix)]
+    stable = [v for v in cand if "-" not in v]
+    pool = stable or cand
+    if not pool:
+        raise RuntimeError(f"Für Minecraft {mc} gibt es kein NeoForge.")
+    return pool[-1]
+
+
 class Core:
     def __init__(self, cfg, log, progress, extra_jvm=None):
         self.cfg, self.log, self.progress = cfg, log, progress
         self.extra_jvm = list(extra_jvm or [])
         self.on_login = None
-        self.game = instance_dir(cfg.get("version", ""), cfg.get("fabric", False))
+        self.inst = resolve_instance(cfg)
+        self.game = Path(self.inst["dir"])
 
     def ensure_fabric_api(self):
         mods = self.game / "mods"
@@ -673,7 +986,7 @@ class Core:
         try:
             self.log("Installiere Fabric API ...")
             install_mod({"source": "modrinth", "id": MR_FABRIC_API, "title": "Fabric API"},
-                        self.cfg["version"], mods, "", self.log)
+                        self.inst["mc"], mods, "", self.log)
         except Exception as e:  # noqa: BLE001
             self.log(f"Fabric API konnte nicht installiert werden: {e}")
 
@@ -693,7 +1006,7 @@ class Core:
                 self.progress(done, total, label)
 
     # -- Versionen
-    def install_version(self, mc, fabric):
+    def install_version(self, mc, loader="vanilla", lver=""):
         self.log(f"Prüfe Version {mc} ...")
         vjson = VERSIONS / mc / f"{mc}.json"
         try:
@@ -708,28 +1021,82 @@ class Core:
             if not vjson.exists():
                 raise
             self.log(f"Kein Zugriff auf Mojang ({e}) - nutze die installierte Version.")
-        if not fabric:
+        if loader == "vanilla":
             return mc
+        if loader in ("fabric", "quilt"):
+            return self._install_fabric_like(mc, loader, lver)
+        if loader in ("forge", "neoforge"):
+            return self._install_forge_like(mc, loader, lver)
+        raise RuntimeError(f"Unbekannter Loader: {loader}")
+
+    def _install_fabric_like(self, mc, loader, lver):
+        base = FABRIC_META if loader == "fabric" else QUILT_META
+        title = LOADER_TITLES[loader]
         try:
             q = urllib.parse.quote(mc)
-            loaders = fetch_json(f"{FABRIC_META}/versions/loader/{q}")
+            loaders = fetch_json(f"{base}/versions/loader/{q}")
             if not loaders:
-                raise RuntimeError(f"Fabric unterstützt Minecraft {mc} nicht.")
-            pick = next((l for l in loaders if l["loader"].get("stable")), loaders[0])["loader"]["version"]
-            prof = fetch_json(f"{FABRIC_META}/versions/loader/{q}/{pick}/profile/json")
+                raise RuntimeError(f"{title} unterstützt Minecraft {mc} nicht.")
+            if lver:
+                pick = lver
+            else:
+                stable = [l for l in loaders if l["loader"].get("stable", "-" not in l["loader"]["version"])]
+                pick = (stable or loaders)[0]["loader"]["version"]
+            prof = fetch_json(f"{base}/versions/loader/{q}/{pick}/profile/json")
             pdir = VERSIONS / prof["id"]
             pdir.mkdir(parents=True, exist_ok=True)
             (pdir / f"{prof['id']}.json").write_text(json.dumps(prof), encoding="utf-8")
-            self.log(f"Fabric Loader {pick}")
+            self.log(f"{title} Loader {pick}")
             return prof["id"]
         except (OSError, RuntimeError) as e:
-            local = [d for d in VERSIONS.glob(f"fabric-loader-*-{glob_escape(mc)}")
+            local = [d for d in VERSIONS.glob(f"{loader}-loader-*-{glob_escape(mc)}")
                      if (d / f"{d.name}.json").exists()]
             if not local:
                 raise
             local.sort(key=lambda d: d.stat().st_mtime)
-            self.log(f"Fabric-Meta nicht erreichbar ({e}) - nutze {local[-1].name}.")
+            self.log(f"{title}-Meta nicht erreichbar ({e}) - nutze {local[-1].name}.")
             return local[-1].name
+
+    def _install_forge_like(self, mc, loader, lver):
+        title = LOADER_TITLES[loader]
+        if loader == "forge":
+            fv = lver or forge_latest(mc)
+            vid = f"{mc}-forge-{fv}"
+            url = f"{FORGE_MAVEN}/{mc}-{fv}/forge-{mc}-{fv}-installer.jar"
+        else:
+            fv = lver or neoforge_latest(mc)
+            vid = f"neoforge-{fv}"
+            url = f"{NEOFORGE_MAVEN}/{fv}/neoforge-{fv}-installer.jar"
+        if (VERSIONS / vid / f"{vid}.json").exists():
+            return vid
+        self.log(f"Installiere {title} {fv} (das dauert beim ersten Mal ein paar Minuten) ...")
+        vanilla = load_version(mc)
+        c = vanilla["downloads"]["client"]
+        self.download_all([(c["url"], VERSIONS / mc / f"{mc}.jar", c.get("sha1"), c.get("size"))], "Client")
+        java = self.get_java(vanilla)
+        tmp = ROOT / "tmp"
+        tmp.mkdir(parents=True, exist_ok=True)
+        installer = tmp / f"{loader}-{fv}-installer.jar"
+        download(url, installer)
+        profiles = ROOT / "launcher_profiles.json"
+        if not profiles.exists():
+            profiles.write_text(json.dumps({"profiles": {}, "version": 3}), encoding="utf-8")
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if OS_NAME == "windows" else 0
+        proc = subprocess.run([java, "-jar", str(installer), "--installClient", str(ROOT)], cwd=str(ROOT),
+                              capture_output=True, text=True, errors="replace", timeout=1800, creationflags=flags)
+        for line in (proc.stdout or "").splitlines()[-8:]:
+            self.log(line)
+        installer.unlink(missing_ok=True)
+        if proc.returncode != 0:
+            tail = " ".join((proc.stdout or proc.stderr or "").splitlines()[-3:])
+            raise RuntimeError(f"{title}-Installation fehlgeschlagen: {tail}")
+        if not (VERSIONS / vid / f"{vid}.json").exists():
+            found = sorted((d for d in VERSIONS.glob(f"*{loader}*{glob_escape(fv)}*") if (d / f"{d.name}.json").exists()),
+                           key=lambda d: d.stat().st_mtime)
+            if not found:
+                raise RuntimeError(f"{title} wurde installiert, aber die Versionsdatei fehlt.")
+            vid = found[-1].name
+        return vid
 
     def download_game(self, v):
         # Client-JAR
@@ -750,7 +1117,8 @@ class Core:
             dl = lib.get("downloads")
             if dl and "artifact" in dl:
                 a = dl["artifact"]
-                tasks.append((a["url"], LIBS / a["path"], a.get("sha1"), a.get("size")))
+                if a.get("url"):
+                    tasks.append((a["url"], LIBS / a["path"], a.get("sha1"), a.get("size")))
                 cp.append(LIBS / a["path"])
             elif not dl:
                 base = lib.get("url", "https://libraries.minecraft.net/").rstrip("/") + "/"
@@ -885,24 +1253,27 @@ class Core:
     # -- Start
     def prepare(self):
         """Lädt/prüft alles, was zum Start nötig ist (Minecraft, Bibliotheken, Assets, Java, Fabric, DeadSky-Mod)."""
-        cfg = self.cfg
-        if not cfg.get("version"):
+        inst = self.inst
+        if not inst.get("mc"):
             raise RuntimeError("Bitte eine Version auswählen.")
-        self.game = instance_dir(cfg["version"], cfg["fabric"])
+        self.game = Path(inst["dir"])
         self.game.mkdir(parents=True, exist_ok=True)
-        (self.game / "mods").mkdir(exist_ok=True)
-        vid = self.install_version(cfg["version"], cfg["fabric"])
+        mods = self.game / "mods"
+        mods.mkdir(exist_ok=True)
+        vid = self.install_version(inst["mc"], inst["loader"], inst.get("loader_version", ""))
         v = load_version(vid)
         classpath, ndir, game_assets = self.download_game(v)
         java = self.get_java(v)
-        if cfg["fabric"]:
-            self.ensure_fabric_api()
-            install_bundled_mods(cfg["version"], self.game / "mods", self.log)
+        if inst["loader"] == "fabric" and inst.get("deadsky", True):
+            has_api = any(p.name.lower().startswith("fabric-api") for p in mods.glob("*.jar"))
+            if inst.get("source") in ("schnellstart", "manuell") or has_api:
+                self.ensure_fabric_api()
+                install_bundled_mods(inst["mc"], mods, self.log)
         return vid, v, classpath, ndir, game_assets, java
 
     def launch(self):
         cfg = self.cfg
-        if not cfg.get("version"):
+        if not self.inst.get("mc"):
             raise RuntimeError("Bitte eine Version auswählen.")
         name, uid, token, utype = self.auth()
         vid, v, classpath, ndir, game_assets, java = self.prepare()
@@ -923,7 +1294,8 @@ class Core:
         else:
             game = v["minecraftArguments"].split()
             jvm = ["-Djava.library.path=${natives_directory}", "-cp", "${classpath}"]
-        cmd = [java, f"-Xmx{int(cfg['ram'])}M", "-Xms512M"]
+        ram = int(self.inst.get("ram") or cfg["ram"])
+        cmd = [java, f"-Xmx{ram}M", "-Xms512M"]
         cmd += shlex.split(cfg.get("jvm_args", ""), posix=(OS_NAME != "windows"))
         cmd += [substitute(a, vars_) for a in jvm]
         cmd += self.extra_jvm
@@ -952,7 +1324,7 @@ FEATURES = [
     {"title": "Komfort", "tag": "Render", "desc": "Zoom (C), Fullbright, Auto-Sprint, kein View-Bobbing, kein Schaden-Wackeln."},
 ]
 
-CONFIG_TYPES = {"mode": str, "name": str, "version": str, "snapshots": bool, "fabric": bool, "ram": int,
+CONFIG_TYPES = {"mode": str, "name": str, "version": str, "instance": str, "snapshots": bool, "fabric": bool, "ram": int,
                 "java": str, "jvm_args": str, "ms_client_id": str, "onboarded": bool, "setup_done": bool, "cf_key": str, "hub_addr": str,
                 "hub_key": str, "allow_offline": bool}
 SECRET_KEYS = ("ms_account", "hub_secret", "hub_id")
