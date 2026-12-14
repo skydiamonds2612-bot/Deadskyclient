@@ -133,6 +133,7 @@ jobs:
             dep: ">=26.4 <26.5"
             tf: "1"
             loom: "1.20.2"
+            gradle: "9.9.0"
           - mc: "26.2"
             dep: ">=26.2 <26.3"
             tf: "2"
@@ -145,7 +146,7 @@ jobs:
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "9.4.0"
+          gradle-version: "${{ matrix.gradle || '9.4.0' }}"
       - name: Quelltext fuer 26.3+ anpassen
         if: ${{ matrix.tf == '1' }}
         run: python3 mod26/transform263.py mod26/src/main/java
