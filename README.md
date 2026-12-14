@@ -29,14 +29,14 @@ Standard-Ort ohne Auswahl: `%APPDATA%\.deadsky` (Windows), `~/Library/Applicatio
 Mit `DeadSky-Client.exe --setup` kann man den Ort neu wählen (vorhandene Daten werden nicht verschoben).
 
 ### Im Spiel (DeadSky-Mod, Fabric)
-Die Mod gibt es für Minecraft 1.19.2, 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.3, 1.21.4 und 1.21.11 (Nachbarversionen werden mit abgedeckt, siehe `MOD_COVERS` in `launcher.py`).
+Die Mod gibt es für Minecraft 1.19.2, 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.11 sowie 26.1, 26.2, 26.3 und 26.4 (Nachbarversionen werden mit abgedeckt, siehe `MOD_COVERS` in `launcher.py`).
 - **Rechts-Shift** öffnet das DeadSky-Menü. Rechtsklick auf ein Modul öffnet dessen Einstellungen.
 - **HUD und Info:** FPS, Koordinaten, CPS, Ping, Tasten, Rüstung mit Haltbarkeit, Items, Uhrzeit, Biom, Lichtstufe und mehr; verschiebbar im **HUD-Editor**.
 - **PvP (fair):** Combo-Zähler, Angriffs-Cooldown, Kampf-Timer, Kill-Statistik, Vorrats-Anzeige, Perlen-Timer, Effekt-Anzeige, Warnung bei wenig Leben.
 - **Bauen:** Chunk-Grenzen, Platzier-Vorschau, Linien-Hilfe, Licht-Overlay, Messwerkzeug, Haltbarkeits- und Inventar-Warnung, Kompass, Block-Vorrat, Fall-Info, Wegpunkte.
 - **Render und Bewegung:** Zoom, Fullbright, Auto-Sprint, **Darkmode** (dunkle Menüs), Rainbow-Optionen, Replay.
 - Der Client enthält bewusst **keine Cheats** (kein KillAura, Reach, Scaffold, X-Ray, Radar). Fast Place und Fast Break sind standardmäßig aus; viele Server verbieten solche Funktionen.
-- Für Minecraft 1.21.11 laufen die 3D-Hilfen (Chunk-Grenzen, Platzier-Vorschau, Block-Rahmen) noch nicht.
+- Für Minecraft 1.21.11 und 26.x laufen die 3D-Hilfen (Chunk-Grenzen, Platzier-Vorschau, Block-Rahmen) noch nicht.
 
 ### Freunde & Fake-LAN
 Ein kleiner Relay-Server („Hub“) verbindet alle Spieler. Der Launcher hält die Verbindung, ein Freund tritt über

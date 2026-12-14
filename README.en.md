@@ -29,14 +29,14 @@ Default location if you don't choose one: `%APPDATA%\.deadsky` (Windows), `~/Lib
 Run `DeadSky-Client.exe --setup` to choose a new location (existing data is not moved).
 
 ### In game (DeadSky mod, Fabric)
-The mod is built for Minecraft 1.19.2, 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.3, 1.21.4 and 1.21.11 (neighbouring versions are covered too, see `MOD_COVERS` in `launcher.py`).
+The mod is built for Minecraft 1.19.2, 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.11 and 26.1, 26.2, 26.3, 26.4 (neighbouring versions are covered too, see `MOD_COVERS` in `launcher.py`).
 - **Right Shift** opens the DeadSky menu. Right-click a module to open its settings.
 - **HUD and info:** FPS, coordinates, CPS, ping, keystrokes, armor with durability, items, clock, biome, light level and more; movable in the **HUD editor**.
 - **PvP (fair):** combo counter, attack cooldown, combat timer, kill stats, supply display, ender pearl timer, effect display, low-health warning.
 - **Building:** chunk borders, placement preview, line guide, light overlay, measuring tool, durability and inventory warnings, compass, block supply, fall info, waypoints.
 - **Render and movement:** zoom, fullbright, auto sprint, **Dark mode** (dark menus), rainbow options, replay.
 - The client deliberately contains **no cheats** (no KillAura, reach, scaffold, X-ray, radar). Fast Place and Fast Break are off by default; many servers forbid such features.
-- On Minecraft 1.21.11 the 3D helpers (chunk borders, placement preview, block outline) are not available yet.
+- On Minecraft 1.21.11 and 26.x the 3D helpers (chunk borders, placement preview, block outline) are not available yet.
 
 ### Friends and fake LAN
 A small relay server (the "hub") connects the players. The launcher keeps the connection; a friend joins through a local
