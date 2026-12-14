@@ -128,6 +128,7 @@ jobs:
             gmc: "26.1.2"
           - mc: "26.2"
             dep: ">=26.2 <26.3"
+            plain: "1"
           - mc: "26.3"
             dep: ">=26.3 <26.4"
             tf: "1"
@@ -146,6 +147,9 @@ jobs:
       - name: Quelltext fuer 26.3+ anpassen
         if: ${{ matrix.tf == '1' }}
         run: python3 mod26/transform263.py mod26/src/main/java
+      - name: Standard-Repositories (nur 26.2)
+        if: ${{ matrix.plain == '1' }}
+        run: python3 -c "import re;p='mod26/build.gradle';s=open(p).read();i=s.index('repositories {');j=s.index('dependencies {');open(p,'w').write(s[:i]+s[j:])"
       - name: Diagnose Bibliotheken (26.x)
         continue-on-error: true
         run: |
