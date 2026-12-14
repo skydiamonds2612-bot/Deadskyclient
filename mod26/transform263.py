@@ -7,6 +7,7 @@ import re
 import sys
 
 root = pathlib.Path(sys.argv[1])
+OLD = "--v262" in sys.argv  # 26.2: Bildschirm in Minecraft.gui, aber KEYSYM/publishServer wie in 26.1
 KEYS = {"RIGHT_SHIFT": "RSHIFT", "LEFT_SHIFT": "LSHIFT"}
 for f in root.rglob("*.java"):
     s = f.read_text(encoding="utf-8")
@@ -16,9 +17,11 @@ for f in root.rglob("*.java"):
     s = re.sub(r"(Minecraft\.getInstance\(\)|(?<![.\w])mc|(?<![.\w])client)\.setScreen\(", r"\1.gui.setScreen(", s)
     s = re.sub(r"(?<![.\w])(mc|client)\.screen\b(?!\()", r"\1.gui.screen()", s)
     s = s.replace("mc.getToastManager()", "mc.gui.toastManager()")
-    s = s.replace("InputConstants.Type.KEYSYM", "InputConstants.Type.KEYBOARD")
+    if not OLD:
+        s = s.replace("InputConstants.Type.KEYSYM", "InputConstants.Type.KEYBOARD")
     s = s.replace("InputConstants.isKeyDown(mc.getWindow(), code)", "InputConstants.isKeyDown(code)")
-    s = s.replace("server.publishServer(mc.gameMode.getPlayerMode(), false,", "server.publishServer(net.minecraft.server.MinecraftServer.MultiplayerScope.LAN, false,")
+    if not OLD:
+      s = s.replace("server.publishServer(mc.gameMode.getPlayerMode(), false,", "server.publishServer(net.minecraft.server.MinecraftServer.MultiplayerScope.LAN, false,")
     s = s.replace("mc.options.hideGui", "mc.gui.hud.isHidden()")
     s = s.replace("Util.getPlatform().openFile(", "dev.deadsky.client.util.Compat26.openFile(")
     s = s.replace("mc.gui.setOverlayMessage(", "dev.deadsky.client.util.Compat26.overlay(mc, ")
