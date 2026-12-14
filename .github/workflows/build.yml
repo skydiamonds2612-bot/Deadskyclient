@@ -149,7 +149,7 @@ jobs:
         run: python3 mod26/transform263.py mod26/src/main/java
       - name: Standard-Repositories (nur 26.2)
         if: ${{ matrix.plain == '1' }}
-        run: python3 -c "import re;p='mod26/build.gradle';s=open(p).read();i=s.index('repositories {');j=s.index('dependencies {');open(p,'w').write(s[:i]+s[j:])"
+        run: python3 mod26/plain_repos.py
       - name: Diagnose Bibliotheken (26.x)
         continue-on-error: true
         run: |
