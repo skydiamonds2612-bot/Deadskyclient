@@ -25,7 +25,7 @@ jobs:
         run: |
           mkdir -p /tmp/o
           MC=$(find ~/.gradle mod26/.gradle -name "minecraft-merged-deobf-${{ inputs.mc }}.jar" | head -1)
-          FJ=$(find ~/.gradle -name "*.jar" ! -name "*sources*" | grep -E "fabric-(screen-api-v1-5|rendering-v1-23|key-mapping-api-v1|api-base|resource-loader|lifecycle-events|networking-api|command-api|events-interaction)" | tr '\n' ':')
+          FJ=$(find ~/.gradle -name "*.jar" ! -name "*sources*" | grep -E "fabric-(screen-api-v1|rendering-v1|key-mapping-api-v1|api-base|resource-loader|lifecycle-events|networking-api|command-api|events-interaction)" | tr '\n' ':')
           CP="$MC:$FJ"; echo "$CP" | tr ':' '\n' > /tmp/o/cp.txt
           J() { for c in "$@"; do echo "##### $c"; javap -cp "$CP" -public "$c" 2>&1 | head -400; done; }
           { for c in net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.gui.screens.Screen net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement 'net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$AfterExtract' 'net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$BeforeExtract' net.minecraft.client.gui.components.events.AbstractContainerEventHandler net.minecraft.client.gui.components.AbstractWidget; do echo "##### $c"; javap -public -cp "$CP" "$c" 2>&1 | grep -iE 'mouse|extract|delta|tick|partial|class |interface |void (on|render)|cursor' | head -50; done; } > /tmp/o/api2.txt 2>&1
