@@ -20,7 +20,10 @@ sourceSets {
 }
 
 repositories {
-    maven { url 'https://libraries.minecraft.net/' }
+    exclusiveContent {
+        forRepository { maven { url 'https://libraries.minecraft.net/' } }
+        filter { includeGroup 'org.lwjgl' }
+    }
     mavenCentral()
 }
 

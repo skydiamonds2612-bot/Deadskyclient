@@ -1,6 +1,9 @@
 name: API 26 Erkundung
 on:
   workflow_dispatch:
+    inputs:
+      mc: { default: '26.3' }
+      fapi: { default: '0.169.4+26.3' }
 jobs:
   explore:
     runs-on: ubuntu-latest
@@ -13,15 +16,15 @@ jobs:
       - name: Abhaengigkeiten laden (Kompilierfehler egal)
         working-directory: mod26
         run: |
-          gradle build --no-daemon -Pminecraft_version=26.1.2 "-Pminecraft_dep=>=26.1" -Pfabric_version=0.155.5+26.1.2 -Pcompat_dirs=none -Parchives_base_name=x || true
+          gradle build --no-daemon -Pminecraft_version=${{ inputs.mc }} "-Pminecraft_dep=>=26.1" "-Pfabric_version=${{ inputs.fapi }}" -Pcompat_dirs=none -Parchives_base_name=x || true
       - name: API ausgeben
         run: |
           mkdir -p /tmp/o
-          MC=$(find ~/.gradle mod26/.gradle -name "minecraft-merged-deobf-26.1.2.jar" | head -1)
+          MC=$(find ~/.gradle mod26/.gradle -name "minecraft-merged-deobf-${{ inputs.mc }}.jar" | head -1)
           FJ=$(find ~/.gradle -name "*.jar" ! -name "*sources*" | grep -E "fabric-(screen-api-v1-5|rendering-v1-23|key-mapping-api-v1|api-base|resource-loader|lifecycle-events|networking-api|command-api|events-interaction)" | tr '\n' ':')
           CP="$MC:$FJ"; echo "$CP" | tr ':' '\n' > /tmp/o/cp.txt
           J() { for c in "$@"; do echo "##### $c"; javap -cp "$CP" -public "$c" 2>&1 | head -400; done; }
-          { javap -p -cp "$CP" net.minecraft.client.OptionInstance net.minecraft.client.Minecraft net.minecraft.client.multiplayer.MultiPlayerGameMode net.minecraft.client.renderer.GameRenderer net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraft.client.renderer.entity.LivingEntityRenderer net.minecraft.client.renderer.entity.EntityRenderer 2>&1 | grep -iE 'rightClickDelay|destroyDelay|value;|bobHurt|NameTag|Label|^Compiled|class ' ; J net.fabricmc.fabric.api.client.screen.v1.ScreenEvents 'net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$BeforeExtract' 'net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$AfterExtract' net.fabricmc.fabric.api.client.screen.v1.Screens net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements net.minecraft.client.gui.screens.LoadingOverlay net.minecraft.world.level.Level net.minecraft.client.multiplayer.ClientLevel net.minecraft.client.player.LocalPlayer net.minecraft.client.player.AbstractClientPlayer net.minecraft.world.entity.Entity net.minecraft.world.entity.player.Player net.minecraft.client.input.KeyEvent net.minecraft.client.input.MouseButtonEvent net.minecraft.client.Options net.minecraft.client.Minecraft net.minecraft.client.DeltaTracker 'net.minecraft.client.KeyMapping$Category' net.minecraft.client.gui.components.Button 'net.minecraft.client.gui.components.Button$Builder' net.minecraft.client.gui.components.AbstractButton net.minecraft.client.gui.components.AbstractWidget net.minecraft.client.renderer.LevelRenderer net.minecraft.client.gui.screens.TitleScreen net.minecraft.client.gui.Font net.minecraft.client.gui.screens.inventory.InventoryScreen; } > /tmp/o/api2.txt 2>&1
+          { unzip -l "$MC" | awk '{print $4}' | grep -iE 'glfw|InputConstants|ToastManager|MultiplayerScope|ScreenManager|GameType|Window.class' ; find ~/.gradle -name 'lwjgl-glfw*.jar' | head -3; J net.minecraft.client.Minecraft com.mojang.blaze3d.platform.InputConstants 'com.mojang.blaze3d.platform.InputConstants$Type' net.minecraft.client.gui.components.toasts.SystemToast net.minecraft.client.KeyMapping 'net.minecraft.client.KeyMapping$Category' net.minecraft.client.multiplayer.MultiPlayerGameMode net.minecraft.client.server.IntegratedServer net.minecraft.client.gui.screens.Screen net.minecraft.client.gui.GuiGraphicsExtractor; J net.fabricmc.fabric.api.client.screen.v1.ScreenEvents 'net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$BeforeExtract' 'net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$AfterExtract' net.fabricmc.fabric.api.client.screen.v1.Screens net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements net.minecraft.client.gui.screens.LoadingOverlay net.minecraft.world.level.Level net.minecraft.client.multiplayer.ClientLevel net.minecraft.client.player.LocalPlayer net.minecraft.client.player.AbstractClientPlayer net.minecraft.world.entity.Entity net.minecraft.world.entity.player.Player net.minecraft.client.input.KeyEvent net.minecraft.client.input.MouseButtonEvent net.minecraft.client.Options net.minecraft.client.Minecraft net.minecraft.client.DeltaTracker 'net.minecraft.client.KeyMapping$Category' net.minecraft.client.gui.components.Button 'net.minecraft.client.gui.components.Button$Builder' net.minecraft.client.gui.components.AbstractButton net.minecraft.client.gui.components.AbstractWidget net.minecraft.client.renderer.LevelRenderer net.minecraft.client.gui.screens.TitleScreen net.minecraft.client.gui.Font net.minecraft.client.gui.screens.inventory.InventoryScreen; } > /tmp/o/api2.txt 2>&1
           echo '=====BEGIN'; cat /tmp/o/api2.txt; echo '=====END'
       - uses: actions/upload-artifact@v4
         with: { name: api26, path: /tmp/o }
