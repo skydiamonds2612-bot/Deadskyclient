@@ -126,6 +126,12 @@ jobs:
             dep: ">=26.1 <=26.1.2"
             fapi: "0.155.5+26.1.2"
             gmc: "26.1.2"
+          - mc: "26.2"
+            dep: ">=26.2 <26.3"
+          - mc: "26.3"
+            dep: ">=26.3 <26.4"
+          - mc: "26.4"
+            dep: ">=26.4 <26.5"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
