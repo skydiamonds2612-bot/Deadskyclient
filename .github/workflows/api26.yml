@@ -16,7 +16,7 @@ jobs:
       - name: Abhaengigkeiten laden (Kompilierfehler egal)
         working-directory: mod26
         run: |
-          gradle build --no-daemon -Pminecraft_version=${{ inputs.mc }} "-Pminecraft_dep=>=26.1" "-Pfabric_version=${{ inputs.fapi }}" -Pcompat_dirs=none -Parchives_base_name=x || true
+          gradle build --no-daemon -Pminecraft_version=${{ inputs.mc }} "-Pminecraft_dep=>=26.1" "-Pfabric_version=${{ inputs.fapi }}" -Pcompat_dirs=none -Parchives_base_name=x --info > /tmp/g.log 2>&1 || true; grep -n -iE 'lwjgl|Loading from|Resource missing|Searched|HTTP' /tmp/g.log | grep -i lwjgl | head -80 | cut -c1-250
       - name: API ausgeben
         run: |
           mkdir -p /tmp/o
