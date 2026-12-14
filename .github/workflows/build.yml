@@ -158,6 +158,7 @@ jobs:
       - name: Diagnose Bibliotheken (26.x)
         continue-on-error: true
         run: |
+          curl -s https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml | grep -E "<version>|latest|release" | tail -15 | sed 's/^/LOOMV /'
           for r in https://libraries.minecraft.net https://maven-central.storage-download.googleapis.com/maven2 https://repo.maven.apache.org/maven2; do
             for a in org/lwjgl/lwjgl/3.4.1/lwjgl-3.4.1.jar org/lwjgl/lwjgl/3.4.1/lwjgl-3.4.1.pom org/lwjgl/lwjgl-glfw/3.4.1/lwjgl-glfw-3.4.1.jar org/lwjgl/lwjgl-freetype/3.4.1-mojang-2.15.0.3/lwjgl-freetype-3.4.1-mojang-2.15.0.3.jar org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3.jar; do
               echo "DIAG $r/$a -> $(curl -s -o /dev/null -w '%{http_code}' $r/$a)"
