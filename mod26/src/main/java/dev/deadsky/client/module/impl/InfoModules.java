@@ -70,7 +70,7 @@ public final class InfoModules {
 
     public static Module worldTime() {
         return new Simple("Weltzeit", "Tag und Uhrzeit in der Minecraft-Welt.", 118, (mc, out, p) -> {
-            long t = p || mc.level == null ? 6000 : mc.level.getDayTime();
+            long t = p || mc.level == null ? 6000 : mc.level.getDefaultClockTime();
             long day = t / 24000;
             long inDay = t % 24000;
             long hour = (inDay / 1000 + 6) % 24;
@@ -154,7 +154,7 @@ public final class InfoModules {
             if (dead && !wasDead) {
                 last = String.format(Locale.ROOT, "%d / %d / %d (%s)", mc.player.getBlockX(), mc.player.getBlockY(),
                         mc.player.getBlockZ(), mc.level.dimension().identifier().getPath());
-                mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("§b[DeadSky]§r Du bist gestorben bei " + last), false);
+                mc.player.sendSystemMessage(net.minecraft.network.chat.Component.literal("§b[DeadSky]§r Du bist gestorben bei " + last));
             }
             wasDead = dead;
         }

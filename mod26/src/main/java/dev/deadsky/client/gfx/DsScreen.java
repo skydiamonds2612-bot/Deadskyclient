@@ -1,6 +1,6 @@
 package dev.deadsky.client.gfx;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -13,7 +13,7 @@ public abstract class DsScreen extends Screen {
     }
 
     @Override
-    public final void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public final void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         draw(new Gfx(context), mouseX, mouseY, delta);
     }
 
@@ -21,7 +21,7 @@ public abstract class DsScreen extends Screen {
 
     /** Zeichnet die Standard-Bedienelemente (Knoepfe, Textfelder). */
     protected final void widgets(Gfx g, int mouseX, int mouseY, float delta) {
-        super.render(g.c, mouseX, mouseY, delta);
+        super.extractRenderState(g.c, mouseX, mouseY, delta);
     }
 
     // Eingabe-Haken (versionsneutral): Unterklassen ueberschreiben diese statt der Minecraft-Methoden.

@@ -2,11 +2,12 @@ package dev.deadsky.client.gfx;
 
 import dev.deadsky.client.module.ModuleManager;
 import dev.deadsky.client.util.Rainbow;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.resources.Identifier;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
@@ -14,9 +15,9 @@ import net.minecraft.world.item.ItemStack;
 
 /** Zeichen-Schicht fuer Minecraft ab 1.20 (DrawContext). */
 public final class Gfx {
-    public final GuiGraphics c;
+    public final GuiGraphicsExtractor c;
 
-    public Gfx(GuiGraphics c) {
+    public Gfx(GuiGraphicsExtractor c) {
         this.c = c;
     }
 
@@ -25,23 +26,23 @@ public final class Gfx {
     }
 
     public void drawTextWithShadow(Font f, String s, int x, int y, int color) {
-        c.drawString(f, s, x, y, color);
+        c.text(f, s, x, y, color);
     }
 
     public void drawTextWithShadow(Font f, Component s, int x, int y, int color) {
-        c.drawString(f, s, x, y, color);
+        c.text(f, s, x, y, color);
     }
 
     public void drawCenteredTextWithShadow(Font f, String s, int cx, int y, int color) {
-        c.drawCenteredString(f, s, cx, y, color);
+        c.centeredText(f, s, cx, y, color);
     }
 
     public void drawCenteredTextWithShadow(Font f, Component s, int cx, int y, int color) {
-        c.drawCenteredString(f, s, cx, y, color);
+        c.centeredText(f, s, cx, y, color);
     }
 
     public void drawItem(ItemStack stack, int x, int y) {
-        c.renderItem(stack, x, y);
+        c.item(stack, x, y);
     }
 
     public void push() {
@@ -75,7 +76,7 @@ public final class Gfx {
     private static boolean brandingBroken = false;
 
     public static void registerHud() {
-        HudRenderCallback.EVENT.register((context, tickCounter) -> ModuleManager.renderHud(new Gfx(context)));
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("deadsky", "hud"), (context, tickCounter) -> ModuleManager.renderHud(new Gfx(context)));
     }
 
     /** "DeadSky Client" ueber dem Minecraft-Logo im Hauptmenue. */
@@ -83,7 +84,7 @@ public final class Gfx {
         if (!(screen instanceof TitleScreen)) {
             return;
         }
-        ScreenEvents.afterRender(screen).register((scr, ctx, mx, my, d) -> {
+        ScreenEvents.afterExtract(screen).register((scr, ctx, mx, my, d) -> {
             Gfx g = new Gfx(ctx);
             if (brandingBroken) {
                 return;
@@ -123,12 +124,12 @@ public final class Gfx {
         if (screen.getClass().getName().startsWith("dev.deadsky")) {
             return;
         }
-        ScreenEvents.beforeRender(screen).register((scr, ctx, mx, my, d) -> {
+        ScreenEvents.beforeExtract(screen).register((scr, ctx, mx, my, d) -> {
             if (Minecraft.getInstance().level != null) {
                 darken(new Gfx(ctx));
             }
         });
-        ScreenEvents.afterRender(screen).register((scr, ctx, mx, my, d) -> {
+        ScreenEvents.afterExtract(screen).register((scr, ctx, mx, my, d) -> {
             if (Minecraft.getInstance().level == null) {
                 darken(new Gfx(ctx));
             }

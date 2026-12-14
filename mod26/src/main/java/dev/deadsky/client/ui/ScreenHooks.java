@@ -18,9 +18,9 @@ public final class ScreenHooks {
             Gfx.registerDarkMode(screen);
             Gfx.registerTitleBranding(screen);
             if (screen instanceof TitleScreen || screen instanceof PauseScreen) {
-                Screens.getButtons(screen).add(Gfx.button("§bDeadSky§r Freunde", w - 112, 6, 106, 20,
+                Screens.getWidgets(screen).add(Gfx.button("§bDeadSky§r Freunde", w - 112, 6, 106, 20,
                         () -> client.setScreen(new FriendsScreen(screen))));
-                Screens.getButtons(screen).add(Gfx.button("§bDeadSky§r Menü", w - 112, 30, 106, 20,
+                Screens.getWidgets(screen).add(Gfx.button("§bDeadSky§r Menü", w - 112, 30, 106, 20,
                         () -> client.setScreen(new ClickGuiScreen())));
             }
         });

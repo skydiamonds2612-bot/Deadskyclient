@@ -2,7 +2,7 @@ package dev.deadsky.client.module.impl;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.deadsky.client.module.Module;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 
@@ -38,7 +38,7 @@ public class ToggleSprintModule extends Module {
     private void release(Minecraft mc) {
         forced = false;
         KeyMapping sprint = mc.options.keySprint;
-        InputConstants.Key key = KeyBindingHelper.getBoundKeyOf(sprint);
+        InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(sprint);
         boolean physical = key.getType() == InputConstants.Type.KEYSYM
                 && dev.deadsky.client.gfx.KeyCompat.isDown(mc, key.getValue());
         sprint.setDown(physical);
