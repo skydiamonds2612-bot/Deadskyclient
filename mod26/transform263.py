@@ -13,8 +13,8 @@ for f in root.rglob("*.java"):
     o = s
     s = s.replace("import org.lwjgl.glfw.GLFW;", "import com.mojang.blaze3d.platform.InputConstants;")
     s = re.sub(r"GLFW\.GLFW_KEY_([A-Z_]+)", lambda m: "InputConstants.KEY_" + KEYS.get(m.group(1), m.group(1)), s)
-    s = re.sub(r"(Minecraft\.getInstance\(\)|\bmc|\bclient)\.setScreen\(", r"\1.gui.setScreen(", s)
-    s = re.sub(r"\b(mc|client)\.screen\b(?!\()", r"\1.gui.screen()", s)
+    s = re.sub(r"(Minecraft\.getInstance\(\)|(?<![.\w])mc|(?<![.\w])client)\.setScreen\(", r"\1.gui.setScreen(", s)
+    s = re.sub(r"(?<![.\w])(mc|client)\.screen\b(?!\()", r"\1.gui.screen()", s)
     s = s.replace("mc.getToastManager()", "mc.gui.toastManager()")
     s = s.replace("InputConstants.Type.KEYSYM", "InputConstants.Type.KEYBOARD")
     s = s.replace("InputConstants.isKeyDown(mc.getWindow(), code)", "InputConstants.isKeyDown(code)")

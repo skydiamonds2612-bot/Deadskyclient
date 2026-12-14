@@ -20,8 +20,14 @@ sourceSets {
 }
 
 repositories {
+    // lwjgl-freetype (Mojang-Build) liegt nur bei Mojang, alle anderen lwjgl-Teile ueber einen Maven-Central-Spiegel
+    // (Maven Central begrenzt die GitHub-Server oft mit HTTP 429).
     exclusiveContent {
         forRepository { maven { url 'https://libraries.minecraft.net/' } }
+        filter { includeVersionByRegex('org.lwjgl', '.*', '.*mojang.*') }
+    }
+    exclusiveContent {
+        forRepository { maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' } }
         filter { includeGroup 'org.lwjgl' }
     }
     mavenCentral()
