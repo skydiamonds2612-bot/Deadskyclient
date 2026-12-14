@@ -163,7 +163,7 @@ jobs:
           fi
           echo "minecraft=$MC fabric-api=$FAPI"
           for i in 1 2 3; do
-            gradle build --no-daemon \
+            gradle build --no-daemon --refresh-dependencies \
               -Pminecraft_version="$MC" \
               "-Pminecraft_dep=${{ matrix.dep }}" \
               "-Pfabric_version=$FAPI" \
