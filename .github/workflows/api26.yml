@@ -24,7 +24,7 @@ jobs:
           FJ=$(find ~/.gradle -name "*.jar" ! -name "*sources*" | grep -E "fabric-(screen-api-v1-5|rendering-v1-23|key-mapping-api-v1|api-base|resource-loader|lifecycle-events|networking-api|command-api|events-interaction)" | tr '\n' ':')
           CP="$MC:$FJ"; echo "$CP" | tr ':' '\n' > /tmp/o/cp.txt
           J() { for c in "$@"; do echo "##### $c"; javap -cp "$CP" -public "$c" 2>&1 | head -400; done; }
-          { for c in net.minecraft.client.Options net.minecraft.client.gui.Gui net.minecraft.Util 'net.minecraft.Util$OS' net.minecraft.client.input.KeyEvent net.minecraft.client.player.LocalPlayer net.minecraft.client.gui.components.ChatComponent; do echo "##### $c"; javap -public -cp "$CP" "$c" 2>&1 | grep -iE 'hide|gui|overlay|message|openFile|openPath|open|Platform|scan|record|KeyEvent\(|class |key\(|chat' | head -40; done; } > /tmp/o/api2.txt 2>&1
+          { unzip -l "$MC" | awk '{print $4}' | grep -E '(^|/)Util(\$OS)?\.class|/Util\.class|OperatingSystem|Platform' | head; javap -public -cp "$CP" net.minecraft.client.gui.Hud 2>&1 | grep -iE 'hide|hidden|visible|toggle|show|class' | head -20; for c in net.minecraft.util.Util 'net.minecraft.util.Util$OS' net.minecraft.Util; do echo "## $c"; javap -public -cp "$CP" "$c" 2>&1 | grep -iE 'open|Platform|class' | head; done; } > /tmp/o/api2.txt 2>&1
           echo '=====BEGIN'; cat /tmp/o/api2.txt; echo '=====END'
       - uses: actions/upload-artifact@v4
         with: { name: api26, path: /tmp/o }
