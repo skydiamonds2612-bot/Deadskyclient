@@ -4,6 +4,8 @@ on:
     inputs:
       mc: { default: '26.3' }
       fapi: { default: '0.169.4+26.3' }
+      loom: { default: '1.15-SNAPSHOT' }
+      gradle: { default: '9.4.0' }
 jobs:
   explore:
     runs-on: ubuntu-latest
@@ -12,11 +14,13 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "25" }
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "9.4.0" }
+        with: { gradle-version: "${{ inputs.gradle }}" }
+      - name: Repos
+        run: python3 mod26/plain_repos.py
       - name: Abhaengigkeiten laden (Kompilierfehler egal)
         working-directory: mod26
         run: |
-          gradle build --no-daemon -Pminecraft_version=${{ inputs.mc }} "-Pminecraft_dep=>=26.1" "-Pfabric_version=${{ inputs.fapi }}" -Pcompat_dirs=none -Parchives_base_name=x --info > /tmp/g.log 2>&1 || true; grep -n -iE 'lwjgl|Loading from|Resource missing|Searched|HTTP' /tmp/g.log | grep -i lwjgl | head -80 | cut -c1-250
+          gradle build --no-daemon -Pminecraft_version=${{ inputs.mc }} "-Pminecraft_dep=>=26.1" "-Pfabric_version=${{ inputs.fapi }}" -Ploom_version=${{ inputs.loom }} -Pcompat_dirs=none -Parchives_base_name=x --info > /tmp/g.log 2>&1 || true; grep -n -iE 'lwjgl|Loading from|Resource missing|Searched|HTTP' /tmp/g.log | grep -i lwjgl | head -80 | cut -c1-250
       - name: API ausgeben
         run: |
           mkdir -p /tmp/o
@@ -24,7 +28,7 @@ jobs:
           FJ=$(find ~/.gradle -name "*.jar" ! -name "*sources*" | grep -E "fabric-(screen-api-v1-5|rendering-v1-23|key-mapping-api-v1|api-base|resource-loader|lifecycle-events|networking-api|command-api|events-interaction)" | tr '\n' ':')
           CP="$MC:$FJ"; echo "$CP" | tr ':' '\n' > /tmp/o/cp.txt
           J() { for c in "$@"; do echo "##### $c"; javap -cp "$CP" -public "$c" 2>&1 | head -400; done; }
-          { unzip -l "$MC" | awk '{print $4}' | grep -E '(^|/)Util(\$OS)?\.class|/Util\.class|OperatingSystem|Platform' | head; javap -public -cp "$CP" net.minecraft.client.gui.Hud 2>&1 | grep -iE 'hide|hidden|visible|toggle|show|class' | head -20; for c in net.minecraft.util.Util 'net.minecraft.util.Util$OS' net.minecraft.Util; do echo "## $c"; javap -public -cp "$CP" "$c" 2>&1 | grep -iE 'open|Platform|class' | head; done; } > /tmp/o/api2.txt 2>&1
+          { for c in net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.gui.screens.Screen net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement 'net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$AfterExtract' 'net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$BeforeExtract' net.minecraft.client.gui.components.events.AbstractContainerEventHandler net.minecraft.client.gui.components.AbstractWidget; do echo "##### $c"; javap -public -cp "$CP" "$c" 2>&1 | grep -iE 'mouse|extract|delta|tick|partial|class |interface |void (on|render)|cursor' | head -50; done; } > /tmp/o/api2.txt 2>&1
           echo '=====BEGIN'; cat /tmp/o/api2.txt; echo '=====END'
       - uses: actions/upload-artifact@v4
         with: { name: api26, path: /tmp/o }
