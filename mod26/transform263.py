@@ -21,8 +21,10 @@ for f in root.rglob("*.java"):
         s = s.replace("InputConstants.Type.KEYSYM", "InputConstants.Type.KEYBOARD")
     if not OLD:
         s = s.replace("InputConstants.isKeyDown(mc.getWindow(), code)", "InputConstants.isKeyDown(code)")
-    if True:
-      s = s.replace("server.publishServer(mc.gameMode.getPlayerMode(), false,", "server.publishServer(net.minecraft.server.MinecraftServer.MultiplayerScope.LAN, false,")
+    if OLD:
+        s = s.replace("server.publishServer(mc.gameMode.getPlayerMode(), false,", "server.publishServer(net.minecraft.server.MinecraftServer.MultiplayerScope.LAN, mc.gameMode.getPlayerMode(), false,")
+    else:
+        s = s.replace("server.publishServer(mc.gameMode.getPlayerMode(), false,", "server.publishServer(net.minecraft.server.MinecraftServer.MultiplayerScope.LAN, false,")
     s = s.replace("mc.options.hideGui", "mc.gui.hud.isHidden()")
     s = s.replace("Util.getPlatform().openFile(", "dev.deadsky.client.util.Compat26.openFile(")
     s = s.replace("mc.gui.setOverlayMessage(", "dev.deadsky.client.util.Compat26.overlay(mc, ")
