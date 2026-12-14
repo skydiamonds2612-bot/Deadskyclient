@@ -141,6 +141,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.4.0"
+      - name: Diagnose Bibliotheken (26.x)
+        continue-on-error: true
+        run: |
+          for r in https://libraries.minecraft.net https://maven.fabricmc.net https://repo.maven.apache.org/maven2; do
+            for a in org/lwjgl/lwjgl-freetype/3.4.1-mojang-2.15.0.3/lwjgl-freetype-3.4.1-mojang-2.15.0.3.pom org/lwjgl/lwjgl-freetype/3.4.1/lwjgl-freetype-3.4.1.pom org/lwjgl/lwjgl/3.4.1/lwjgl-3.4.1.pom; do
+              echo "$r/$a -> $(curl -s -o /dev/null -w '%{http_code}' $r/$a)"
+            done
+          done
       - name: Mod bauen (Mojang-Namen, ohne Remapping)
         run: |
           MC="${{ matrix.gmc || matrix.mc }}"
