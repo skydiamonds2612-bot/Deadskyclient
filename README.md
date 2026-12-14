@@ -69,3 +69,5 @@ der in den Einstellungen eingetragen wird. Modrinth braucht keinen Key.
 - Programmdatei: `pip install pyinstaller certifi`, `python build.py`.
 - Alle drei Systeme und die Mod automatisch: `.github/workflows/build.yml` (Push auf `main` oder „Run workflow“).
 - Skript-Start ohne Exe: `python launcher.py` (Python 3.9+).
+
+- **Sprache:** Beim ersten Start wählst du Deutsch oder English (später unter Einstellungen → Sprache änderbar).

@@ -148,6 +148,7 @@ DEFAULT_CFG = {
     "ms_account": {},
     "cf_key": "",
     "allow_offline": None,   # None = automatisch (an, wenn Offline-Konto)
+    "lang": "",              # "" = noch nicht gewählt, "de" oder "en"
     "hub_addr": "",
     "hub_key": "",
     "hub_id": "",
@@ -1339,7 +1340,7 @@ FEATURES = [
 
 CONFIG_TYPES = {"mode": str, "name": str, "version": str, "instance": str, "snapshots": bool, "fabric": bool, "ram": int,
                 "java": str, "jvm_args": str, "ms_client_id": str, "onboarded": bool, "setup_done": bool, "cf_key": str, "hub_addr": str,
-                "hub_key": str, "allow_offline": bool}
+                "hub_key": str, "allow_offline": bool, "lang": str}
 SECRET_KEYS = ("ms_account", "hub_secret", "hub_id")
 
 
@@ -1627,6 +1628,14 @@ class LauncherApp:
                         html = (UI_DIR / "index.html").read_text(encoding="utf-8")
                     except OSError:
                         return self._send(500, "ui/index.html fehlt".encode())
+                    lang = app.cfg.get("lang", "")
+                    i18n = "null"
+                    if lang == "en":
+                        try:
+                            i18n = (UI_DIR / "lang_en.json").read_text(encoding="utf-8").replace("</", "<\\/")
+                        except OSError:
+                            i18n = "null"
+                    html = html.replace("/*__I18N__*/null", i18n).replace("/*__LANG__*/\"\"", json.dumps(lang))
                     return self._send(200, html.replace("__TOKEN__", app.token).encode("utf-8"),
                                       "text/html; charset=utf-8")
                 if not u.path.startswith("/api/"):
@@ -1791,6 +1800,8 @@ class LauncherApp:
                 v = str(v).strip()
             if k in ("mode", "allow_offline"):
                 continue                # Offline-Modus gibt es nicht
+            if k == "lang" and v not in ("", "de", "en"):
+                continue
             if self.cfg.get(k) != v:
                 changed.add(k)
             self.cfg[k] = v

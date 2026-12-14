@@ -69,3 +69,5 @@ and enter it in the settings. Modrinth needs no key.
 - Executable: `pip install pyinstaller certifi`, `python build.py`.
 - All three platforms and the mod automatically: `.github/workflows/build.yml` (push to `main` or "Run workflow").
 - Run from source: `python launcher.py` (Python 3.9+).
+
+- **Language:** On first start you choose English or Deutsch (changeable later under Settings → Language).

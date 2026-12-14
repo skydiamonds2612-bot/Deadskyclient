@@ -262,6 +262,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
             <div class="fld"><label class="f">Hub-Adresse (z. B. mein-server.de:25800 oder tls://mein-server.de:25800)</label><input class="input" id="sHub" placeholder="leer = Freunde-Funktion aus"></div>
             <div class="fld"><label class="f">Hub-Schlüssel (falls der Hub einen verlangt)</label><input class="input" id="sHubKey" type="password"></div>
           </div>
+          <div class="card"><h3>Sprache</h3><div class="row" style="gap:10px"><button class="btn sm" data-lang="en">English</button><button class="btn sm" data-lang="de">Deutsch</button></div></div>
           <div class="card"><h3>CurseForge</h3><div class="fld"><label class="f">Eigener API-Key (optional, sonst der eingebaute)</label><input class="input" id="sCf" type="password"></div></div>
         </div>
       </section>
@@ -298,9 +299,44 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   <div class="fld row sp" id="emDsWrap"><div><b>DeadSky-Mod einbauen</b><div class="muted small">Nur für Fabric-Instanzen</div></div><div class="switch" id="emDs"></div></div>
   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:6px"><button class="btn" id="emCancel">Abbrechen</button><button class="btn primary" id="emOk">Speichern</button></div>
 </div></div>
+<div id="langModal" style="display:none;position:fixed;inset:0;background:rgba(5,4,15,.92);z-index:60;align-items:center;justify-content:center">
+  <div class="card" style="max-width:380px;text-align:center;padding:28px">
+    <div style="font-size:18px;font-weight:800;margin-bottom:4px">DeadSky Client</div>
+    <div style="font-size:14px;margin-bottom:18px;color:var(--mut,#9aa0b5)">Choose your language · Sprache wählen</div>
+    <div class="row" style="gap:10px;justify-content:center"><button class="btn primary" data-lang="en">English</button><button class="btn primary" data-lang="de">Deutsch</button></div>
+  </div></div>
 <div id="toasts"></div>
 
 <script>
+const LANG=/*__LANG__*/"";
+const DICT=/*__I18N__*/null;
+const EN=LANG==='en'&&DICT;
+const RX=EN?DICT.regex.map(([a,b])=>[new RegExp(a),b]):[];
+function tr(s){
+  if(!EN||typeof s!=='string')return s;
+  const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);if(!m[2])return s;
+  const core=m[2];let out=DICT.exact[core];
+  if(out===undefined){for(const [re,rep] of RX){if(re.test(core)){out=core.replace(re,(...a)=>rep.replace(/\$(\d)/g,(_,n)=>tr(a[+n]===undefined?'':a[+n]).replace(/^$/,'')) );break}}}
+  return out===undefined?s:m[1]+out+m[3];
+}
+const _alert=window.alert.bind(window),_confirm=window.confirm.bind(window);
+if(EN){window.alert=m=>_alert(tr(m));window.confirm=m=>_confirm(tr(m))}
+const ATTRS=['placeholder','title','aria-label'];
+function trNode(n){
+  if(n.nodeType===3){const t=tr(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t;return}
+  if(n.nodeType!==1||n.tagName==='SCRIPT'||n.tagName==='STYLE')return;
+  for(const a of ATTRS)if(n.hasAttribute(a)){const v=n.getAttribute(a),t=tr(v);if(t!==v)n.setAttribute(a,t)}
+  n.childNodes.forEach(trNode);
+}
+if(EN){
+  document.documentElement.lang='en';
+  const obs=new MutationObserver(ms=>{for(const m of ms){
+    if(m.type==='characterData')trNode(m.target);
+    else if(m.type==='attributes')trNode(m.target);
+    else m.addedNodes.forEach(trNode)}});
+  document.addEventListener('DOMContentLoaded',()=>{trNode(document.body);obs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS})});
+}
+const LOCALE=EN?'en-GB':'de-DE';
 const TOKEN=document.querySelector('meta[name=token]').content;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -309,11 +345,11 @@ async function api(path,body){
   if(body!==undefined){opt.method='POST';opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(body)}
   try{const r=await fetch('/api/'+path,opt);return await r.json()}catch(e){return{ok:false,error:'Keine Verbindung zum Launcher.'}}
 }
-function toast(msg,kind){const t=document.createElement('div');t.className='toast '+(kind||'');t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),kind==='bad'?7000:3800)}
+function toast(msg,kind){const t=document.createElement('div');t.className='toast '+(kind||'');t.textContent=tr(msg);$('#toasts').appendChild(t);setTimeout(()=>t.remove(),kind==='bad'?7000:3800)}
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
 const avatar=(n,cls='avatar')=>`<div class="${cls}" style="background:linear-gradient(135deg,hsl(${hue(n)} 70% 55%),hsl(${(hue(n)+50)%360} 70% 42%))">${esc((n||'?')[0].toUpperCase())}</div>`;
 const modIcon=(n,url)=>{const a=avatar(n,'mini');return url&&/^https:\/\//.test(url)?a.replace(/<\/div>$/,`<img src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div>`):a};
-const fmt=n=>Number(n||0).toLocaleString('de-DE');
+const fmt=n=>Number(n||0).toLocaleString(LOCALE);
 
 let S=null, logN=0, page='home', versionsFor=null, VERS=[];
 
@@ -333,7 +369,7 @@ const TITLES={home:'Home',inst:'Instanzen',packs:'Modpacks',mods:'Mods',replay:'
 function go(p){
   page=p;$$('.page').forEach(e=>e.classList.toggle('on',e.id==='page-'+p));
   $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
-  $('#title').textContent=TITLES[p];
+  $('#title').textContent=tr(TITLES[p]);
   $('#scroll').scrollTop=0;
   if(p==='mods')modsEnter();
   if(p==='inst')renderInst();
@@ -355,7 +391,10 @@ async function refresh(){
   renderHomeFriends();renderFriends();
 }
 let loginErrShown='';
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-lang]');if(!b)return;
+  await api('config',{lang:b.dataset.lang});location.reload()});
 async function firstRun(){
+  if(!LANG){$('#langModal').style.display='flex';return}
   if(!S.cfg.setup_done)api('prepare',{});
   if(S.cfg.onboarded)return;
   if(S.ms_builtin&&!S.ms_name)api('login',{});
@@ -589,7 +628,7 @@ async function replayEnter(){
   const ib=$('#rpInstall');if(ib)ib.onclick=async()=>{ib.disabled=true;ib.textContent='Installiere …';const x=await api('replay/install',{});
     if(x.ok)toast(x.title+' installiert.','good');else toast(x.error,'bad');replayEnter()};
   const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
-  $('#rpList').innerHTML=r.recordings.length?r.recordings.map(x=>`<div class="item">${avatar(x.name,'mini')}<div class="grow"><b>${esc(x.name)}</b><span class="d">${new Date(x.time*1000).toLocaleString('de-DE')} · ${kb(x.size)}</span></div><button class="btn danger sm" data-rdel="${esc(x.name)}">Löschen</button></div>`).join(''):'<div class="empty">Noch keine Aufnahmen vorhanden.</div>';
+  $('#rpList').innerHTML=r.recordings.length?r.recordings.map(x=>`<div class="item">${avatar(x.name,'mini')}<div class="grow"><b>${esc(x.name)}</b><span class="d">${new Date(x.time*1000).toLocaleString(LOCALE)} · ${kb(x.size)}</span></div><button class="btn danger sm" data-rdel="${esc(x.name)}">Löschen</button></div>`).join(''):'<div class="empty">Noch keine Aufnahmen vorhanden.</div>';
 }
 $('#rpFolder').onclick=()=>api('replay/folder',{});
 $('#rpList').addEventListener('click',async e=>{const b=e.target.closest('[data-rdel]');if(!b)return;

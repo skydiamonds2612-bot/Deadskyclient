@@ -1,0 +1,461 @@
+{
+ "exact": {
+  "Home": "Home",
+  "Instanzen": "Instances",
+  "Modpacks": "Modpacks",
+  "Mods": "Mods",
+  "Replay": "Replay",
+  "Freunde": "Friends",
+  "Konsole": "Console",
+  "Einstellungen": "Settings",
+  "Spiel": "Game",
+  "Hub": "Hub",
+  "Bereit": "Ready",
+  "SPIELEN": "PLAY",
+  "BEENDEN": "STOP",
+  "STARTET …": "STARTING …",
+  "Minecraft läuft": "Minecraft is running",
+  "Abbrechen": "Cancel",
+  "Speichern": "Save",
+  "Suchen": "Search",
+  "Erstellen": "Create",
+  "Kopieren": "Copy",
+  "Installieren": "Install",
+  "Installiert": "Installed",
+  "Installiert ✓": "Installed ✓",
+  "Entfernen": "Remove",
+  "Ordner öffnen": "Open folder",
+  "Menü": "Menu",
+  "Name": "Name",
+  "Instanz": "Instance",
+  "Schnellstart": "Quick start",
+  "Lädt …": "Loading …",
+  "Suche …": "Searching …",
+  "Nichts gefunden.": "Nothing found.",
+  "Fehler": "Error",
+  "Neu": "New",
+  "Spieler": "Player",
+  "Player": "Player",
+  "online": "online",
+  "offline": "offline",
+  "mitgeliefert": "bundled",
+  "Fest eingebaut": "Built in",
+  "Rechte Shift": "Right Shift",
+  "Info": "Info",
+  "Bauen": "Building",
+  "Render": "Render",
+  "Komfort": "Comfort",
+  "Social": "Social",
+  "Mehrspieler": "Multiplayer",
+  "Alle Funktionen per Klick ein- und ausschalten, mit HUD-Editor und Freundesliste.": "Switch every feature on or off with a click, with HUD editor and friends list.",
+  "Minecraft · Fabric · DeadSky-Menü": "Minecraft · Fabric · DeadSky menu",
+  "Aus = reines Vanilla-Minecraft ohne Menü und Mods": "Off = plain vanilla Minecraft without menu and mods",
+  "DeadSky-Modus (Fabric + Mod)": "DeadSky mode (Fabric + mod)",
+  "Spielordner öffnen": "Open game folder",
+  "Mods-Ordner öffnen": "Open mods folder",
+  "Snapshots anzeigen": "Show snapshots",
+  "Haltbarkeit deiner Rüstung, Totems, Pfeile und Anzahl des Hand-Items.": "Durability of your armor, totems, arrows and the count of your held item.",
+  "Rüstungs- & Item-HUD": "Armor & item HUD",
+  "Frei verschiebbares HUD": "Freely movable HUD",
+  "FPS, Koordinaten, CPS, Ping, Tasten, Rüstung und Items per Maus platzieren.": "Place FPS, coordinates, CPS, ping, keys, armor and items with your mouse.",
+  "Info-Anzeigen": "Info displays",
+  "Uhrzeit, Sitzung, RAM, Speed, Server, Weltzeit, Licht, Block-Info, Todespunkt.": "Clock, session, RAM, speed, server, world time, light, block info, death point.",
+  "Fast Place & Fast Break": "Fast Place & Fast Break",
+  "Ohne Wartezeit bauen, Abbauen im Kreativmodus ohne Pause (auf Servern erlaubt?).": "Build without delay, break blocks in creative without a pause (allowed on servers?).",
+  "Rainbow-Effekte": "Rainbow effects",
+  "Block-Rahmen, Oberfläche, Spielernamen und HUD-Texte in Regenbogenfarben.": "Block outline, interface, player names and HUD text in rainbow colors.",
+  "Freunde im Hauptmenü": "Friends in the main menu",
+  "Lade Freunde in deine Welt ein - wie LAN, aber übers Internet.": "Invite friends into your world - like LAN, but over the internet.",
+  "Eigener Ladebildschirm": "Custom loading screen",
+  "DeadSky-Ladebalken beim Start und \"DeadSky Client\" über dem Minecraft-Logo.": "DeadSky loading bar at startup and \"DeadSky Client\" above the Minecraft logo.",
+  "Ingame-Menü (Rechts-Shift)": "In-game menu (Right Shift)",
+  "Zoom (C), Fullbright, Auto-Sprint, kein View-Bobbing, kein Schaden-Wackeln.": "Zoom (C), fullbright, auto sprint, no view bobbing, no hurt shake.",
+  "PvP-Anzeigen": "PvP displays",
+  "Combo, Angriffs-Cooldown, Kampf-Timer, Kill-Statistik, eigener Vorrat, Perlen-Timer, Effekte und Low-HP-Warnung (nur Infos über dich selbst). Rechtsklick auf ein Modul öffnet seine Einstellungen.": "Combo, attack cooldown, combat timer, kill stats, your own supplies, ender pearl timer, effects and low-HP warning (information about yourself only). Right-click a module to open its settings.",
+  "Bau- und Welt-Hilfen": "Building and world helpers",
+  "Chunk-Grenzen, Platzier-Vorschau, Linien-Hilfe, Licht-Overlay, Bau-Messer, Kompass, Wegpunkte u. v. m.": "Chunk borders, placement preview, line guide, light overlay, building measure, compass, waypoints and more.",
+  "Spiele aufnehmen und später mit freier Kamera ansehen. ReplayMod oder Flashback mit einem Klick installieren, eigene Oberfläche im Launcher und im Spiel.": "Record your games and watch them later with a free camera. Install ReplayMod or Flashback with one click, with its own interface in the launcher and in game.",
+  "Neue Instanz": "New instance",
+  "+ Neue Instanz": "+ New instance",
+  "Instanz bearbeiten": "Edit instance",
+  "Jede Instanz hat ihre eigenen Mods, Welten und Einstellungen.": "Each instance has its own mods, worlds and settings.",
+  "Modpack-Datei importieren": "Import modpack file",
+  "Ein Klick legt eine fertige Instanz an.": "One click creates a ready-to-play instance.",
+  "Modpacks suchen … (leer = beliebteste)": "Search modpacks … (empty = most popular)",
+  "Mods suchen … (leer = beliebteste)": "Search mods … (empty = most popular)",
+  "CurseForge-API-Key (kostenlos auf console.curseforge.com)": "CurseForge API key (free at console.curseforge.com)",
+  "API-Key einfügen": "Paste API key",
+  "Minecraft-Version": "Minecraft version",
+  "Loader": "Loader",
+  "Loader-Version": "Loader version",
+  "z. B. Horror-Pack": "e.g. Horror pack",
+  "Arbeitsspeicher:": "Memory:",
+  "DeadSky-Mod einbauen": "Include DeadSky mod",
+  "Nur für Fabric-Instanzen": "Fabric instances only",
+  "Auswählen": "Select",
+  "Aktiv ✓": "Active ✓",
+  "Bearbeiten": "Edit",
+  "Löschen": "Delete",
+  "Ordner": "Folder",
+  "Version frei wählen · Fabric": "Choose any version · Fabric",
+  "Version frei wählen · Vanilla": "Choose any version · Vanilla",
+  "Standard": "Default",
+  "noch nie gespielt": "never played",
+  "Instanz wird installiert … (Fortschritt unten)": "Installing instance … (progress below)",
+  "Modpack wird installiert … (Fortschritt unten)": "Installing modpack … (progress below)",
+  "Instanz ausgewählt.": "Instance selected.",
+  "Gelöscht.": "Deleted.",
+  "Gespeichert.": "Saved.",
+  "Key gespeichert.": "Key saved.",
+  "Für diese Kombination gibt es keinen Loader.": "There is no loader for this combination.",
+  "(keine gefunden)": "(none found)",
+  "Lade …": "Loading …",
+  "Suchbegriff eingeben oder direkt auf „Suchen“ klicken.": "Enter a search term or just click “Search”.",
+  "Noch keine Mods installiert.": "No mods installed yet.",
+  "Keine Treffer für diese Version.": "No results for this version.",
+  "Installiere …": "Installing …",
+  "Mod installiert.": "Mod installed.",
+  "Ziel:": "Target:",
+  "Bitte zuerst eine Version wählen.": "Please choose a version first.",
+  "Deine Aufnahmen": "Your recordings",
+  "Replay-Aufnahmen": "Replay recordings",
+  "Replay-Mod installieren": "Install replay mod",
+  "Nimm deine Spiele auf und sieh sie danach mit freier Kamera an. Der Launcher installiert dafür einen fertigen Replay-Mod in deine Minecraft-Version (": "Record your games and watch them afterwards with a free camera. The launcher installs a ready-made replay mod for your Minecraft version (",
+  "ReplayMod nimmt automatisch auf, sobald du eine Welt betrittst. Ansehen: im Minecraft-Hauptmenü auf „Replay Viewer“. Flashback startest du im Spiel über sein Menü.": "ReplayMod records automatically as soon as you enter a world. To watch: click “Replay Viewer” in the Minecraft main menu. Flashback is started from its menu in game.",
+  "Noch keine Aufnahmen vorhanden.": "No recordings yet.",
+  "Aufnahme wirklich löschen?": "Really delete this recording?",
+  "installiert": "installed",
+  "nicht installiert": "not installed",
+  "Spiel- und Launcher-Ausgabe": "Game and launcher output",
+  "Log kopiert.": "Log copied.",
+  "Konto": "Account",
+  "Microsoft-Konto": "Microsoft account",
+  "Nicht angemeldet": "Not signed in",
+  "Noch nicht angemeldet.": "Not signed in yet.",
+  "Mit Microsoft anmelden": "Sign in with Microsoft",
+  "Abmelden": "Sign out",
+  "Abgemeldet.": "Signed out.",
+  "Anmeldung gestartet ...": "Sign-in started ...",
+  "Microsoft-Anmeldung ist in dieser Version noch nicht freigeschaltet.": "Microsoft sign-in is not enabled in this version yet.",
+  "Bei Microsoft anmelden": "Sign in to Microsoft",
+  "Öffne die Seite und gib diesen Code ein:": "Open the page and enter this code:",
+  "Seite öffnen": "Open page",
+  "Code kopieren": "Copy code",
+  "Code kopiert.": "Code copied.",
+  "Dieses Fenster schließt sich automatisch, sobald du angemeldet bist.": "This window closes automatically once you are signed in.",
+  "Freunde-Hub": "Friends hub",
+  "Hub-Adresse (z. B. mein-server.de:25800 oder tls://mein-server.de:25800)": "Hub address (e.g. my-server.com:25800 or tls://my-server.com:25800)",
+  "leer = Freunde-Funktion aus": "empty = friends feature off",
+  "Hub-Schlüssel (falls der Hub einen verlangt)": "Hub key (if the hub requires one)",
+  "Java-Pfad (leer = automatisch)": "Java path (empty = automatic)",
+  "Zusätzliche JVM-Argumente": "Additional JVM arguments",
+  "CurseForge": "CurseForge",
+  "Eigener API-Key (optional, sonst der eingebaute)": "Own API key (optional, otherwise the built-in one)",
+  "Sprache": "Language",
+  "Deutsch": "Deutsch",
+  "English": "English",
+  "Hub nicht eingerichtet": "Hub not set up",
+  "Hub verbunden": "Hub connected",
+  "Hub getrennt": "Hub disconnected",
+  "Freunde online": "Friends online",
+  "Dein Freundescode": "Your friend code",
+  "Freund hinzufügen": "Add friend",
+  "Senden": "Send",
+  "Anfrage gesendet.": "Request sent.",
+  "Unbekannter Freundescode.": "Unknown friend code.",
+  "Freunde & Einladungen": "Friends & invitations",
+  "Einladungen": "Invitations",
+  "Anfragen": "Requests",
+  "Annehmen": "Accept",
+  "Ablehnen": "Decline",
+  "Zurückziehen": "Withdraw",
+  "Beitreten": "Join",
+  "Einladen": "Invite",
+  "Trennen": "Disconnect",
+  "Adresse kopieren": "Copy address",
+  "So lädst du ein": "How to invite",
+  "Starte das Spiel, öffne deine Welt und klicke im Pausemenü auf": "Start the game, open your world and click in the pause menu on",
+  ". Die Welt wird dabei automatisch für LAN geöffnet.": ". The world is opened to LAN automatically.",
+  "Öffne in Minecraft": "Open in Minecraft",
+  "erscheint unter den LAN-Welten. Falls nicht: Direktverbindung zu": "appears under the LAN worlds. If not: direct connection to",
+  "Gerade ist kein Freund online.": "No friend is online right now.",
+  "Noch keine Freunde. Gib rechts einen Freundescode ein.": "No friends yet. Enter a friend code on the right.",
+  "Verbunden - öffne Minecraft → Mehrspieler.": "Connected - open Minecraft → Multiplayer.",
+  "Keine Verbindung zum Launcher.": "No connection to the launcher.",
+  "Der Freunde-Hub ist noch nicht eingerichtet.": "The friends hub is not set up yet.",
+  "Jetzt einrichten": "Set up now",
+  "Freunde-Hub einrichten": "Set up friends hub",
+  "wartet auf Antwort": "waiting for reply",
+  "Vanilla-Modus: ohne DeadSky-Menü und Mods.": "Vanilla mode: no DeadSky menu and no mods.",
+  "DeadSky-Mod nicht mitgeliefert (Entwickler-Build) - siehe README.": "DeadSky mod not bundled (developer build) - see README.",
+  "Offline: nur installierte Versionen werden angezeigt.": "Offline: only installed versions are shown.",
+  "Der Launcher ist gerade beschäftigt. Bitte kurz warten.": "The launcher is busy. Please wait a moment.",
+  "Anmeldung abgebrochen.": "Sign-in cancelled.",
+  "Login-Code abgelaufen.": "Login code expired.",
+  "Dieses Konto besitzt kein Minecraft: Java Edition.": "This account does not own Minecraft: Java Edition.",
+  "Unbekannter Loader.": "Unknown loader.",
+  "Bitte eine Minecraft-Version wählen.": "Please choose a Minecraft version.",
+  "Für CurseForge wird ein (kostenloser) API-Key benötigt - Feld oben im Tab.": "CurseForge needs a (free) API key - field at the top of the tab.",
+  "Ungültiger Dateiname in der Mod-Quelle.": "Invalid file name in the mod source.",
+  "Die DeadSky-Mod gehört fest zum Client und kann nicht entfernt werden.": "The DeadSky mod is part of the client and cannot be removed.",
+  "Dieses Modpack hat keine Dateien.": "This modpack has no files.",
+  "Das Modpack nennt keine Minecraft-Version.": "The modpack does not name a Minecraft version.",
+  "Das ist kein Modpack (weder .mrpack noch CurseForge-ZIP).": "This is not a modpack (neither .mrpack nor CurseForge ZIP).",
+  "Installiere Fabric API ...": "Installing Fabric API ...",
+  "Bitte eine Version auswählen.": "Please select a version.",
+  "Unbekannte Funktion.": "Unknown function.",
+  "Das Spiel startet oder läuft bereits.": "The game is already starting or running.",
+  "Ersteinrichtung: Minecraft, Java und DeadSky-Mod werden installiert ...": "First setup: installing Minecraft, Java and the DeadSky mod ...",
+  "Ersteinrichtung abgeschlossen. Du kannst jetzt spielen.": "First setup complete. You can play now.",
+  "Für Replay braucht die Instanz einen Mod-Loader (Fabric oder Forge).": "Replay needs a mod loader (Fabric or Forge) in this instance.",
+  "Aufnahme nicht gefunden.": "Recording not found.",
+  "Unbekannt.": "Unknown.",
+  "Das Spiel läuft nicht.": "The game is not running.",
+  "Bitte zuerst eine Instanz oder Version wählen.": "Please choose an instance or version first.",
+  "Diese Instanz ist Vanilla. Erstelle eine Instanz mit Fabric, Quilt, Forge oder NeoForge, um Mods zu nutzen.": "This instance is vanilla. Create an instance with Fabric, Quilt, Forge or NeoForge to use mods.",
+  "Ungültige Mod.": "Invalid mod.",
+  "Instanz wird installiert ...": "Installing instance ...",
+  "Instanz bereit. Du kannst jetzt spielen.": "Instance ready. You can play now.",
+  "Das geht erst, wenn das Spiel beendet bzw. der Launcher fertig ist.": "This only works once the game has ended or the launcher is finished.",
+  "Instanz nicht gefunden.": "Instance not found.",
+  "Ungültiger Pfad.": "Invalid path.",
+  "Ungültiges Modpack.": "Invalid modpack.",
+  "Bitte eine .mrpack- oder .zip-Modpack-Datei wählen.": "Please choose a .mrpack or .zip modpack file.",
+  "Die Welt ist nicht für LAN geöffnet.": "The world is not open to LAN.",
+  "Microsoft-Login ...": "Microsoft sign-in ...",
+  "Vorbereitung": "Preparing",
+  "Assets": "Assets",
+  "Bibliotheken": "Libraries",
+  "Minecraft": "Minecraft",
+  "Java": "Java",
+  "Instanz wird installiert": "Installing instance",
+  "Modpack wird installiert": "Installing modpack",
+  "- die Welt": "- the world"
+ },
+ "regex": [
+  [
+   "^Angemeldet als (.+)$",
+   "Signed in as $1"
+  ],
+  [
+   "^Prüfe Version (.+) \\.\\.\\.$",
+   "Checking version $1 ..."
+  ],
+  [
+   "^Starte Minecraft (.+) \\.\\.\\.$",
+   "Starting Minecraft $1 ..."
+  ],
+  [
+   "^Lade (.+) \\.\\.\\.$",
+   "Downloading $1 ..."
+  ],
+  [
+   "^Installiert: (.+)$",
+   "Installed: $1"
+  ],
+  [
+   "^(.+) installiert\\.$",
+   "$1 installed."
+  ],
+  [
+   "^DeadSky-Mod installiert: (.+)$",
+   "DeadSky mod installed: $1"
+  ],
+  [
+   "^Minecraft beendet \\(Exit-Code (-?\\d+)\\)\\.$",
+   "Minecraft exited (exit code $1)."
+  ],
+  [
+   "^FEHLER: (.+)$",
+   "ERROR: $1"
+  ],
+  [
+   "^Fehler: (.+)$",
+   "Error: $1"
+  ],
+  [
+   "^Verbunden mit (.+)$",
+   "Connected to $1"
+  ],
+  [
+   "^Ersteinrichtung nicht abgeschlossen: (.+) \\(wird beim ersten Spielstart nachgeholt\\)$",
+   "First setup not completed: $1 (will be retried on first launch)"
+  ],
+  [
+   "^Installation nicht abgeschlossen: (.+) \\(wird beim Spielstart nachgeholt\\)$",
+   "Installation not completed: $1 (will be retried when you start the game)"
+  ],
+  [
+   "^Für (.*) gibt es kein DeadSky-Menü \\(verfügbar: (.+)\\)\\.$",
+   "There is no DeadSky menu for $1 (available: $2)."
+  ],
+  [
+   "^Für (.*) gibt es kein DeadSky-Menü\\.$",
+   "There is no DeadSky menu for $1."
+  ],
+  [
+   "^✓ DeadSky-Menü für (.+) enthalten \\(Rechte Shift im Spiel\\)\\.$",
+   "✓ DeadSky menu for $1 included (Right Shift in game)."
+  ],
+  [
+   "^✓ DeadSky-Menü für (.+) \\(Rechte Shift im Spiel\\)\\.$",
+   "✓ DeadSky menu for $1 (Right Shift in game)."
+  ],
+  [
+   "^(.+) · Minecraft (.+) · (.+) · DeadSky-Menü \\(Rechte Shift\\)$",
+   "$1 · Minecraft $2 · $3 · DeadSky menu (Right Shift)"
+  ],
+  [
+   "^Ziel: (.+)$",
+   "Target: $1"
+  ],
+  [
+   "^von (.+)$",
+   "by $1"
+  ],
+  [
+   "^hostet „(.+)“$",
+   "hosts “$1”"
+  ],
+  [
+   "^lädt dich in „(.+)“ ein$",
+   "invites you to “$1”"
+  ],
+  [
+   "^Modpack „(.+)“ als neue Instanz installieren\\?$",
+   "Install modpack “$1” as a new instance?"
+  ],
+  [
+   "^Instanz „(.+)“ mit allen Mods und Welten wirklich löschen\\?$",
+   "Really delete instance “$1” with all its mods and worlds?"
+  ],
+  [
+   "^(.+) · (.+) gespielt$",
+   "$1 · $2 played"
+  ],
+  [
+   "^(.+) wird installiert \\.\\.\\.$",
+   "Installing $1 ..."
+  ],
+  [
+   "^Modpack: (.+) \\(Minecraft (.+), (.+)\\)$",
+   "Modpack: $1 (Minecraft $2, $3)"
+  ],
+  [
+   "^Lade Modpack (.+) \\.\\.\\.$",
+   "Downloading modpack $1 ..."
+  ],
+  [
+   "^Lade Java-Runtime \\((.+)\\) \\.\\.\\.$",
+   "Downloading Java runtime ($1) ..."
+  ],
+  [
+   "^Version (.+) nicht gefunden\\.$",
+   "Version $1 not found."
+  ],
+  [
+   "^Für Minecraft (.+) gibt es kein (Forge|NeoForge)\\.$",
+   "There is no $2 for Minecraft $1."
+  ],
+  [
+   "^Keine (.+)-Version für Minecraft (.+) vorhanden\\.$",
+   "No $1 version for Minecraft $2 available."
+  ],
+  [
+   "^Keine (.+)-Datei für Minecraft (.+) vorhanden\\.$",
+   "No $1 file for Minecraft $2 available."
+  ],
+  [
+   "^(.+) unterstützt Minecraft (.+) nicht\\.$",
+   "$1 does not support Minecraft $2."
+  ],
+  [
+   "^Kein Zugriff auf Mojang \\((.+)\\) - nutze die installierte Version\\.$",
+   "No access to Mojang ($1) - using the installed version."
+  ],
+  [
+   "^Microsoft-Login fehlgeschlagen: (.+)$",
+   "Microsoft sign-in failed: $1"
+  ],
+  [
+   "^Microsoft-Login nicht möglich: (.+)$",
+   "Microsoft sign-in not possible: $1"
+  ],
+  [
+   "^Login abgebrochen: (.+)$",
+   "Sign-in cancelled: $1"
+  ],
+  [
+   "^Xbox-Login fehlgeschlagen: (.+)$",
+   "Xbox sign-in failed: $1"
+  ],
+  [
+   "^Minecraft-Login fehlgeschlagen: (.+)$",
+   "Minecraft sign-in failed: $1"
+  ],
+  [
+   "^XSTS-Login fehlgeschlagen \\(Xbox-Profil/Alterseinstellung des Kontos prüfen\\): (.+)$",
+   "XSTS sign-in failed (check the account's Xbox profile / age settings): $1"
+  ],
+  [
+   "^>>> Öffne (.+) und gib den Code ein: (.+)$",
+   ">>> Open $1 and enter the code: $2"
+  ],
+  [
+   "^Download fehlgeschlagen: (.+)$",
+   "Download failed: $1"
+  ],
+  [
+   "^HTTP (\\d+) bei (.+)$",
+   "HTTP $1 at $2"
+  ],
+  [
+   "^CurseForge: HTTP (\\d+) \\(API-Key korrekt\\?\\)$",
+   "CurseForge: HTTP $1 (is the API key correct?)"
+  ],
+  [
+   "^(\\d+) Dateien konnten nicht geladen werden: (.+)$",
+   "$1 files could not be downloaded: $2"
+  ],
+  [
+   "^Fabric API konnte nicht installiert werden: (.+)$",
+   "Fabric API could not be installed: $1"
+  ],
+  [
+   "^DeadSky-Mod konnte nicht installiert werden: (.+)$",
+   "DeadSky mod could not be installed: $1"
+  ],
+  [
+   "^Installiere (.+) (.+) \\(das dauert beim ersten Mal ein paar Minuten\\) \\.\\.\\.$",
+   "Installing $1 $2 (this takes a few minutes the first time) ..."
+  ],
+  [
+   "^(.+)-Installation fehlgeschlagen: (.+)$",
+   "$1 installation failed: $2"
+  ],
+  [
+   "^Loader-Versionen nicht abrufbar: (.+)$",
+   "Could not fetch loader versions: $1"
+  ],
+  [
+   "^Java-Download nicht möglich \\((.+)\\) - nutze 'java' aus dem PATH\\.$",
+   "Java download not possible ($1) - using 'java' from PATH."
+  ],
+  [
+   "^Kein Replay-Mod für Minecraft (.+)$",
+   "No replay mod for Minecraft $1"
+  ],
+  [
+   "^Python 3\\.9 oder neuer wird benötigt \\(installiert: (.+)\\)\\.$",
+   "Python 3.9 or newer is required (installed: $1)."
+  ],
+  [
+   "^(\\d+) Std (\\d+) Min gespielt$",
+   "$1 h $2 min played"
+  ],
+  [
+   "^(\\d+) Min gespielt$",
+   "$1 min played"
+  ]
+ ]
+}
