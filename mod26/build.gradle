@@ -58,3 +58,7 @@ java {
     sourceCompatibility = JavaVersion.toVersion(javaLevel)
     targetCompatibility = JavaVersion.toVersion(javaLevel)
 }
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs << '-Xdiags:verbose'
+}
