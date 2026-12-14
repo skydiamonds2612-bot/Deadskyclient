@@ -130,8 +130,10 @@ jobs:
             dep: ">=26.2 <26.3"
           - mc: "26.3"
             dep: ">=26.3 <26.4"
+            tf: "1"
           - mc: "26.4"
             dep: ">=26.4 <26.5"
+            tf: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -141,6 +143,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.4.0"
+      - name: Quelltext fuer 26.3+ anpassen
+        if: ${{ matrix.tf == '1' }}
+        run: python3 mod26/transform263.py mod26/src/main/java
       - name: Diagnose Bibliotheken (26.x)
         continue-on-error: true
         run: |
