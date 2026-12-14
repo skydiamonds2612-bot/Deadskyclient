@@ -134,6 +134,7 @@ jobs:
             tf: "1"
             loom: "1.20.2"
             plain: "1"
+            tf4: "1"
             gradle: "9.9.0"
           - mc: "26.2"
             dep: ">=26.2 <26.3"
@@ -151,6 +152,9 @@ jobs:
       - name: Quelltext fuer 26.3+ anpassen
         if: ${{ matrix.tf == '1' }}
         run: python3 mod26/transform263.py mod26/src/main/java
+      - name: Quelltext fuer 26.4 anpassen
+        if: ${{ matrix.tf4 == '1' }}
+        run: python3 mod26/transform264.py mod26/src/main/java
       - name: Quelltext fuer 26.2 anpassen
         if: ${{ matrix.tf == '2' }}
         run: python3 mod26/transform263.py mod26/src/main/java --v262

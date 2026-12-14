@@ -1,0 +1,19 @@
+"""Zusaetzliche Anpassung fuer Minecraft 26.4 (nach transform263.py):
+Screen.extractRenderState und die Fabric-Events bekommen Maus und Zeit nicht mehr als Parameter,
+sondern aus dem GuiGraphicsExtractor (mouseX(), mouseY(), partialTicks())."""
+import pathlib
+import sys
+
+root = pathlib.Path(sys.argv[1])
+for f in root.rglob("*.java"):
+    s = f.read_text(encoding="utf-8")
+    o = s
+    s = s.replace(
+        "public final void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {\n        draw(new Gfx(context), mouseX, mouseY, delta);",
+        "public final void extractRenderState(GuiGraphicsExtractor context) {\n        draw(new Gfx(context), context.mouseX(), context.mouseY(), context.partialTicks());")
+    s = s.replace("super.extractRenderState(g.c, mouseX, mouseY, delta);", "super.extractRenderState(g.c);")
+    s = s.replace("(context, tickCounter) -> ModuleManager.renderHud", "(context) -> ModuleManager.renderHud")
+    s = s.replace("(scr, ctx, mx, my, d) -> {", "(scr, ctx) -> {\n            int mx = ctx.mouseX();\n            int my = ctx.mouseY();\n            float d = ctx.partialTicks();")
+    if s != o:
+        f.write_text(s, encoding="utf-8")
+        print("angepasst:", f.name)
