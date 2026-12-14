@@ -1,0 +1,30 @@
+name: API 26 Erkundung
+on:
+  workflow_dispatch:
+jobs:
+  explore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "25" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "9.4.0" }
+      - name: Abhaengigkeiten laden (Kompilierfehler egal)
+        working-directory: mod26
+        run: |
+          gradle build --no-daemon -Pminecraft_version=26.1.2 "-Pminecraft_dep=>=26.1" -Pfabric_version=0.155.5+26.1.2 -Pcompat_dirs=none -Parchives_base_name=x || true
+      - name: API ausgeben
+        run: |
+          mkdir -p /tmp/o; : > /tmp/o/api.txt
+          MC=$(find ~/.gradle mod26/.gradle -name "*.jar" 2>/dev/null | grep -i "minecraft" | grep -v sources | head -20)
+          echo "$MC" | tee -a /tmp/o/api.txt
+          FA=$(find ~/.gradle -name "fabric-*.jar" ! -name "*sources*" 2>/dev/null)
+          echo "== fabric jars"; echo "$FA" | wc -l
+          CP=$(echo "$MC"; echo "$FA"); CP=$(echo "$CP" | tr '\n' ':')
+          for j in $(echo "$CP" | tr ':' ' '); do unzip -l "$j" 2>/dev/null | awk '{print $4}' | sed 's#^#'"$(basename $j)"' #' ; done > /tmp/o/classes.txt
+          for pat in 'GuiGraphics' 'KeyMapping' 'KeyBinding' 'HudRenderCallback' 'HudElement' 'ScreenEvents' 'Screens\b' 'WorldRenderEvents' 'AvatarRenderer' 'SplashOverlay\b|LoadingOverlay' 'GuiGraphicsExtractor'; do echo "### $pat"; grep -E "$pat" /tmp/o/classes.txt | grep -v 'sources' | head -25; done | tee -a /tmp/o/api.txt
+          for c in net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.gui.GuiGraphics net.minecraft.client.KeyMapping net.minecraft.client.gui.screens.Screen net.minecraft.client.gui.components.AbstractWidget net.minecraft.client.multiplayer.ClientLevel net.minecraft.world.entity.player.Player; do echo "##### javap $c"; javap -cp "$CP" -public "$c" 2>&1 | head -150; done | tee -a /tmp/o/api.txt
+          echo "##### fabric screen api"; javap -cp "$CP" -public net.fabricmc.fabric.api.client.screen.v1.ScreenEvents net.fabricmc.fabric.api.client.screen.v1.Screens 2>&1 | head -80 | tee -a /tmp/o/api.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: api26, path: /tmp/o }
