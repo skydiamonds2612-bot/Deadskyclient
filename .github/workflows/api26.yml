@@ -28,7 +28,7 @@ jobs:
           FJ=$(find ~/.gradle -name "*.jar" ! -name "*sources*" | grep -E "fabric-(screen-api-v1|rendering-v1|key-mapping-api-v1|api-base|resource-loader|lifecycle-events|networking-api|command-api|events-interaction)" | tr '\n' ':')
           CP="$MC:$FJ"; echo "$CP" | tr ':' '\n' > /tmp/o/cp.txt
           J() { for c in "$@"; do echo "##### $c"; javap -cp "$CP" -public "$c" 2>&1 | head -400; done; }
-          { for c in net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.gui.screens.Screen net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement 'net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$AfterExtract' 'net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$BeforeExtract' net.minecraft.client.gui.components.events.AbstractContainerEventHandler net.minecraft.client.gui.components.AbstractWidget; do echo "##### $c"; javap -public -cp "$CP" "$c" 2>&1 | grep -iE 'mouse|extract|delta|tick|partial|class |interface |void (on|render)|cursor' | head -50; done; } > /tmp/o/api2.txt 2>&1
+          { for j in $(find ~/.gradle -name "fabric-screen-api-v1*.jar" ! -name "*sources*") $(find ~/.gradle -name "fabric-rendering-v1*.jar" ! -name "*sources*"); do echo "JAR $j"; for c in 'net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$AfterExtract' net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement; do javap -public -cp "$j:$MC" "$c" 2>&1 | grep -E 'abstract|not found'; done; done; } > /tmp/o/api2.txt 2>&1
           echo '=====BEGIN'; cat /tmp/o/api2.txt; echo '=====END'
       - uses: actions/upload-artifact@v4
         with: { name: api26, path: /tmp/o }
