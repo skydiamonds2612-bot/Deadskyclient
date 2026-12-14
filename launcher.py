@@ -48,10 +48,11 @@ except ImportError:
     pass
 
 import hub_client
+import updater
 
 # --------------------------------------------------------------------------- Konstanten
 LAUNCHER_NAME = "DeadSky Client"
-LAUNCHER_VERSION = "2"
+LAUNCHER_VERSION = "3"
 UA = f"DeadSkyClient/{LAUNCHER_VERSION}"
 
 MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
@@ -148,6 +149,7 @@ DEFAULT_CFG = {
     "ms_account": {},
     "cf_key": "",
     "allow_offline": None,   # None = automatisch (an, wenn Offline-Konto)
+    "auto_update": True,
     "lang": "",              # "" = noch nicht gewählt, "de" oder "en"
     "hub_addr": "",
     "hub_key": "",
@@ -1344,7 +1346,7 @@ FEATURES = [
 
 CONFIG_TYPES = {"mode": str, "name": str, "version": str, "instance": str, "snapshots": bool, "fabric": bool, "ram": int,
                 "java": str, "jvm_args": str, "ms_client_id": str, "onboarded": bool, "setup_done": bool, "cf_key": str, "hub_addr": str,
-                "hub_key": str, "allow_offline": bool, "lang": str}
+                "hub_key": str, "allow_offline": bool, "lang": str, "auto_update": bool}
 SECRET_KEYS = ("ms_account", "hub_secret", "hub_id")
 
 
@@ -1579,6 +1581,8 @@ class LauncherApp:
         self.port = 0
         self.httpd = None
         self.hub = hub_client.HubClient(lambda: self.cfg, self._cfg_update, self.log)
+        self.build = updater.current_build(app_dir())
+        self.upd = {"state": "idle", "tag": "", "msg": "", "done": 0, "total": 0, "page": ""}
 
     # ------------------------------------------------------------------ Grundlagen
     def _cfg_update(self, upd):
@@ -1686,6 +1690,12 @@ class LauncherApp:
             return self.cancel_login()
         if route == "logout":
             return self.logout()
+        if route == "update/check":
+            threading.Thread(target=self.update_flow, args=(True,), daemon=True).start()
+            return {"ok": True}
+        if route == "update/apply":
+            threading.Thread(target=self.update_flow, args=(True, True), daemon=True).start()
+            return {"ok": True}
         if route == "play":
             return self.play()
         if route.startswith("replay/"):
@@ -1764,12 +1774,65 @@ class LauncherApp:
             return {"ok": True, "phase": self.phase, "progress": self.progress, "error": self.error,
                     "log_n": self.log_n, "logs": logs, "cfg": self.public_cfg(), "hub": self.hub.snapshot(),
                     "bundled": sorted(bundled_versions()), "features": FEATURES, "version": LAUNCHER_VERSION,
-                    "os": OS_NAME, "default_version": DEFAULT_VERSION,
+                    "os": OS_NAME, "default_version": DEFAULT_VERSION, "build": ("v%d.%d.%d" % self.build) if self.build[0] else "", "update": dict(self.upd),
                     "login": self.login, "login_busy": self.login_busy, "login_error": self.login_error,
                     "instance": self.public_instance(self.active()),
                     "instances": [self.public_instance(i) for i in instance_list()],
                     "loaders": [[k, LOADER_TITLES[k]] for k in LOADERS],
                     "ms_builtin": bool(ms_builtin_id()), "cf_ready": bool(self.cf_key()), "ms_name": (self.cfg.get("ms_account") or {}).get("name", "")}
+
+
+    # ------------------------------------------------------------------ Selbst-Update
+    def _upd_set(self, **kw):
+        with self.lock:
+            self.upd.update(kw)
+
+    def update_flow(self, manual=False, apply_now=False):
+        """Sucht eine neuere Version und installiert sie (automatisch, wenn erlaubt und kein Spiel läuft)."""
+        if self.upd["state"] in ("checking", "downloading", "restarting"):
+            return
+        if not manual and not self.cfg.get("auto_update", True):
+            return
+        self._upd_set(state="checking", msg="", done=0, total=0)
+        try:
+            info = updater.check(fetch_json, OS_NAME, self.build)
+        except Exception as e:  # noqa: BLE001
+            self._upd_set(state="error" if manual else "idle", msg=f"Update-Suche nicht möglich: {e}" if manual else "")
+            return
+        if not info["available"]:
+            self._upd_set(state="uptodate" if manual else "idle", tag=info["tag"], msg="")
+            return
+        self._upd_set(tag=info["tag"], page=info.get("page", ""))
+        if not FROZEN or OS_NAME not in updater.ASSETS or not info.get("url"):
+            self._upd_set(state="manual", msg="Eine neue Version ist verfügbar. Bitte von der Download-Seite laden.")
+            return
+        if self.phase != "idle" and not apply_now:
+            self._upd_set(state="available", msg="Update bereit - wird nach dem Spiel angeboten.")
+            return
+        if self.phase != "idle":
+            self._upd_set(state="error", msg="Bitte erst das Spiel beenden.")
+            return
+        if not self.cfg.get("auto_update", True) and not apply_now:
+            self._upd_set(state="available", msg="")
+            return
+        try:
+            self._upd_set(state="downloading", msg="")
+            exe = Path(sys.executable)
+            updater.download_and_replace(info, exe, OS_NAME, UA,
+                                         progress=lambda d, t: self._upd_set(done=d, total=t))
+            self.log(f"Update {info['tag']} installiert - Neustart ...")
+            self._upd_set(state="restarting", msg="")
+            time.sleep(2)
+            self.hub.stop()
+            try:
+                (ROOT / "instance.json").unlink()
+            except OSError:
+                pass
+            updater.relaunch(exe)
+            os._exit(0)
+        except Exception as e:  # noqa: BLE001
+            self._upd_set(state="error", msg=f"Update fehlgeschlagen: {e}")
+            self.log(f"Update fehlgeschlagen: {e}")
 
     def manifest_cached(self):
         if self.manifest and time.time() - self.manifest_time < 600:
@@ -2353,6 +2416,7 @@ def selftest():
     if OS_NAME == "windows":
         check("pythonnet (clr)", lambda: __import__("clr").__name__)
     check("hub_client", lambda: __import__("hub_client").__name__)
+    check("updater", lambda: __import__("updater").__name__)
     jars = sorted(p.name for p in BUNDLED_MODS.glob("*.jar"))
     lines.append("OK     bundled_mods: " + (", ".join(jars) if jars else "KEINE Mod-Jar eingebaut (nur Hinweis)"))
     check("ms_client_id", lambda: "vorhanden" if ms_builtin_id() else "nicht eingebaut (nur Hinweis)")
@@ -2380,6 +2444,9 @@ def main(argv=None):
     (ROOT / "instance.json").write_text(json.dumps({"port": app.port, "token": app.token}), encoding="utf-8")
     if app.cfg.get("hub_addr"):
         app.hub.start()
+    if FROZEN and app.build[0]:
+        updater.cleanup_old(Path(sys.executable))
+        threading.Thread(target=app.update_flow, daemon=True).start()
     url = f"http://127.0.0.1:{app.port}/?t={app.token}"
     if "--no-window" in argv:
         if sys.stdout:

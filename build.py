@@ -47,6 +47,11 @@ if Path("ms_client_id.txt").exists():
 else:
     print("Hinweis: ms_client_id.txt fehlt - Microsoft-Login braucht dann eine eigene Client-ID in den Einstellungen.")
 
+if Path("build_info.txt").exists():
+    cmd[-1:-1] = ["--add-data", f"build_info.txt{sep}."]
+else:
+    print("Hinweis: build_info.txt fehlt - diese Datei sucht nicht automatisch nach Updates (nur GitHub-Builds haben sie).")
+
 if Path("cf_key.txt").exists():
     cmd[-1:-1] = ["--add-data", f"cf_key.txt{sep}."]
 else:

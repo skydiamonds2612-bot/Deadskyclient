@@ -230,7 +230,22 @@
   "Java": "Java",
   "Instanz wird installiert": "Installing instance",
   "Modpack wird installiert": "Installing modpack",
-  "- die Welt": "- the world"
+  "- die Welt": "- the world",
+  "Updates": "Updates",
+  "Automatisch aktualisieren": "Update automatically",
+  "Sucht beim Start nach einer neuen Version und installiert sie selbst.": "Checks for a new version at startup and installs it by itself.",
+  "Nach Updates suchen": "Check for updates",
+  "Jetzt aktualisieren": "Update now",
+  "Download-Seite": "Download page",
+  "Du hast die neueste Version.": "You have the latest version.",
+  "Entwickler-Version": "Developer version",
+  "Update bereit - wird nach dem Spiel angeboten.": "Update ready - offered after the game.",
+  "Bitte erst das Spiel beenden.": "Please close the game first.",
+  "Eine neue Version ist verfügbar. Bitte von der Download-Seite laden.": "A new version is available. Please download it from the download page.",
+  "Die Datei ist unvollständig heruntergeladen.": "The file was not downloaded completely.",
+  "Prüfsumme stimmt nicht - Update abgebrochen.": "Checksum mismatch - update cancelled.",
+  "Unerwartete Download-Adresse - Update abgebrochen.": "Unexpected download address - update cancelled.",
+  "Die heruntergeladene Datei ist kein gültiges Programm.": "The downloaded file is not a valid program."
  },
  "regex": [
   [
@@ -456,6 +471,34 @@
   [
    "^(\\d+) Min gespielt$",
    "$1 min played"
+  ],
+  [
+   "^Update (\\S+) wird geladen … ?(.*)$",
+   "Downloading update $1 … $2"
+  ],
+  [
+   "^Update (\\S+) installiert - DeadSky Client startet neu …$",
+   "Update $1 installed - DeadSky Client is restarting …"
+  ],
+  [
+   "^Neue Version (\\S+) verfügbar\\. ?(.*)$",
+   "New version $1 available. $2"
+  ],
+  [
+   "^Version (v\\d.*)$",
+   "Version $1"
+  ],
+  [
+   "^Update-Suche nicht möglich: (.+)$",
+   "Could not check for updates: $1"
+  ],
+  [
+   "^Update fehlgeschlagen: (.+)$",
+   "Update failed: $1"
+  ],
+  [
+   "^Update (.+) installiert - Neustart \\.\\.\\.$",
+   "Update $1 installed - restarting ..."
   ]
  ]
 }

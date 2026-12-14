@@ -238,6 +238,9 @@ jobs:
         run: |
           if [ -n "$CF_API_KEY" ]; then printf '%s\n' "$CF_API_KEY" > cf_key.txt; echo "CurseForge-Key eingebaut"; fi
           if [ -n "$MS_CLIENT_ID" ]; then printf '%s\n' "$MS_CLIENT_ID" > ms_client_id.txt; echo "Microsoft-ID eingebaut"; fi
+      - name: Build-Nummer einbauen (fuer automatische Updates)
+        shell: bash
+        run: echo "v2.${{ github.run_number }}.${{ github.run_attempt }}" > build_info.txt
       - run: python build.py
       - name: Selbsttest der Programmdatei (Windows)
         if: runner.os == 'Windows'

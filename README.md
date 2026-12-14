@@ -71,3 +71,5 @@ der in den Einstellungen eingetragen wird. Modrinth braucht keinen Key.
 - Skript-Start ohne Exe: `python launcher.py` (Python 3.9+).
 
 - **Sprache:** Beim ersten Start wählst du Deutsch oder English (später unter Einstellungen → Sprache änderbar).
+
+- **Automatische Updates:** Der Launcher sucht beim Start nach einer neueren Version in den GitHub-Releases, lädt nur die neue Programmdatei (mit Prüfsumme), ersetzt sich selbst und startet neu. Abschaltbar unter Einstellungen → Updates. Unter macOS wird nur auf die neue Version hingewiesen.

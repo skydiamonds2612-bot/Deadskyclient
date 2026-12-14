@@ -71,3 +71,5 @@ and enter it in the settings. Modrinth needs no key.
 - Run from source: `python launcher.py` (Python 3.9+).
 
 - **Language:** On first start you choose English or Deutsch (changeable later under Settings → Language).
+
+- **Automatic updates:** On start the launcher looks for a newer version in the GitHub releases, downloads only the new program file (checksum verified), replaces itself and restarts. Can be switched off under Settings → Updates. On macOS it only points you to the new version.
