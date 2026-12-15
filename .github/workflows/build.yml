@@ -260,7 +260,7 @@ jobs:
   release:
     name: Release mit einer einzigen Datei
     needs: build
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -275,7 +275,13 @@ jobs:
           find out -type f
           cp out/DeadSky-Client-windows/DeadSky-Client.exe DeadSky-Client.exe
           cp out/DeadSky-Client-linux/DeadSky-Client DeadSky-Client-linux
-          cp out/DeadSky-Client-macos/DeadSky-Client-macos.zip DeadSky-Client-macos.zip
-          gh release create "v2.${{ github.run_number }}.${{ github.run_attempt }}" DeadSky-Client.exe DeadSky-Client-linux DeadSky-Client-macos.zip \
+          FILES="DeadSky-Client.exe DeadSky-Client-linux"
+          if [ -f out/DeadSky-Client-macos/DeadSky-Client-macos.zip ]; then
+            cp out/DeadSky-Client-macos/DeadSky-Client-macos.zip DeadSky-Client-macos.zip
+            FILES="$FILES DeadSky-Client-macos.zip"
+          else
+            echo "Hinweis: macOS-Build fehlt (Runner nicht verfuegbar) - Release ohne Mac-Datei."
+          fi
+          gh release create "v2.${{ github.run_number }}.${{ github.run_attempt }}" $FILES \
             --repo "$GITHUB_REPOSITORY" --title "DeadSky Client V2 (Build ${{ github.run_number }})" \
             --notes "Windows: nur DeadSky-Client.exe herunterladen und starten. Alles Weitere wird beim ersten Start installiert."
