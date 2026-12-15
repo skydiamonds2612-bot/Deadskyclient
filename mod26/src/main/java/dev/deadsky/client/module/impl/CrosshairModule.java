@@ -10,7 +10,7 @@ public final class CrosshairModule extends Module {
     private final Setting style = mode("Stil", "Punkt", "Punkt", "Vier Striche");
     private final Setting size = num("Groesse", 3, 1, 12, 1);
     private final Setting gap = num("Abstand", 6, 2, 16, 1);
-    private final Setting color = color("Farbe", 0xFFFFFFFF);
+    private final Setting color = colorSetting("Farbe", 0xFFFFFFFF);
 
     public CrosshairModule() {
         super("Fadenkreuz+", "Zusaetzlicher Punkt oder Striche in der Bildschirmmitte.", false);

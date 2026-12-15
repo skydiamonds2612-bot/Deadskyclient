@@ -38,7 +38,7 @@ public abstract class Module {
         return s;
     }
 
-    protected Setting color(String name, int argb) {
+    protected Setting colorSetting(String name, int argb) {
         Setting s = Setting.ofColor(name, argb);
         settings.add(s);
         return s;
