@@ -16,8 +16,9 @@ import net.minecraft.network.chat.Component;
 
 /** DeadSky-Menue (Rechts-Shift): Kategorien links, Funktionen als Schalter rechts. */
 public class ClickGuiScreen extends DsScreen {
-    private static final String[] CATEGORIES = {"HUD", "Info", "PvP", "Bauen", "Render", "Bewegung"};
-    private static int selected;
+    private static final String[] CATEGORIES = {"Favoriten", "HUD", "Info", "PvP", "Bauen", "Render", "Bewegung"};
+    private static int selected = 1;
+    private static String query = "";
     private static final int W = 360, H = 262, SIDE = 90, ROW = 26, PER_PAGE = 6;
 
     private int px, py, page;
@@ -40,8 +41,14 @@ public class ClickGuiScreen extends DsScreen {
 
     private List<Module> current() {
         List<Module> out = new ArrayList<>();
+        String q = query.trim().toLowerCase(java.util.Locale.ROOT);
         for (Module m : ModuleManager.all()) {
-            if (m.category.equals(CATEGORIES[selected])) {
+            if (!q.isEmpty()) {
+                if (m.name.toLowerCase(java.util.Locale.ROOT).contains(q)
+                        || m.description.toLowerCase(java.util.Locale.ROOT).contains(q)) {
+                    out.add(m);
+                }
+            } else if (selected == 0 ? ModuleManager.isFavorite(m.name) : m.category.equals(CATEGORIES[selected])) {
                 out.add(m);
             }
         }
@@ -65,16 +72,16 @@ public class ClickGuiScreen extends DsScreen {
 
         int y = py + 44;
         for (int i = 0; i < CATEGORIES.length; i++) {
-            boolean sel = i == selected;
-            boolean hover = inside(mouseX, mouseY, px + 4, y, SIDE - 8, 20);
+            boolean sel = i == selected && query.isEmpty();
+            boolean hover = inside(mouseX, mouseY, px + 4, y, SIDE - 8, 18);
             if (sel) {
-                ctx.fill(px + 4, y, px + SIDE - 4, y + 20, 0x556C5CE7);
-                ctx.fill(px + 4, y, px + 6, y + 20, accent());
+                ctx.fill(px + 4, y, px + SIDE - 4, y + 18, 0x556C5CE7);
+                ctx.fill(px + 4, y, px + 6, y + 18, accent());
             } else if (hover) {
-                ctx.fill(px + 4, y, px + SIDE - 4, y + 20, 0x22FFFFFF);
+                ctx.fill(px + 4, y, px + SIDE - 4, y + 18, 0x22FFFFFF);
             }
-            ctx.drawTextWithShadow(font, CATEGORIES[i], px + 14, y + 6, sel ? 0xFFFFFFFF : 0xFFAAA6D0);
-            y += 22;
+            ctx.drawTextWithShadow(font, CATEGORIES[i], px + 14, y + 5, sel ? 0xFFFFFFFF : 0xFFAAA6D0);
+            y += 20;
         }
         boolean rh = inside(mouseX, mouseY, px + 4, py + H - 76, SIDE - 8, 20);
         ctx.fill(px + 4, py + H - 76, px + SIDE - 4, py + H - 56, rh ? 0xAAE17055 : 0x66E17055);
@@ -99,11 +106,12 @@ public class ClickGuiScreen extends DsScreen {
             ctx.fill(x0, ry, x1, ry + ROW - 3, hover ? 0xFF211B40 : 0xFF181332);
             ctx.drawTextWithShadow(font, m.name, x0 + 8, ry + 4, 0xFFFFFFFF);
             boolean hasSet = !m.settings().isEmpty();
-            String desc = font.plainSubstrByWidth(m.description, x1 - x0 - (hasSet ? 100 : 60));
+            String desc = font.plainSubstrByWidth(m.description, x1 - x0 - (hasSet ? 120 : 76));
             if (hasSet) {
-                ctx.drawTextWithShadow(font, "§7Einst.", x1 - 74, ry + 6, 0xFFFFFFFF);
+                ctx.drawTextWithShadow(font, "§7Einst.", x1 - 88, ry + 6, 0xFFFFFFFF);
             }
             ctx.drawTextWithShadow(font, desc, x0 + 8, ry + 14, 0xFF8A86B0);
+            ctx.drawTextWithShadow(font, "★", x1 - 48, ry + 6, ModuleManager.isFavorite(m.name) ? 0xFFFFD84D : 0xFF55507A);
             int tx = x1 - 34, ty = ry + 5;
             ctx.fill(tx, ty, tx + 26, ty + 12, on ? accent() : 0xFF3A3560);
             int kx = on ? tx + 14 : tx + 2;
@@ -111,8 +119,12 @@ public class ClickGuiScreen extends DsScreen {
             ry += ROW;
         }
         if (all.isEmpty()) {
-            ctx.drawTextWithShadow(font, "Keine Funktionen.", x0, top, 0xFF8A86B0);
+            ctx.drawTextWithShadow(font, query.isEmpty() && selected == 0 ? "Noch keine Favoriten: auf den Stern bei einer Funktion klicken." : "Keine Funktionen.", x0, top, 0xFF8A86B0);
         }
+        int sy = py + H - 44;
+        ctx.fill(x0, sy, x0 + 190, sy + 14, 0xFF1B1735);
+        ctx.fill(x0, sy + 13, x0 + 190, sy + 14, query.isEmpty() ? 0xFF3A3560 : accent());
+        ctx.drawTextWithShadow(font, query.isEmpty() ? "§8Suchen: einfach tippen ..." : query + (System.currentTimeMillis() / 500 % 2 == 0 ? "_" : ""), x0 + 4, sy + 3, 0xFFFFFFFF);
         if (pages > 1) {
             int by = py + H - 24;
             ctx.fill(x0, by, x0 + 18, by + 14, page > 0 ? 0xFF3A3560 : 0xFF1B1735);
@@ -146,12 +158,13 @@ public class ClickGuiScreen extends DsScreen {
         if (button == 0) {
             int y = py + 44;
             for (int i = 0; i < CATEGORIES.length; i++) {
-                if (inside(mx, my, px + 4, y, SIDE - 8, 20)) {
+                if (inside(mx, my, px + 4, y, SIDE - 8, 18)) {
                     selected = i;
+                    query = "";
                     page = 0;
                     return true;
                 }
-                y += 22;
+                y += 20;
             }
             if (inside(mx, my, px + 4, py + H - 28, SIDE - 8, 20)) {
                 Minecraft.getInstance().setScreen(new FriendsScreen(this));
@@ -180,6 +193,10 @@ public class ClickGuiScreen extends DsScreen {
             int ry = top;
             for (Module m : all.subList(Math.min(page, pages - 1) * PER_PAGE,
                     Math.min(all.size(), (Math.min(page, pages - 1) + 1) * PER_PAGE))) {
+                if (inside(mx, my, x1 - 52, ry, 16, ROW - 3)) {
+                    ModuleManager.toggleFavorite(m.name);
+                    return true;
+                }
                 if (inside(mx, my, x0, ry, x1 - x0, ROW - 3)) {
                     m.toggle();
                     return true;
@@ -192,6 +209,31 @@ public class ClickGuiScreen extends DsScreen {
 
     @Override
     protected boolean onKey(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE && !query.isEmpty()) {
+            query = "";
+            page = 0;
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_BACKSPACE && !query.isEmpty()) {
+            query = query.substring(0, query.length() - 1);
+            page = 0;
+            return true;
+        }
+        char typed = 0;
+        if (keyCode >= GLFW.GLFW_KEY_A && keyCode <= GLFW.GLFW_KEY_Z) {
+            typed = (char) ('a' + keyCode - GLFW.GLFW_KEY_A);
+        } else if (keyCode >= GLFW.GLFW_KEY_0 && keyCode <= GLFW.GLFW_KEY_9) {
+            typed = (char) ('0' + keyCode - GLFW.GLFW_KEY_0);
+        } else if (keyCode == GLFW.GLFW_KEY_SPACE && !query.isEmpty()) {
+            typed = ' ';
+        } else if (keyCode == GLFW.GLFW_KEY_MINUS) {
+            typed = '-';
+        }
+        if (typed != 0 && query.length() < 24) {
+            query += typed;
+            page = 0;
+            return true;
+        }
         if (keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) {
             onClose();
             return true;

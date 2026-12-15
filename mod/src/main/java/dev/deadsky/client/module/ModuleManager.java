@@ -40,6 +40,7 @@ import java.util.Map;
 public final class ModuleManager {
     private static final List<Module> MODULES = new ArrayList<>();
     private static boolean applied;
+    private static final java.util.Set<String> FAVORITES = new java.util.LinkedHashSet<>();
 
     private static int frames;
     private static long lastFpsUpdate = System.currentTimeMillis();
@@ -106,6 +107,7 @@ public final class ModuleManager {
         MODULES.add(new NoHurtCamModule().cat("Render"));
 
         Config.Data saved = Config.load();
+        FAVORITES.addAll(saved.favorites);
         for (Module module : MODULES) {
             module.loadState(saved.enabled.getOrDefault(module.name, module.defaultEnabled));
             module.loadHudPos(saved.positions.get(module.name));
@@ -122,6 +124,17 @@ public final class ModuleManager {
 
     public static List<Module> all() {
         return Collections.unmodifiableList(MODULES);
+    }
+
+    public static boolean isFavorite(String name) {
+        return FAVORITES.contains(name);
+    }
+
+    public static void toggleFavorite(String name) {
+        if (!FAVORITES.remove(name)) {
+            FAVORITES.add(name);
+        }
+        save();
     }
 
     public static int getFps() {
@@ -184,6 +197,7 @@ public final class ModuleManager {
 
     public static void save() {
         Config.Data data = new Config.Data();
+        data.favorites.addAll(FAVORITES);
         for (Module module : MODULES) {
             data.enabled.put(module.name, module.isEnabled());
             if (!module.settings().isEmpty()) {

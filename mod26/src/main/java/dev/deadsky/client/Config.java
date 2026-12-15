@@ -22,6 +22,7 @@ public final class Config {
         public final Map<String, Boolean> enabled = new HashMap<>();
         public final Map<String, int[]> positions = new HashMap<>();
         public final Map<String, Map<String, String>> settings = new HashMap<>();
+        public final java.util.List<String> favorites = new java.util.ArrayList<>();
     }
 
     private Config() {
@@ -69,6 +70,13 @@ public final class Config {
                     }
                 }
             }
+            if (root.has("favorites") && root.get("favorites").isJsonArray()) {
+                for (JsonElement e : root.getAsJsonArray("favorites")) {
+                    if (e.isJsonPrimitive()) {
+                        data.favorites.add(e.getAsString());
+                    }
+                }
+            }
         } catch (Exception e) {
             // keine oder kaputte Datei: Standardwerte
         }
@@ -95,6 +103,9 @@ public final class Config {
             settings.add(module, o);
         });
         root.add("settings", settings);
+        com.google.gson.JsonArray fav = new com.google.gson.JsonArray();
+        data.favorites.forEach(fav::add);
+        root.add("favorites", fav);
         try {
             Files.createDirectories(file().getParent());
             try (Writer writer = Files.newBufferedWriter(file())) {
