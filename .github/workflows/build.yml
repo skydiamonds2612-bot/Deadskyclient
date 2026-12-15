@@ -109,6 +109,17 @@ jobs:
           done
           exit 1
         working-directory: mod
+      - name: Signaturen ausgeben (Diagnose fuer Mixins)
+        continue-on-error: true
+        run: |
+          J=$(find ~/.gradle mod/.gradle -name "minecraft-*merged*${{ matrix.mc }}*.jar" ! -name "*sources*" 2>/dev/null | head -1)
+          [ -z "$J" ] && J=$(find ~/.gradle mod/.gradle -name "minecraft-*merged*.jar" ! -name "*sources*" 2>/dev/null | head -1)
+          echo "JAR=$J"
+          echo "=====SIGS ${{ matrix.mc }}"
+          for c in net.minecraft.client.gui.hud.InGameHud net.minecraft.client.gui.hud.BossBarHud net.minecraft.client.gui.hud.ChatHud net.minecraft.client.render.item.ItemRenderer net.minecraft.client.render.entity.ItemEntityRenderer net.minecraft.client.render.entity.LivingEntityRenderer net.minecraft.client.render.InGameOverlayRenderer net.minecraft.client.world.ClientWorld net.minecraft.client.particle.ParticleManager; do
+            javap -p -cp "$J" "$c" 2>&1 | grep -iE "Scoreboard|renderFire|renderOverlay|BossBar|addMessage|render\(|getOverlay|setTimeOfDay|setTime|Time|getRainGradient|Particle\(|addParticle|Compiled|not found" | head -14
+          done
+          echo "=====ENDSIGS"
       - run: rm -f mod/build/libs/*-sources.jar mod/build/libs/*-dev.jar
       - uses: actions/upload-artifact@v4
         with:
