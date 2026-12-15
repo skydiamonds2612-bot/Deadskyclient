@@ -10,6 +10,7 @@ import dev.deadsky.client.module.impl.FastBreakModule;
 import dev.deadsky.client.module.impl.FastPlaceModule;
 import dev.deadsky.client.module.impl.CpsModule;
 import dev.deadsky.client.module.impl.CrosshairModule;
+import dev.deadsky.client.module.impl.ParticleLimiterModule;
 import dev.deadsky.client.module.impl.ProfilesModule;
 import dev.deadsky.client.module.impl.FpsModule;
 import dev.deadsky.client.module.impl.FullbrightModule;
@@ -91,6 +92,8 @@ public final class ModuleManager {
         MODULES.add(new ToggleSprintModule().cat("Bewegung"));
         MODULES.add(new ZoomModule().cat("Bewegung"));
         MODULES.add(new CrosshairModule());
+        MODULES.add(new ParticleLimiterModule());
+        MODULES.add(InfoModules.moveStatus());
         MODULES.add(new ProfilesModule());
         MODULES.add(new FullbrightModule().cat("Render"));
         MODULES.add(new RainbowBlockOutlineModule().cat("Render"));

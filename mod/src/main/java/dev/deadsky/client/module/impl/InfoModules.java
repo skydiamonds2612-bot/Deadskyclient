@@ -250,4 +250,13 @@ public final class InfoModules {
                     : String.format(Locale.ROOT, "Strecke: %d m", Math.round(v)));
         }
     }
+
+    /** Zeigt, ob du gerade sprintest oder schleichst. */
+    public static Module moveStatus() {
+        return new Simple("Bewegungs-Status", "Zeigt, ob Sprinten oder Schleichen gerade aktiv ist.", 202, (mc, out, p) -> {
+            boolean sprint = p || (mc.player != null && mc.player.isSprinting());
+            boolean sneak = !p && mc.player != null && mc.player.isSneaking();
+            out.add(sneak ? "Schleichen" : sprint ? "Sprinten" : "Gehen");
+        });
+    }
 }
