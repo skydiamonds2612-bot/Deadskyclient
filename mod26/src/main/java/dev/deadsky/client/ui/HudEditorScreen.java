@@ -17,6 +17,7 @@ public class HudEditorScreen extends DsScreen {
     private final Screen parent;
     private Module dragging;
     private int grabX, grabY;
+    private int guideX = -1, guideY = -1;
 
     public HudEditorScreen(Screen parent) {
         super(Component.literal("HUD bearbeiten"));
@@ -64,10 +65,18 @@ public class HudEditorScreen extends DsScreen {
                 ctx.drawTextWithShadow(font, m.name, x, Math.max(0, y - 12), 0xFFFFFFFF);
             }
         }
+        if (dragging != null) {
+            if (guideX >= 0) {
+                ctx.fill(guideX, 0, guideX + 1, height, 0xAAFFFFFF);
+            }
+            if (guideY >= 0) {
+                ctx.fill(0, guideY, width, guideY + 1, 0xAAFFFFFF);
+            }
+        }
         Component title = RainbowGuiModule.active ? Rainbow.text("HUD bearbeiten") : Component.literal("§bHUD§r bearbeiten");
         ctx.drawCenteredTextWithShadow(font, title, width / 2, 8, 0xFFFFFFFF);
         ctx.drawCenteredTextWithShadow(font,
-                "Ziehen: verschieben · Rechtsklick: zurücksetzen · Esc: fertig", width / 2, 20, 0xFFB9B4E6);
+                "Ziehen: verschieben (rastet an Rändern und anderen Elementen ein) · Rechtsklick: zurücksetzen · Esc: fertig", width / 2, 20, 0xFFB9B4E6);
         if (elements().isEmpty()) {
             ctx.drawCenteredTextWithShadow(font,
                     "Keine HUD-Elemente aktiv. Im DeadSky-Menü unter HUD einschalten.", width / 2, height / 2, 0xFFFF8888);
@@ -101,9 +110,16 @@ public class HudEditorScreen extends DsScreen {
         if (dragging != null && button == 0) {
             Minecraft mc = Minecraft.getInstance();
             int x = (int) mx - grabX, y = (int) my - grabY;
-            x = Math.max(0, Math.min(x, width - dragging.hudWidth(mc)));
-            y = Math.max(0, Math.min(y, height - dragging.hudHeight(mc)));
-            dragging.setHudPos(x, y);
+            List<int[]> others = new ArrayList<>();
+            for (Module o : elements()) {
+                if (o != dragging) {
+                    others.add(new int[]{ex(o), ey(o), o.hudWidth(mc), o.hudHeight(mc)});
+                }
+            }
+            SnapHelper.Result r = SnapHelper.snap(x, y, dragging.hudWidth(mc), dragging.hudHeight(mc), width, height, others);
+            dragging.setHudPos(r.x, r.y);
+            guideX = r.lineX;
+            guideY = r.lineY;
             return true;
         }
         return false;
@@ -113,6 +129,7 @@ public class HudEditorScreen extends DsScreen {
     protected boolean onRelease(double mx, double my, int button) {
         if (dragging != null && button == 0) {
             dragging = null;
+            guideX = guideY = -1;
             ModuleManager.save();
             return true;
         }
