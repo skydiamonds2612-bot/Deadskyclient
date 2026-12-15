@@ -155,6 +155,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 /* Kleine Ueberraschung: "verity" in der Mod-Suche */
 .vorb{position:relative;width:34px;height:34px;flex:none;display:none;align-items:center;justify-content:center}
 .vorb.on{display:inline-flex}
+.vorb i svg{display:block}
 .vorb i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbe0 0,#ffe45c 38%,#f5b800 100%);box-shadow:0 0 10px 3px rgba(255,214,0,.65),0 0 22px 8px rgba(255,190,0,.3);animation:vo-bob 1.1s ease-in-out infinite}
 .vorb b{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffe45c;opacity:0;animation:vo-spark 1.4s ease-out infinite}
 .vorb b:nth-of-type(1){left:4px;top:6px}
@@ -228,7 +229,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
       <section class="page" id="page-mods">
         <div class="row sp"><div class="seg" id="modTabs"><button data-t="modrinth" class="on">Modrinth</button><button data-t="curseforge">CurseForge</button><button data-t="installed">Installiert</button></div><span class="muted small" id="modTarget"></span></div>
         <div class="card" id="cfBanner" style="display:none;margin-top:14px"><label class="f">CurseForge-API-Key (kostenlos auf console.curseforge.com)</label><div class="row"><input class="input" id="cfKey" type="password" placeholder="API-Key einfügen"><button class="btn primary" id="cfSave">Speichern</button></div></div>
-        <div class="tools" id="modTools"><input class="input" id="modQ" placeholder="Mods suchen … (leer = beliebteste)"><button class="btn primary" id="modGo">Suchen</button><span id="verityOrb" class="vorb" aria-hidden="true"><i></i><b></b><b></b><b></b></span></div>
+        <div class="tools" id="modTools"><input class="input" id="modQ" placeholder="Mods suchen … (leer = beliebteste)"><button class="btn primary" id="modGo">Suchen</button><span id="verityOrb" class="vorb" aria-hidden="true"><i><svg viewBox="0 0 20 20" width="20" height="20"><circle cx="7" cy="8" r="1.3" fill="#5a3b00"/><circle cx="13" cy="8" r="1.3" fill="#5a3b00"/><path d="M5.5 12.2Q10 16.2 14.5 12.2" fill="none" stroke="#5a3b00" stroke-width="1.3" stroke-linecap="round"/><path d="M4.6 11.3L5.7 12.4M15.4 11.3L14.3 12.4" stroke="#5a3b00" stroke-width="1.1" stroke-linecap="round"/></svg></i><b></b><b></b><b></b></span></div>
         <div class="list" id="modList"></div>
       </section>
 
