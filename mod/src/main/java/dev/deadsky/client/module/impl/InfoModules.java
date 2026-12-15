@@ -199,4 +199,55 @@ public final class InfoModules {
             }
         }
     }
+
+    /** Wetter in der Welt (Klar, Regen, Gewitter). */
+    public static Module weather() {
+        return new Simple("Wetter", "Zeigt das aktuelle Wetter in deiner Welt.", 178, (mc, out, p) -> {
+            if (p || mc.world == null) {
+                out.add("Wetter: Klar");
+            } else if (mc.world.isThundering()) {
+                out.add("Wetter: Gewitter");
+            } else if (mc.world.isRaining()) {
+                out.add("Wetter: Regen / Schnee");
+            } else {
+                out.add("Wetter: Klar");
+            }
+        });
+    }
+
+    /** Wie weit du in dieser Sitzung gelaufen bist (waagerecht, ohne Teleport-Spruenge). */
+    public static final class Distance extends TextHudModule {
+        private double lastX, lastZ, total;
+        private boolean have;
+
+        public Distance() {
+            super("Strecke (Sitzung)", "Wie viele Bloecke du in dieser Sitzung zurueckgelegt hast.", false, 190);
+            this.category = "Info";
+        }
+
+        @Override
+        public void tick(MinecraftClient mc) {
+            if (mc.player == null) {
+                have = false;
+                return;
+            }
+            double x = mc.player.getX(), z = mc.player.getZ();
+            if (have) {
+                double d = Math.sqrt((x - lastX) * (x - lastX) + (z - lastZ) * (z - lastZ));
+                if (d < 20) {
+                    total += d;
+                }
+            }
+            lastX = x;
+            lastZ = z;
+            have = true;
+        }
+
+        @Override
+        protected void lines(MinecraftClient mc, List<String> out, boolean preview) {
+            double v = preview ? 1234 : total;
+            out.add(v >= 1000 ? String.format(Locale.ROOT, "Strecke: %.2f km", v / 1000.0)
+                    : String.format(Locale.ROOT, "Strecke: %d m", Math.round(v)));
+        }
+    }
 }

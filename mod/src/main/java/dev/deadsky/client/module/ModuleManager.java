@@ -9,6 +9,8 @@ import dev.deadsky.client.module.impl.DarkModeModule;
 import dev.deadsky.client.module.impl.FastBreakModule;
 import dev.deadsky.client.module.impl.FastPlaceModule;
 import dev.deadsky.client.module.impl.CpsModule;
+import dev.deadsky.client.module.impl.CrosshairModule;
+import dev.deadsky.client.module.impl.ProfilesModule;
 import dev.deadsky.client.module.impl.FpsModule;
 import dev.deadsky.client.module.impl.FullbrightModule;
 import dev.deadsky.client.module.impl.HudBackgroundModule;
@@ -59,6 +61,8 @@ public final class ModuleManager {
         MODULES.add(new InfoModules.Speed());
         MODULES.add(InfoModules.server());
         MODULES.add(InfoModules.worldTime());
+        MODULES.add(InfoModules.weather());
+        MODULES.add(new InfoModules.Distance());
         MODULES.add(InfoModules.light());
         MODULES.add(InfoModules.blockInfo());
         MODULES.add(new InfoModules.DeathPoint());
@@ -86,6 +90,8 @@ public final class ModuleManager {
         MODULES.add(new FastBreakModule().cat("Bauen"));
         MODULES.add(new ToggleSprintModule().cat("Bewegung"));
         MODULES.add(new ZoomModule().cat("Bewegung"));
+        MODULES.add(new CrosshairModule());
+        MODULES.add(new ProfilesModule());
         MODULES.add(new FullbrightModule().cat("Render"));
         MODULES.add(new RainbowBlockOutlineModule().cat("Render"));
         MODULES.add(new RainbowGuiModule().cat("Render"));
