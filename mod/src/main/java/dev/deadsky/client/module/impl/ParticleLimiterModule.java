@@ -2,7 +2,7 @@ package dev.deadsky.client.module.impl;
 
 import dev.deadsky.client.module.Module;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.ParticlesMode;
+import net.minecraft.client.option.ParticlesMode;
 import net.minecraft.client.option.SimpleOption;
 
 /** Weniger Partikel fuer mehr FPS (setzt die normale Partikel-Option und stellt sie beim Ausschalten wieder her). */
