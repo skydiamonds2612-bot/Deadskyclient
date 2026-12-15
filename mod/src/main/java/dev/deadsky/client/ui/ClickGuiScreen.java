@@ -222,8 +222,8 @@ public class ClickGuiScreen extends DsScreen {
         char typed = 0;
         if (keyCode >= GLFW.GLFW_KEY_A && keyCode <= GLFW.GLFW_KEY_Z) {
             typed = (char) ('a' + keyCode - GLFW.GLFW_KEY_A);
-        } else if (keyCode >= GLFW.GLFW_KEY_0 && keyCode <= GLFW.GLFW_KEY_9) {
-            typed = (char) ('0' + keyCode - GLFW.GLFW_KEY_0);
+        } else if (keyCode >= 48 && keyCode <= 57) {
+            typed = (char) ('0' + keyCode - 48);
         } else if (keyCode == GLFW.GLFW_KEY_SPACE && !query.isEmpty()) {
             typed = ' ';
         } else if (keyCode == GLFW.GLFW_KEY_MINUS) {
