@@ -264,3 +264,46 @@ def screenshot_path(game: Path, name):
     if not p.is_file():
         raise RuntimeError("Nicht gefunden.")
     return p
+
+
+# ----------------------------------------------------------------------------- Absturzberichte
+def crashes_list(game: Path, limit=30):
+    d = game / "crash-reports"
+    out = []
+    if d.is_dir():
+        for f in d.iterdir():
+            if f.is_file() and f.suffix.lower() == ".txt":
+                try:
+                    st = f.stat()
+                except OSError:
+                    continue
+                out.append({"name": f.name, "time": int(st.st_mtime), "size": st.st_size})
+    out.sort(key=lambda c: c["time"], reverse=True)
+    return out[:limit]
+
+
+def crash_read(game: Path, name, max_chars=40000):
+    name = _safe_name(name)
+    p = game / "crash-reports" / name
+    if p.suffix.lower() != ".txt" or not p.is_file():
+        raise RuntimeError("Nicht gefunden.")
+    text = p.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"Description: (.+)", text)
+    return {"text": text[:max_chars], "truncated": len(text) > max_chars, "summary": m.group(1).strip() if m else ""}
+
+
+# ----------------------------------------------------------------------------- Instanz kopieren
+def copy_instance_files(src: Path, dst: Path, with_worlds=False):
+    """Kopiert den Instanzordner (ohne Logs/Absturzberichte/Fotos; Welten nur auf Wunsch)."""
+    skip = {"logs", "crash-reports", "screenshots", "instance.json", ".cache"}
+    if not with_worlds:
+        skip.add("saves")
+    dst.mkdir(parents=True, exist_ok=True)
+    for item in src.iterdir():
+        if item.name in skip:
+            continue
+        target = dst / item.name
+        if item.is_dir():
+            shutil.copytree(item, target, dirs_exist_ok=True)
+        elif item.is_file():
+            shutil.copy2(item, target)

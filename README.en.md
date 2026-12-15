@@ -26,6 +26,7 @@ Mac and Linux builds are available as `DeadSky-Client-macos.zip` and `DeadSky-Cl
 - **Worlds and backups:** back up and restore worlds with one click (an existing world is never deleted), optionally automatic before launch.
 - **Photos:** screenshot gallery with full-size view and delete.
 - **Statistics:** playtime, worlds, mods and photos per instance on the home page.
+- **Crash reports** viewable and copyable in the launcher, instances can be **duplicated** (with or without worlds).
 - **Design:** six colour themes under Settings.
 - **Microsoft login only:** no offline mode, the operator embeds the app ID, players enter nothing.
 - **Dark mode** in the in-game menu and a surprise in the mod search. Hint: search for "Verity".

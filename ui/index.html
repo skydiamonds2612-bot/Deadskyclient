@@ -172,6 +172,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .shot img{width:100%;height:120px;object-fit:cover;display:block}.shot div{padding:7px 10px;font-size:12px;color:var(--muted)}
 .sw{display:flex;gap:10px;flex-wrap:wrap}.sw button{width:38px;height:38px;border-radius:50%;border:2px solid transparent}.sw button.on{border-color:#fff}
 .bar2{height:8px;border-radius:6px;background:var(--grad);min-width:4px}
+.crbox{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:90;padding:20px}.crbox.on{display:flex}.crbox>div{background:var(--bg);border:1px solid var(--line);border-radius:14px;max-width:900px;width:100%;max-height:88vh;display:flex;flex-direction:column;padding:16px;gap:10px}.crbox pre{overflow:auto;flex:1;font-size:12px;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -288,6 +289,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
       <section class="page" id="page-console">
         <div class="row sp" style="margin-bottom:12px"><span class="muted small">Spiel- und Launcher-Ausgabe</span><button class="btn sm" id="copyLog">Kopieren</button></div>
         <pre class="console mono" id="console"></pre>
+        <div class="row sp" style="margin:20px 0 8px"><h3 style="margin:0">Absturzberichte</h3><button class="btn sm" id="crOpen">Ordner öffnen</button></div>
+        <div class="list" id="crList"></div>
       </section>
 
       <!-- SETTINGS -->
@@ -362,6 +365,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   </div></div>
 <div id="updBar" style="display:none;position:fixed;left:50%;top:12px;background:#15112e;border:1px solid #6c5ce7;box-shadow:0 8px 30px rgba(0,0,0,.6);transform:translateX(-50%);z-index:50;max-width:92vw" class="card"><div class="row" style="gap:12px;align-items:center"><span id="updTxt"></span><button class="btn sm primary" id="updGo" style="display:none">Jetzt aktualisieren</button><button class="btn sm" id="updPage" style="display:none">Download-Seite</button></div><div class="bar" id="updBarB" style="display:none;margin-top:8px"><i id="updFill"></i></div></div>
 <div id="toasts"></div>
+<div class="crbox" id="crBox"><div><div class="row sp"><b id="crTitle"></b><div class="row" style="gap:8px"><button class="btn sm" id="crCopy">Kopieren</button><button class="btn sm" id="crClose">Schließen</button></div></div><pre class="mono" id="crText"></pre></div></div>
 <div class="lb" id="lb"><img id="lbImg" alt=""><div class="row" style="gap:10px"><button class="btn danger sm" id="lbDel">Löschen</button><button class="btn sm" id="lbClose">Schließen</button></div></div>
 
 <script>
@@ -436,7 +440,7 @@ function go(p){
   if(p==='worlds')worldsEnter();
   if(p==='shots')shotsEnter();
   if(p==='home')statsEnter();
-  if(p==='console')scrollConsole(true);
+  if(p==='console'){scrollConsole(true);crashesEnter()}
 }
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.page)});
 $('#hubPill').onclick=()=>go('friends');
@@ -614,7 +618,7 @@ function renderInst(){
   const quick=`<div class="icard ${cur===''?'sel':''}"><div class="head">${avatar('Schnellstart','mini')}<div style="min-width:0"><b>Schnellstart</b><span class="muted small">Version frei wählen · ${S.cfg.fabric?'Fabric':'Vanilla'}</span></div></div><div class="acts"><button class="btn sm ${cur===''?'':'primary'}" data-ia="select" data-id="">${cur===''?'Aktiv ✓':'Auswählen'}</button><button class="btn sm" data-ia="folder" data-id="">Ordner</button></div></div>`;
   const cards=(S.instances||[]).map(i=>`<div class="icard ${cur===i.id?'sel':''}"><div class="head">${modIcon(i.name,i.icon)}<div style="min-width:0"><b>${esc(i.name)}</b><span class="muted small">${esc(i.loader_title)}${i.loader_version?' '+esc(i.loader_version):''} · MC ${esc(i.mc)}</span></div></div>
     <div class="muted small">${fmtTime(i.playtime)}${i.source&&i.source!=='manuell'?' · '+esc(i.source):''}</div>
-    <div class="acts"><button class="btn sm ${cur===i.id?'':'primary'}" data-ia="select" data-id="${esc(i.id)}">${cur===i.id?'Aktiv ✓':'Auswählen'}</button><button class="btn sm" data-ia="mods" data-id="${esc(i.id)}">Mods</button><button class="btn sm" data-ia="folder" data-id="${esc(i.id)}">Ordner</button><button class="btn sm" data-ia="edit" data-id="${esc(i.id)}">Bearbeiten</button><button class="btn danger sm" data-ia="del" data-id="${esc(i.id)}">Löschen</button></div></div>`).join('');
+    <div class="acts"><button class="btn sm ${cur===i.id?'':'primary'}" data-ia="select" data-id="${esc(i.id)}">${cur===i.id?'Aktiv ✓':'Auswählen'}</button><button class="btn sm" data-ia="mods" data-id="${esc(i.id)}">Mods</button><button class="btn sm" data-ia="folder" data-id="${esc(i.id)}">Ordner</button><button class="btn sm" data-ia="edit" data-id="${esc(i.id)}">Bearbeiten</button><button class="btn sm" data-ia="dup" data-id="${esc(i.id)}">Kopieren</button><button class="btn danger sm" data-ia="del" data-id="${esc(i.id)}">Löschen</button></div></div>`).join('');
   $('#instGrid').innerHTML=quick+cards;
 }
 $('#instGrid').addEventListener('click',async e=>{
@@ -622,6 +626,9 @@ $('#instGrid').addEventListener('click',async e=>{
   if(a==='select'||a==='mods'){const r=await api('instances/select',{id});if(!r.ok){toast(r.error,'bad');return}await refresh();renderInst();if(a==='mods')go('mods');else toast('Instanz ausgewählt.','good')}
   else if(a==='folder')api('instances/folder',{id});
   else if(a==='edit')openEdit(id);
+  else if(a==='dup'){const i=S.instances.find(x=>x.id===id);if(!confirm('Instanz „'+(i?i.name:id)+'“ kopieren (Mods und Einstellungen)?'))return;
+    const w=confirm('Auch die Welten mitkopieren?');const r=await api('instances/duplicate',{id,worlds:w});
+    if(!r.ok)toast(r.error,'bad');else toast('Instanz wird kopiert … (Fortschritt unten)','good');await refresh();renderInst()}
   else if(a==='del'){const i=S.instances.find(x=>x.id===id);if(!confirm('Instanz „'+(i?i.name:id)+'“ mit allen Mods und Welten wirklich löschen?'))return;
     const r=await api('instances/delete',{id});if(!r.ok)toast(r.error,'bad');else toast('Gelöscht.','good');await refresh();renderInst()}
 });
@@ -856,6 +863,16 @@ $('#lbClose').onclick=()=>$('#lb').classList.remove('on');
 $('#lb').addEventListener('click',e=>{if(e.target.id==='lb')$('#lb').classList.remove('on')});
 $('#lbDel').onclick=async()=>{if(!confirm('Foto wirklich löschen?'))return;await api('shots/delete',{name:shotCur});$('#lb').classList.remove('on');shotsEnter()};
 $('#shOpen').onclick=()=>api('shots/open',{});
+async function crashesEnter(){
+  const r=await api('crashes');if(!r.ok)return;
+  $('#crList').innerHTML=r.crashes.length?r.crashes.map(c=>`<div class="item"><div class="grow"><b class="mono small">${esc(c.name)}</b><span class="d">${new Date(c.time*1000).toLocaleString(LOCALE)}</span></div><button class="btn sm" data-cr="${esc(c.name)}">Ansehen</button></div>`).join(''):'<div class="empty">Keine Absturzberichte. Gut so!</div>';
+}
+$('#crList').addEventListener('click',async e=>{const b=e.target.closest('[data-cr]');if(!b)return;
+  const r=await api('crashes/read?name='+encodeURIComponent(b.dataset.cr));if(!r.ok)return toast(r.error,'bad');
+  $('#crTitle').textContent=r.summary?b.dataset.cr+' · '+r.summary:b.dataset.cr;$('#crText').textContent=r.text+(r.truncated?'\n… (gekürzt)':'');$('#crBox').classList.add('on')});
+$('#crClose').onclick=()=>$('#crBox').classList.remove('on');
+$('#crCopy').onclick=()=>{navigator.clipboard?.writeText($('#crText').textContent);toast('Kopiert.','good')};
+$('#crOpen').onclick=()=>api('crashes/open',{});
 statsEnter();
 refresh();setInterval(refresh,1000);
 setInterval(()=>api('ping',{}),5000);api('ping',{});

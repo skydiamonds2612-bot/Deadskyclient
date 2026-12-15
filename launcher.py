@@ -1731,6 +1731,8 @@ class LauncherApp:
             return self.shots_api(route[6:], q, body)
         if route == "stats":
             return self.stats()
+        if route.startswith("crashes"):
+            return self.crashes_api(route[8:], q, body)
         if route.startswith("replay/"):
             return self.replay_api(route[7:], q, body)
         if route == "prepare":
@@ -2044,6 +2046,17 @@ class LauncherApp:
             return {"ok": True}
         return {"ok": False, "error": "Unbekannte Funktion."}
 
+    def crashes_api(self, what, q, body):
+        game = Path(self.active()["dir"])
+        if what in ("", "list"):
+            return {"ok": True, "crashes": extras.crashes_list(game)}
+        if what == "read":
+            return {"ok": True, **extras.crash_read(game, q.get("name", ""))}
+        if what == "open":
+            open_folder(game / "crash-reports")
+            return {"ok": True}
+        return {"ok": False, "error": "Unbekannte Funktion."}
+
     def stats(self):
         rows, total = [], 0
         for i in instance_list():
@@ -2293,6 +2306,17 @@ class LauncherApp:
             if self.cfg.get("instance") == iid:
                 self._select("")
             return {"ok": True}
+        if what == "duplicate":
+            src = instance_load(os.path.basename(str(body.get("id", ""))))
+            if not src:
+                return {"ok": False, "error": "Instanz nicht gefunden."}
+            extra = {k: src.get(k) for k in ("source", "deadsky", "ram", "icon")}
+            new = instance_new(str(body.get("name") or (src["name"] + " Kopie")), src["mc"], src.get("loader", "vanilla"),
+                               src.get("loader_version", ""), **{k: v for k, v in extra.items() if v is not None})
+            with_worlds = bool(body.get("worlds"))
+            return self.run_task("Instanz wird kopiert",
+                                 lambda: extras.copy_instance_files(Path(src["dir"]), Path(new["dir"]), with_worlds),
+                                 "Instanz kopiert.") | {"id": new["id"]}
         if what == "loader_versions":
             return self.loader_versions(str(q.get("mc", "")), str(q.get("loader", "")))
         return {"ok": False, "error": "Unbekannt."}

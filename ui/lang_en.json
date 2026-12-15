@@ -297,7 +297,15 @@
   "Welt wiederhergestellt.": "World restored.",
   "Welt sichern": "Backing up world",
   "Backup wiederherstellen": "Restoring backup",
-  "Welten der aktiven Instanz:": "Worlds of the active instance:"
+  "Welten der aktiven Instanz:": "Worlds of the active instance:",
+  "Absturzberichte": "Crash reports",
+  "Ansehen": "View",
+  "Keine Absturzberichte. Gut so!": "No crash reports. Nice!",
+  "Kopiert.": "Copied.",
+  "Instanz wird kopiert … (Fortschritt unten)": "Copying instance … (progress below)",
+  "Auch die Welten mitkopieren?": "Also copy the worlds?",
+  "Instanz kopiert.": "Instance copied.",
+  "Instanz wird kopiert": "Copying instance"
  },
  "regex": [
   [
@@ -563,6 +571,10 @@
   [
    "^● (\\d+) ms · (\\d+)/(\\d+) Spieler · (.*)$",
    "● $1 ms · $2/$3 players · $4"
+  ],
+  [
+   "^Instanz „(.+)“ kopieren \\(Mods und Einstellungen\\)\\?$",
+   "Copy instance “$1” (mods and settings)?"
   ]
  ]
 }

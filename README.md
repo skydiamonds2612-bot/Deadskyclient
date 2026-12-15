@@ -26,6 +26,7 @@ Für Mac und Linux gibt es `DeadSky-Client-macos.zip` und `DeadSky-Client-linux`
 - **Welten und Backups:** Welten mit einem Klick sichern und wiederherstellen (eine vorhandene Welt wird dabei nie gelöscht), optional automatisch vor dem Spielstart.
 - **Fotos:** Screenshot-Galerie mit Großansicht und Löschen.
 - **Statistik:** Spielzeit, Welten, Mods und Fotos je Instanz auf der Startseite.
+- **Absturzberichte** direkt im Launcher ansehen und kopieren, Instanzen **kopieren** (mit oder ohne Welten).
 - **Design:** sechs Farbthemen unter Einstellungen.
 - **Nur Microsoft-Login:** kein Offline-Modus mehr, der Betreiber hinterlegt die App-ID, Spieler tragen nichts ein.
 - **Darkmode** im Ingame-Menü und eine Überraschung in der Mod-Suche. Tipp: such einmal nach „Verity“.
