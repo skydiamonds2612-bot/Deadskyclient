@@ -245,7 +245,59 @@
   "Die Datei ist unvollständig heruntergeladen.": "The file was not downloaded completely.",
   "Prüfsumme stimmt nicht - Update abgebrochen.": "Checksum mismatch - update cancelled.",
   "Unerwartete Download-Adresse - Update abgebrochen.": "Unexpected download address - update cancelled.",
-  "Die heruntergeladene Datei ist kein gültiges Programm.": "The downloaded file is not a valid program."
+  "Die heruntergeladene Datei ist kein gültiges Programm.": "The downloaded file is not a valid program.",
+  "Server": "Servers",
+  "Welten": "Worlds",
+  "Fotos": "Photos",
+  "Statistik": "Statistics",
+  "Design": "Design",
+  "Sicherung": "Backup",
+  "Server hinzufügen": "Add server",
+  "Name (optional)": "Name (optional)",
+  "Adresse, z. B. mc.beispiel.net oder mc.beispiel.net:25570": "Address, e.g. mc.example.net or mc.example.net:25570",
+  "Hinzufügen": "Add",
+  "Mit „Beitreten“ startet Minecraft und verbindet direkt mit dem Server (ab Minecraft 1.20 direkt, davor über die Server-Option).": "“Join” starts Minecraft and connects straight to the server (directly from Minecraft 1.20, via the server option before that).",
+  "Deine Server": "Your servers",
+  "Ping aktualisieren": "Refresh ping",
+  "Weltenordner": "Worlds folder",
+  "Backup-Ordner": "Backup folder",
+  "Backups": "Backups",
+  "Beim Wiederherstellen wird eine vorhandene Welt nicht gelöscht, sondern mit dem Zusatz „.vor-wiederherstellung“ beiseitegelegt. Automatische Sicherung vor dem Spielstart: Einstellungen.": "When restoring, an existing world is not deleted but set aside with the suffix “.vor-wiederherstellung”. Automatic backup before launch: Settings.",
+  "Screenshots der aktiven Instanz (Taste F2 im Spiel)": "Screenshots of the active instance (F2 in game)",
+  "Schließen": "Close",
+  "Welten vor dem Spielstart sichern": "Back up worlds before launch",
+  "Sichert die 3 zuletzt gespielten Welten, es bleiben die letzten 5 Backups je Welt.": "Backs up the 3 most recently played worlds; the last 5 backups per world are kept.",
+  "Gesamte Spielzeit": "Total playtime",
+  "Noch keine Instanzen.": "No instances yet.",
+  "Noch keine Server gespeichert.": "No servers saved yet.",
+  "prüfe …": "checking …",
+  "nicht erreichbar": "unreachable",
+  "Keine Welten in dieser Instanz.": "No worlds in this instance.",
+  "Backup erstellen": "Create backup",
+  "Noch keine Backups.": "No backups yet.",
+  "Wiederherstellen": "Restore",
+  "Noch keine Screenshots. Im Spiel mit F2 aufnehmen.": "No screenshots yet. Take them in game with F2.",
+  "Server wirklich entfernen?": "Really remove this server?",
+  "Minecraft startet und verbindet mit dem Server.": "Minecraft is starting and will connect to the server.",
+  "Backup wird erstellt …": "Creating backup …",
+  "Backup wird wiederhergestellt …": "Restoring backup …",
+  "Backup wirklich löschen?": "Really delete this backup?",
+  "Foto wirklich löschen?": "Really delete this photo?",
+  "Backup wiederherstellen? Eine vorhandene Welt wird beiseitegelegt, nicht gelöscht.": "Restore backup? An existing world is set aside, not deleted.",
+  "Ungültige Serveradresse.": "Invalid server address.",
+  "Server ist schon in der Liste.": "Server is already in the list.",
+  "Bitte zuerst das Spiel beenden.": "Please quit the game first.",
+  "Violett": "Violet",
+  "Ozean": "Ocean",
+  "Wald": "Forest",
+  "Sonnenuntergang": "Sunset",
+  "Rose": "Rose",
+  "Gold": "Gold",
+  "Backup fertig.": "Backup done.",
+  "Welt wiederhergestellt.": "World restored.",
+  "Welt sichern": "Backing up world",
+  "Backup wiederherstellen": "Restoring backup",
+  "Welten der aktiven Instanz:": "Worlds of the active instance:"
  },
  "regex": [
   [
@@ -499,6 +551,18 @@
   [
    "^Update (.+) installiert - Neustart \\.\\.\\.$",
    "Update $1 installed - restarting ..."
+  ],
+  [
+   "^(\\d+) Welten · (\\d+) Mods · (\\d+) Fotos$",
+   "$1 worlds · $2 mods · $3 photos"
+  ],
+  [
+   "^(\\d+ h )?(\\d+) min · (\\d+) Welten · (\\d+) Mods · (\\d+) Fotos$",
+   "$1$2 min · $3 worlds · $4 mods · $5 photos"
+  ],
+  [
+   "^● (\\d+) ms · (\\d+)/(\\d+) Spieler · (.*)$",
+   "● $1 ms · $2/$3 players · $4"
   ]
  ]
 }

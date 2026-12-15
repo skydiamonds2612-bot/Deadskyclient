@@ -164,6 +164,14 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 @keyframes vo-bob{0%,100%{transform:translateY(3px) scale(.92)}50%{transform:translateY(-4px) scale(1.08)}}
 @keyframes vo-spark{0%{opacity:0;transform:scale(.4)}25%{opacity:1}100%{opacity:0;transform:translateY(-10px) scale(1)}}
 @media (prefers-reduced-motion:reduce){.vorb i,.vorb b{animation:none}.vorb b{display:none}}
+
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;z-index:90;flex-direction:column;gap:12px}
+.lb.on{display:flex}.lb img{max-width:92vw;max-height:80vh;border-radius:10px;box-shadow:0 10px 50px #000}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.03);cursor:pointer}
+.shot img{width:100%;height:120px;object-fit:cover;display:block}.shot div{padding:7px 10px;font-size:12px;color:var(--muted)}
+.sw{display:flex;gap:10px;flex-wrap:wrap}.sw button{width:38px;height:38px;border-radius:50%;border:2px solid transparent}.sw button.on{border-color:#fff}
+.bar2{height:8px;border-radius:6px;background:var(--grad);min-width:4px}
 </style>
 </head>
 <body>
@@ -180,6 +188,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
       <button data-page="packs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/><path d="M7.5 5.5l9 5"/></svg>Modpacks</button>
       <button data-page="mods"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>Mods</button>
       <button data-page="replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg>Replay</button>
+      <button data-page="servers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>Server</button>
+      <button data-page="worlds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Welten</button>
+      <button data-page="shots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>Fotos</button>
       <button data-page="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-5-6.7"/></svg>Freunde<span class="badge" id="fbadge">0</span></button>
       <button data-page="console"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg>Konsole</button>
       <button data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Einstellungen</button>
@@ -207,6 +218,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
           </div>
         </div>
         <div class="grid g3" style="margin-top:16px" id="feats"></div>
+        <div class="card" style="margin-top:16px"><h3>Statistik</h3><div id="statsBody"></div></div>
         <div class="card" style="margin-top:16px"><h3>Freunde online</h3><div id="homeFriends" class="list"></div></div>
       </section>
 
@@ -245,6 +257,30 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
         <div class="list" id="rpList" style="max-width:760px"></div>
       </section>
 
+      <!-- SERVER -->
+      <section class="page" id="page-servers">
+        <div class="card" style="max-width:760px"><h3>Server hinzufügen</h3>
+          <div class="row" style="gap:10px;flex-wrap:wrap"><input class="input" id="svName" placeholder="Name (optional)" style="max-width:200px"><input class="input" id="svAddr" placeholder="Adresse, z. B. mc.beispiel.net oder mc.beispiel.net:25570" style="flex:1;min-width:220px"><button class="btn primary" id="svAdd">Hinzufügen</button></div>
+          <p class="muted small" style="margin-top:10px">Mit „Beitreten“ startet Minecraft und verbindet direkt mit dem Server (ab Minecraft 1.20 direkt, davor über die Server-Option).</p></div>
+        <div class="row sp" style="margin:18px 0 8px;max-width:760px"><h3 style="margin:0">Deine Server</h3><button class="btn sm" id="svRefresh">Ping aktualisieren</button></div>
+        <div class="list" id="svList" style="max-width:760px"></div>
+      </section>
+
+      <!-- WELTEN -->
+      <section class="page" id="page-worlds">
+        <div class="row sp" style="max-width:760px;margin-bottom:12px"><span class="muted small">Welten der aktiven Instanz: <b id="wInst"></b></span><div class="row" style="gap:8px"><button class="btn sm" id="wOpen">Weltenordner</button><button class="btn sm" id="wOpenB">Backup-Ordner</button></div></div>
+        <div class="list" id="wList" style="max-width:760px"></div>
+        <h3 style="margin:22px 0 8px">Backups</h3>
+        <div class="list" id="bList" style="max-width:760px"></div>
+        <p class="muted small" style="margin-top:10px;max-width:760px">Beim Wiederherstellen wird eine vorhandene Welt nicht gelöscht, sondern mit dem Zusatz „.vor-wiederherstellung“ beiseitegelegt. Automatische Sicherung vor dem Spielstart: Einstellungen.</p>
+      </section>
+
+      <!-- FOTOS -->
+      <section class="page" id="page-shots">
+        <div class="row sp" style="margin-bottom:12px"><span class="muted small">Screenshots der aktiven Instanz (Taste F2 im Spiel)</span><button class="btn sm" id="shOpen">Ordner öffnen</button></div>
+        <div class="shots" id="shGrid"></div>
+      </section>
+
       <!-- FRIENDS -->
       <section class="page" id="page-friends"><div id="friendsBody"></div></section>
 
@@ -279,6 +315,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
             <div class="fld row sp"><div><b>Automatisch aktualisieren</b><div class="hint">Sucht beim Start nach einer neuen Version und installiert sie selbst.</div></div><div class="switch" id="swUpd"></div></div>
             <div class="row" style="gap:10px;align-items:center"><button class="btn sm" id="updCheck">Nach Updates suchen</button><span class="hint" id="updInfo"></span></div>
           </div>
+          <div class="card"><h3>Design</h3><div class="sw" id="themeSw"></div></div>
+          <div class="card"><h3>Sicherung</h3><div class="fld row sp"><div><b>Welten vor dem Spielstart sichern</b><div class="hint">Sichert die 3 zuletzt gespielten Welten, es bleiben die letzten 5 Backups je Welt.</div></div><div class="switch" id="swBk"></div></div></div>
           <div class="card"><h3>Sprache</h3><div class="row" style="gap:10px"><button class="btn sm" data-lang="en">English</button><button class="btn sm" data-lang="de">Deutsch</button></div></div>
           <div class="card"><h3>CurseForge</h3><div class="fld"><label class="f">Eigener API-Key (optional, sonst der eingebaute)</label><input class="input" id="sCf" type="password"></div></div>
         </div>
@@ -324,6 +362,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   </div></div>
 <div id="updBar" style="display:none;position:fixed;left:50%;top:12px;background:#15112e;border:1px solid #6c5ce7;box-shadow:0 8px 30px rgba(0,0,0,.6);transform:translateX(-50%);z-index:50;max-width:92vw" class="card"><div class="row" style="gap:12px;align-items:center"><span id="updTxt"></span><button class="btn sm primary" id="updGo" style="display:none">Jetzt aktualisieren</button><button class="btn sm" id="updPage" style="display:none">Download-Seite</button></div><div class="bar" id="updBarB" style="display:none;margin-top:8px"><i id="updFill"></i></div></div>
 <div id="toasts"></div>
+<div class="lb" id="lb"><img id="lbImg" alt=""><div class="row" style="gap:10px"><button class="btn danger sm" id="lbDel">Löschen</button><button class="btn sm" id="lbClose">Schließen</button></div></div>
 
 <script>
 const LANG=/*__LANG__*/"";
@@ -383,7 +422,7 @@ let S=null, logN=0, page='home', versionsFor=null, VERS=[];
 })();
 
 /* ---------- Navigation ---------- */
-const TITLES={home:'Home',inst:'Instanzen',packs:'Modpacks',mods:'Mods',replay:'Replay',friends:'Freunde',console:'Konsole',settings:'Einstellungen'};
+const TITLES={home:'Home',inst:'Instanzen',packs:'Modpacks',mods:'Mods',replay:'Replay',servers:'Server',worlds:'Welten',shots:'Fotos',friends:'Freunde',console:'Konsole',settings:'Einstellungen'};
 function go(p){
   page=p;$$('.page').forEach(e=>e.classList.toggle('on',e.id==='page-'+p));
   $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
@@ -393,6 +432,10 @@ function go(p){
   if(p==='inst')renderInst();
   if(p==='packs')packsEnter();
   if(p==='replay')replayEnter();
+  if(p==='servers')serversEnter();
+  if(p==='worlds')worldsEnter();
+  if(p==='shots')shotsEnter();
+  if(p==='home')statsEnter();
   if(p==='console')scrollConsole(true);
 }
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.page)});
@@ -451,6 +494,7 @@ $('#loginSkip').onclick=async()=>{const r=await api('login_cancel',{});if(r.ok){
 $('#msBtn').onclick=()=>{api('login',{});toast('Anmeldung gestartet ...','good')};
 $('#msOut').onclick=async()=>{await api('logout',{});toast('Abgemeldet.','good');refresh()};
 function renderChrome(){
+  applyTheme();
   const c=S.cfg;
   $('#vnum').textContent=$('#vnum2').textContent=S.version;
   $('#acName').textContent=S.ms_name||'Spieler';$('#acMode').textContent=S.ms_name?'Microsoft-Konto':'Nicht angemeldet';
@@ -737,7 +781,7 @@ function fillSettings(){
   const c=S.cfg;
   $('#sRam').value=c.ram;$('#ramVal').textContent=(c.ram/1024).toFixed(1)+' GB';ramFill();
   $('#sJava').value=c.java||'';$('#sJvm').value=c.jvm_args||'';
-  $('#swFabric').classList.toggle('on',!!c.fabric);$('#swSnap').classList.toggle('on',!!c.snapshots);$('#swUpd').classList.toggle('on',c.auto_update!==false);
+  $('#swFabric').classList.toggle('on',!!c.fabric);$('#swSnap').classList.toggle('on',!!c.snapshots);$('#swUpd').classList.toggle('on',c.auto_update!==false);$('#swBk').classList.toggle('on',!!c.auto_backup);
   $('#sHub').value=c.hub_addr||'';$('#sHubKey').value=c.hub_key||'';$('#sCf').value=c.cf_key||'';
 }
 const bind=(id,key,fn)=>$(id).addEventListener('input',e=>debounced({[key]:fn?fn(e.target.value):e.target.value}));
@@ -752,6 +796,67 @@ $('#updPage').onclick=()=>window.open(S.update.page||'https://github.com/skydiam
 $('#swSnap').onclick=async()=>{await saveCfg({snapshots:!S.cfg.snapshots});fillSettings();loadVersions()};
 $('#openInst').onclick=()=>api('open/instance',{});$('#openMods').onclick=()=>api('open/mods',{});
 
+
+/* ---------- Extras: Themes, Statistik, Server, Welten, Fotos ---------- */
+const THEMES={violet:['#8b5cf6','#22d3ee'],ocean:['#3b82f6','#06b6d4'],forest:['#22c55e','#a3e635'],sunset:['#f97316','#ec4899'],rose:['#f43f5e','#fb923c'],gold:['#eab308','#f97316']};
+const THEME_NAMES={violet:'Violett',ocean:'Ozean',forest:'Wald',sunset:'Sonnenuntergang',rose:'Rose',gold:'Gold'};
+let themeApplied='';
+function applyTheme(){
+  const t=THEMES[S&&S.cfg&&S.cfg.theme]?S.cfg.theme:'violet';if(t===themeApplied)return;themeApplied=t;
+  const [a,b]=THEMES[t],r=document.documentElement.style;r.setProperty('--a1',a);r.setProperty('--a2',b);r.setProperty('--grad',`linear-gradient(135deg,${a},${b})`);
+  $$('#themeSw button').forEach(x=>x.classList.toggle('on',x.dataset.th===t));
+}
+$('#themeSw').innerHTML=Object.keys(THEMES).map(k=>`<button data-th="${k}" title="${THEME_NAMES[k]}" style="background:linear-gradient(135deg,${THEMES[k][0]},${THEMES[k][1]})"></button>`).join('');
+$('#themeSw').onclick=async e=>{const b=e.target.closest('button');if(!b)return;await saveCfg({theme:b.dataset.th});themeApplied='';applyTheme()};
+$('#swBk').onclick=async()=>{await saveCfg({auto_backup:!S.cfg.auto_backup});$('#swBk').classList.toggle('on',!!S.cfg.auto_backup)};
+const hm=sec=>{sec=+sec||0;const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h?h+' h '+m+' min':m+' min'};
+const kb2=n=>n>1073741824?(n/1073741824).toFixed(1)+' GB':n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+async function statsEnter(){
+  const r=await api('stats');if(!r.ok)return;
+  const max=Math.max(1,...r.instances.map(i=>i.playtime));
+  $('#statsBody').innerHTML=`<div class="row sp" style="margin-bottom:10px"><span class="muted">Gesamte Spielzeit</span><b style="font-size:20px">${hm(r.total)}</b></div>`+
+    (r.instances.length?r.instances.map(i=>`<div style="margin:9px 0"><div class="row sp small"><b>${esc(i.name)}</b><span class="muted">${hm(i.playtime)} · ${i.worlds} Welten · ${i.mods} Mods · ${i.shots} Fotos</span></div><div class="bar2" style="width:${Math.max(1,100*i.playtime/max)}%"></div></div>`).join(''):'<div class="empty">Noch keine Instanzen.</div>');
+}
+let svPings={};
+async function serversEnter(){
+  const r=await api('servers');if(!r.ok)return;window.SERVERS=r.servers;renderServers();
+  for(const sv of r.servers){api('servers/ping?addr='+encodeURIComponent(sv.addr)).then(p=>{svPings[sv.addr]=p;renderServers()})}
+}
+function renderServers(){
+  const l=window.SERVERS||[];
+  $('#svList').innerHTML=l.length?l.map(sv=>{const p=svPings[sv.addr];
+    const st=!p?'<span class="muted small">prüfe …</span>':p.online?`<span class="small" style="color:#4ade80">● ${p.ms} ms · ${p.players}/${p.max} Spieler · ${esc(p.version)}</span>`:'<span class="small" style="color:#f87171">● nicht erreichbar</span>';
+    return `<div class="item"><div class="grow"><b>${esc(sv.name)}</b> <span class="muted small mono">${esc(sv.addr)}</span><span class="d">${p&&p.online?esc(p.motd):''}</span>${st}</div><button class="btn primary sm" data-svj="${esc(sv.addr)}">Beitreten</button><button class="btn danger sm" data-svd="${esc(sv.addr)}">Entfernen</button></div>`}).join(''):'<div class="empty">Noch keine Server gespeichert.</div>';
+}
+$('#svAdd').onclick=async()=>{const r=await api('servers/add',{name:$('#svName').value,addr:$('#svAddr').value});
+  if(!r.ok)return toast(r.error,'bad');$('#svName').value=$('#svAddr').value='';serversEnter()};
+$('#svRefresh').onclick=()=>{svPings={};serversEnter()};
+$('#svList').addEventListener('click',async e=>{
+  const j=e.target.closest('[data-svj]'),d=e.target.closest('[data-svd]');
+  if(j){const r=await api('play',{server:j.dataset.svj});if(!r.ok)toast(r.error,'bad');else toast('Minecraft startet und verbindet mit dem Server.','good');refresh()}
+  if(d){if(!confirm('Server wirklich entfernen?'))return;await api('servers/remove',{addr:d.dataset.svd});serversEnter()}});
+async function worldsEnter(){
+  const r=await api('worlds');if(!r.ok)return toast(r.error,'bad');$('#wInst').textContent=r.instance;
+  $('#wList').innerHTML=r.worlds.length?r.worlds.map(w=>`<div class="item"><div class="grow"><b>${esc(w.name)}</b><span class="d">${kb2(w.size)} · ${w.modified?new Date(w.modified*1000).toLocaleString(LOCALE):''}</span></div><button class="btn primary sm" data-wb="${esc(w.name)}">Backup erstellen</button></div>`).join(''):'<div class="empty">Keine Welten in dieser Instanz.</div>';
+  $('#bList').innerHTML=r.backups.length?r.backups.map(b=>`<div class="item"><div class="grow"><b>${esc(b.world)}</b><span class="d">${new Date(b.time*1000).toLocaleString(LOCALE)} · ${kb2(b.size)}</span></div><button class="btn sm" data-br="${esc(b.file)}">Wiederherstellen</button><button class="btn danger sm" data-bd="${esc(b.file)}">Löschen</button></div>`).join(''):'<div class="empty">Noch keine Backups.</div>';
+}
+$('#wOpen').onclick=()=>api('worlds/open',{});$('#wOpenB').onclick=()=>api('worlds/open',{backups:true});
+document.addEventListener('click',async e=>{
+  const wb=e.target.closest('[data-wb]'),br=e.target.closest('[data-br]'),bd=e.target.closest('[data-bd]');
+  if(wb){const r=await api('worlds/backup',{world:wb.dataset.wb});if(!r.ok)toast(r.error,'bad');else toast('Backup wird erstellt …','good');setTimeout(worldsEnter,2500)}
+  if(br){if(!confirm('Backup wiederherstellen? Eine vorhandene Welt wird beiseitegelegt, nicht gelöscht.'))return;const r=await api('worlds/restore',{file:br.dataset.br});if(!r.ok)toast(r.error,'bad');else toast('Backup wird wiederhergestellt …','good');setTimeout(worldsEnter,2500)}
+  if(bd){if(!confirm('Backup wirklich löschen?'))return;await api('worlds/delete',{file:bd.dataset.bd});worldsEnter()}});
+let shotCur=null,shotInst='';
+async function shotsEnter(){
+  const r=await api('shots');if(!r.ok)return toast(r.error,'bad');shotInst=r.instance;
+  $('#shGrid').innerHTML=r.shots.length?r.shots.map(x=>`<div class="shot" data-sh="${esc(x.name)}"><img loading="lazy" src="/shot?t=${TOKEN}&i=${encodeURIComponent(r.instance)}&n=${encodeURIComponent(x.name)}" alt=""><div>${new Date(x.time*1000).toLocaleString(LOCALE)}</div></div>`).join(''):'<div class="empty" style="grid-column:1/-1">Noch keine Screenshots. Im Spiel mit F2 aufnehmen.</div>';
+}
+$('#shGrid').addEventListener('click',e=>{const c=e.target.closest('[data-sh]');if(!c)return;shotCur=c.dataset.sh;$('#lbImg').src=c.querySelector('img').src;$('#lb').classList.add('on')});
+$('#lbClose').onclick=()=>$('#lb').classList.remove('on');
+$('#lb').addEventListener('click',e=>{if(e.target.id==='lb')$('#lb').classList.remove('on')});
+$('#lbDel').onclick=async()=>{if(!confirm('Foto wirklich löschen?'))return;await api('shots/delete',{name:shotCur});$('#lb').classList.remove('on');shotsEnter()};
+$('#shOpen').onclick=()=>api('shots/open',{});
+statsEnter();
 refresh();setInterval(refresh,1000);
 setInterval(()=>api('ping',{}),5000);api('ping',{});
 

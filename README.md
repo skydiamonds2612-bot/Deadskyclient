@@ -22,6 +22,11 @@ Für Mac und Linux gibt es `DeadSky-Client-macos.zip` und `DeadSky-Client-linux`
 - **Automatische Updates:** Der Launcher aktualisiert sich selbst, du musst nie wieder eine neue `.exe` herunterladen.
 - **Sprache:** Deutsch oder English, Auswahl beim ersten Start.
 - **Minecraft 26.x:** Mod für 26.1 bis 26.4, zusätzlich zu 1.19.2 bis 1.21.11.
+- **Server:** eigene Serverliste mit Live-Ping, Spielerzahl und Version. „Beitreten“ startet Minecraft und verbindet direkt.
+- **Welten und Backups:** Welten mit einem Klick sichern und wiederherstellen (eine vorhandene Welt wird dabei nie gelöscht), optional automatisch vor dem Spielstart.
+- **Fotos:** Screenshot-Galerie mit Großansicht und Löschen.
+- **Statistik:** Spielzeit, Welten, Mods und Fotos je Instanz auf der Startseite.
+- **Design:** sechs Farbthemen unter Einstellungen.
 - **Nur Microsoft-Login:** kein Offline-Modus mehr, der Betreiber hinterlegt die App-ID, Spieler tragen nichts ein.
 - **Darkmode** im Ingame-Menü und eine Überraschung in der Mod-Suche. Tipp: such einmal nach „Verity“.
 
@@ -30,7 +35,7 @@ Für Mac und Linux gibt es `DeadSky-Client-macos.zip` und `DeadSky-Client-linux`
 - **Instanzen:** eigene Mods, Welten und Einstellungen pro Instanz (Fabric, Quilt, Forge, NeoForge).
 - **Modpacks:** Suche in Modrinth und CurseForge, Installation mit einem Klick, oder `.mrpack` / CurseForge-ZIP importieren.
 - **Mods:** Modrinth / CurseForge / Installiert, Abhängigkeiten werden mitinstalliert.
-- **Replay**, **Freunde**, **Konsole**, **Einstellungen** (Sprache, RAM, Java, Hub, CurseForge-Key).
+- **Server**, **Welten**, **Fotos**, **Replay**, **Freunde**, **Konsole**, **Einstellungen** (Sprache, Design, Backup, RAM, Java, Hub, CurseForge-Key).
 
 Standard-Ort ohne Auswahl: `%APPDATA%\.deadsky` (Windows), `~/Library/Application Support/deadsky` (macOS), `~/.deadsky` (Linux).
 Mit `DeadSky-Client.exe --setup` kann man den Ort neu wählen (vorhandene Daten werden nicht verschoben).

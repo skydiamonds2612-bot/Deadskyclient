@@ -47,6 +47,7 @@ try:  # aktuelle CA-Zertifikate, falls vorhanden (nötig bei manchen Python-Inst
 except ImportError:
     pass
 
+import extras
 import hub_client
 import updater
 
@@ -151,6 +152,8 @@ DEFAULT_CFG = {
     "allow_offline": None,   # None = automatisch (an, wenn Offline-Konto)
     "auto_update": True,
     "lang": "",              # "" = noch nicht gewählt, "de" oder "en"
+    "theme": "violet",
+    "auto_backup": False,
     "hub_addr": "",
     "hub_key": "",
     "hub_id": "",
@@ -999,6 +1002,7 @@ class Core:
         self.cfg, self.log, self.progress = cfg, log, progress
         self.extra_jvm = list(extra_jvm or [])
         self.on_login = None
+        self.quick = ""
         self.inst = resolve_instance(cfg)
         self.game = Path(self.inst["dir"])
 
@@ -1321,6 +1325,12 @@ class Core:
         cmd += self.extra_jvm
         cmd += [v["mainClass"]]
         cmd += [substitute(a, vars_) for a in game]
+        hp = extras.parse_hostport(self.quick) if self.quick else None
+        if hp:
+            if extras.mc_supports_quickplay(self.inst.get("mc")):
+                cmd += ["--quickPlayMultiplayer", f"{hp[0]}:{hp[1]}"]
+            else:
+                cmd += ["--server", hp[0], "--port", str(hp[1])]
 
         self.log(f"Starte Minecraft {vid} ...")
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if OS_NAME == "windows" else 0
@@ -1344,9 +1354,11 @@ FEATURES = [
     {"title": "Komfort", "tag": "Render", "desc": "Zoom (C), Fullbright, Auto-Sprint, kein View-Bobbing, kein Schaden-Wackeln."},
 ]
 
+THEMES = {"violet": ("#8b5cf6", "#22d3ee"), "ocean": ("#3b82f6", "#06b6d4"), "forest": ("#22c55e", "#a3e635"),
+          "sunset": ("#f97316", "#ec4899"), "rose": ("#f43f5e", "#fb923c"), "gold": ("#eab308", "#f97316")}
 CONFIG_TYPES = {"mode": str, "name": str, "version": str, "instance": str, "snapshots": bool, "fabric": bool, "ram": int,
                 "java": str, "jvm_args": str, "ms_client_id": str, "onboarded": bool, "setup_done": bool, "cf_key": str, "hub_addr": str,
-                "hub_key": str, "allow_offline": bool, "lang": str, "auto_update": bool}
+                "hub_key": str, "allow_offline": bool, "lang": str, "auto_update": bool, "theme": str, "auto_backup": bool}
 SECRET_KEYS = ("ms_account", "hub_secret", "hub_id")
 
 
@@ -1646,6 +1658,19 @@ class LauncherApp:
                     html = html.replace("/*__I18N__*/null", i18n).replace("/*__LANG__*/\"\"", json.dumps(lang))
                     return self._send(200, html.replace("__TOKEN__", app.token).encode("utf-8"),
                                       "text/html; charset=utf-8")
+                if u.path == "/shot" and method == "GET":
+                    if not hmac.compare_digest(q.get("t", ""), app.token):
+                        return self._send(403, b"Zugriff verweigert")
+                    try:
+                        inst = instance_load(q.get("i", "")) if q.get("i") else resolve_instance(app.cfg)
+                        img = extras.screenshot_path(Path(inst["dir"]), q.get("n", ""))
+                        if img.stat().st_size > 40 << 20:
+                            raise RuntimeError("zu groß")
+                        data = img.read_bytes()
+                    except Exception:  # noqa: BLE001
+                        return self._send(404, b"{}")
+                    ct = "image/png" if img.suffix.lower() == ".png" else "image/jpeg"
+                    return self._send(200, data, ct)
                 if not u.path.startswith("/api/"):
                     return self._send(404, b"{}")
                 if not hmac.compare_digest(self.headers.get("X-Token", ""), app.token):
@@ -1697,7 +1722,15 @@ class LauncherApp:
             threading.Thread(target=self.update_flow, args=(True, True), daemon=True).start()
             return {"ok": True}
         if route == "play":
-            return self.play()
+            return self.play(str(body.get("server") or "") if method == "POST" else "")
+        if route.startswith("servers"):
+            return self.servers_api(route[8:], q, body)
+        if route.startswith("worlds"):
+            return self.worlds_api(route[7:], q, body)
+        if route.startswith("shots"):
+            return self.shots_api(route[6:], q, body)
+        if route == "stats":
+            return self.stats()
         if route.startswith("replay/"):
             return self.replay_api(route[7:], q, body)
         if route == "prepare":
@@ -1869,6 +1902,8 @@ class LauncherApp:
                 continue                # Offline-Modus gibt es nicht
             if k == "lang" and v not in ("", "de", "en"):
                 continue
+            if k == "theme" and v not in THEMES:
+                continue
             if self.cfg.get(k) != v:
                 changed.add(k)
             self.cfg[k] = v
@@ -1881,10 +1916,13 @@ class LauncherApp:
         return {"ok": True, "cfg": self.public_cfg()}
 
     # ------------------------------------------------------------------ Spiel
-    def play(self):
+    def play(self, server=""):
+        if server and not extras.parse_hostport(server):
+            return {"ok": False, "error": "Ungültige Serveradresse."}
         with self.lock:
             if self.phase != "idle":
                 return {"ok": False, "error": "Das Spiel startet oder läuft bereits."}
+            self.quick_server = server
             self.phase, self.error = "preparing", ""
             self.progress = {"label": "Vorbereitung", "done": 0, "total": 0}
         threading.Thread(target=self._run_game, daemon=True).start()
@@ -1898,6 +1936,10 @@ class LauncherApp:
                      f"-Ddeadsky.offline={'true' if allow else 'false'}"]
             core = Core(cfg, self.log, self._progress, extra_jvm=extra)
             core.on_login = self.set_login_prompt
+            core.quick = getattr(self, "quick_server", "") or ""
+            self.quick_server = ""
+            if cfg.get("auto_backup"):
+                self.auto_backup(core.inst)
             proc = core.launch()
             self.proc = proc
             started = time.time()
@@ -1920,6 +1962,101 @@ class LauncherApp:
                 self.hub.leave()
             except Exception:  # noqa: BLE001
                 pass
+
+    # ------------------------------------------------------------------ Extras: Server, Welten, Fotos, Statistik
+    def servers_path(self):
+        return ROOT / "servers.json"
+
+    def servers_api(self, what, q, body):
+        path = self.servers_path()
+        servers = extras.load_servers(path)
+        if what in ("", "list"):
+            return {"ok": True, "servers": servers}
+        if what == "add":
+            addr = str(body.get("addr", "")).strip()
+            if not extras.parse_hostport(addr):
+                return {"ok": False, "error": "Ungültige Serveradresse."}
+            if any(x["addr"].lower() == addr.lower() for x in servers):
+                return {"ok": False, "error": "Server ist schon in der Liste."}
+            servers.append({"name": (str(body.get("name", "")).strip() or addr)[:40], "addr": addr})
+            extras.save_servers(path, servers)
+            return {"ok": True, "servers": servers}
+        if what == "remove":
+            addr = str(body.get("addr", ""))
+            servers = [x for x in servers if x["addr"] != addr]
+            extras.save_servers(path, servers)
+            return {"ok": True, "servers": servers}
+        if what == "ping":
+            hp = extras.parse_hostport(q.get("addr", ""))
+            if not hp:
+                return {"ok": False, "error": "Ungültige Serveradresse."}
+            return {"ok": True, **extras.ping_server(hp[0], hp[1])}
+        return {"ok": False, "error": "Unbekannte Funktion."}
+
+    def backups_dir(self, inst):
+        return ROOT / "backups" / inst["id"]
+
+    def auto_backup(self, inst):
+        try:
+            game = Path(inst["dir"])
+            worlds = sorted(extras.worlds_list(game), key=lambda w: w["modified"], reverse=True)[:3]
+            for w in worlds:
+                self.log(f"Sicherung der Welt {w['name']} ...")
+                extras.backup_world(game, w["name"], self.backups_dir(inst), keep=5)
+        except Exception as e:  # noqa: BLE001
+            self.log(f"Auto-Backup fehlgeschlagen: {e}")
+
+    def worlds_api(self, what, q, body):
+        inst = self.active()
+        game, bdir = Path(inst["dir"]), self.backups_dir(inst)
+        if what in ("", "list"):
+            return {"ok": True, "instance": inst.get("name", ""), "worlds": extras.worlds_list(game),
+                    "backups": extras.list_backups(bdir)}
+        if self.phase == "running" and what in ("restore", "backup"):
+            return {"ok": False, "error": "Bitte zuerst das Spiel beenden."}
+        if what == "backup":
+            name = str(body.get("world", ""))
+            self.run_task("Welt sichern", lambda: self.log(f"Backup erstellt: {extras.backup_world(game, name, bdir).name}"),
+                          "Backup fertig.")
+            return {"ok": True}
+        if what == "restore":
+            f = str(body.get("file", ""))
+            self.run_task("Backup wiederherstellen", lambda: self.log(f"Welt wiederhergestellt: {extras.restore_backup(game, bdir, f)}"),
+                          "Welt wiederhergestellt.")
+            return {"ok": True}
+        if what == "delete":
+            return {"ok": extras.delete_backup(bdir, str(body.get("file", "")))}
+        if what == "open":
+            open_folder(bdir if body.get("backups") else game / "saves")
+            return {"ok": True}
+        return {"ok": False, "error": "Unbekannte Funktion."}
+
+    def shots_api(self, what, q, body):
+        inst = self.active()
+        game = Path(inst["dir"])
+        if what in ("", "list"):
+            return {"ok": True, "instance": inst["id"], "shots": extras.screenshots_list(game)}
+        if what == "delete":
+            extras.screenshot_path(game, str(body.get("name", ""))).unlink()
+            return {"ok": True}
+        if what == "open":
+            open_folder(game / "screenshots")
+            return {"ok": True}
+        return {"ok": False, "error": "Unbekannte Funktion."}
+
+    def stats(self):
+        rows, total = [], 0
+        for i in instance_list():
+            game = Path(i["dir"])
+            mods = game / "mods"
+            n_mods = len([f for f in mods.glob("*.jar")]) if mods.is_dir() else 0
+            pt = int(i.get("playtime") or 0)
+            total += pt
+            rows.append({"id": i["id"], "name": i.get("name", ""), "mc": i.get("mc", ""), "playtime": pt,
+                         "last_played": int(i.get("last_played") or 0), "worlds": len(extras.worlds_list(game)),
+                         "mods": n_mods, "shots": len(extras.screenshots_list(game))})
+        rows.sort(key=lambda r: r["playtime"], reverse=True)
+        return {"ok": True, "total": total, "instances": rows}
 
     def prepare_only(self):
         """Ersteinrichtung: Standardversion samt Java, Fabric und Mod herunterladen, ohne das Spiel zu starten."""
