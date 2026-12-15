@@ -1,4 +1,4 @@
-# DeadSky Client (v2)
+# DeadSky Client (v3)
 
 🇩🇪 Deutsch · [🇬🇧 English](README.en.md)
 
@@ -17,6 +17,13 @@ Im Repo unter **Releases** liegt nach jedem Build `DeadSky-Client.exe`. Nur dies
 
 Danach kannst du die heruntergeladene `.exe` löschen und über die Verknüpfung oder die `.exe` im `DeadSky`-Ordner starten.
 Für Mac und Linux gibt es `DeadSky-Client-macos.zip` und `DeadSky-Client-linux`.
+
+## Neu in v3
+- **Automatische Updates:** Der Launcher aktualisiert sich selbst, du musst nie wieder eine neue `.exe` herunterladen.
+- **Sprache:** Deutsch oder English, Auswahl beim ersten Start.
+- **Minecraft 26.x:** Mod für 26.1 bis 26.4, zusätzlich zu 1.19.2 bis 1.21.11.
+- **Nur Microsoft-Login:** kein Offline-Modus mehr, der Betreiber hinterlegt die App-ID, Spieler tragen nichts ein.
+- **Darkmode** im Ingame-Menü und eine Überraschung in der Mod-Suche. Tipp: such einmal nach „Verity“.
 
 ## Für Spieler
 - **Home:** Instanz oder Version wählen, **SPIELEN**.
