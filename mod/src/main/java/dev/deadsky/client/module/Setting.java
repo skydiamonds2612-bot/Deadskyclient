@@ -2,7 +2,7 @@ package dev.deadsky.client.module;
 
 /** Eine einstellbare Option eines Moduls: Schalter, Zahl oder Auswahl. */
 public final class Setting {
-    public enum Type { BOOL, NUM, MODE }
+    public enum Type { BOOL, NUM, MODE, COLOR }
 
     public final String name;
     public final Type type;
@@ -12,6 +12,8 @@ public final class Setting {
     private double max;
     private double step;
     private int mode;
+    private int argb = 0xFFFFFFFF;
+    private boolean chroma;
     private String[] options = new String[0];
 
     private Setting(String name, Type type) {
@@ -45,6 +47,41 @@ public final class Setting {
         return s;
     }
 
+    static Setting ofColor(String name, int argb) {
+        Setting s = new Setting(name, Type.COLOR);
+        s.argb = argb;
+        return s;
+    }
+
+    /** Aktuelle Farbe (ARGB); bei Chroma ein Regenbogen mit der eingestellten Deckkraft. */
+    public int color() {
+        if (chroma) {
+            return (argb & 0xFF000000) | (dev.deadsky.client.util.Rainbow.argb(0f) & 0x00FFFFFF);
+        }
+        return argb;
+    }
+
+    public boolean chroma() {
+        return chroma;
+    }
+
+    /** channel: 0 = Rot, 1 = Gruen, 2 = Blau, 3 = Deckkraft. */
+    public int channel(int channel) {
+        return (argb >>> (channel == 3 ? 24 : 16 - 8 * channel)) & 0xFF;
+    }
+
+    public void adjustChannel(int channel, int direction) {
+        int shift = channel == 3 ? 24 : 16 - 8 * channel;
+        int v = Math.max(0, Math.min(255, channel(channel) + direction * 15));
+        argb = (argb & ~(0xFF << shift)) | (v << shift);
+        ModuleManager.save();
+    }
+
+    public void toggleChroma() {
+        chroma = !chroma;
+        ModuleManager.save();
+    }
+
     public boolean bool() {
         return bool;
     }
@@ -70,6 +107,8 @@ public final class Setting {
         switch (type) {
             case BOOL:
                 return bool ? "AN" : "AUS";
+            case COLOR:
+                return chroma ? "Chroma" : String.format(java.util.Locale.ROOT, "#%06X", argb & 0xFFFFFF);
             case NUM:
                 return step >= 1 ? String.valueOf((long) Math.round(num)) : String.format(java.util.Locale.ROOT, "%.1f", num);
             default:
@@ -103,6 +142,8 @@ public final class Setting {
                 return String.valueOf(bool);
             case NUM:
                 return String.valueOf(num);
+            case COLOR:
+                return Integer.toHexString(argb) + ":" + chroma;
             default:
                 return modeName();
         }
@@ -116,6 +157,11 @@ public final class Setting {
                     break;
                 case NUM:
                     num = Math.max(min, Math.min(max, Double.parseDouble(value)));
+                    break;
+                case COLOR:
+                    String[] p = value.split(":");
+                    argb = (int) Long.parseLong(p[0], 16);
+                    chroma = p.length > 1 && Boolean.parseBoolean(p[1]);
                     break;
                 default:
                     for (int i = 0; i < options.length; i++) {

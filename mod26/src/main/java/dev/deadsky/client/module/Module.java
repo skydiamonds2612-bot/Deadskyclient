@@ -38,6 +38,12 @@ public abstract class Module {
         return s;
     }
 
+    protected Setting color(String name, int argb) {
+        Setting s = Setting.ofColor(name, argb);
+        settings.add(s);
+        return s;
+    }
+
     protected Setting mode(String name, String def, String... options) {
         Setting s = Setting.ofMode(name, def, options);
         settings.add(s);

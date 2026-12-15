@@ -32,9 +32,18 @@ public class ModuleSettingsScreen extends DsScreen {
         return (width - PW) / 2;
     }
 
+    private static final String[] CH = {"Rot", "Gruen", "Blau", "Deckkraft"};
+
+    private int rows() {
+        int n = 0;
+        for (Setting s : module.settings()) {
+            n += s.type == Setting.Type.COLOR ? 5 : 1;
+        }
+        return n;
+    }
+
     private int top() {
-        List<Setting> list = module.settings();
-        int h = 44 + list.size() * ROW + 34;
+        int h = 44 + rows() * ROW + 34;
         return Math.max(8, (height - h) / 2);
     }
 
@@ -44,6 +53,20 @@ public class ModuleSettingsScreen extends DsScreen {
         int y = top() + 40;
         for (Setting s : module.settings()) {
             final Setting st = s;
+            if (st.type == Setting.Type.COLOR) {
+                for (int c = 0; c < 4; c++) {
+                    final int ch = c;
+                    addRenderableWidget(Gfx.button("-", x + PW - 100, y, 20, 18, () -> st.adjustChannel(ch, -1)));
+                    addRenderableWidget(Gfx.button("+", x + PW - 30, y, 20, 18, () -> st.adjustChannel(ch, 1)));
+                    y += ROW;
+                }
+                addRenderableWidget(Gfx.button("Chroma: " + (st.chroma() ? "AN" : "AUS"), x + PW - 100, y, 90, 18, () -> {
+                    st.toggleChroma();
+                    rebuild();
+                }));
+                y += ROW;
+                continue;
+            }
             if (st.type == Setting.Type.NUM) {
                 addRenderableWidget(Gfx.button("-", x + PW - 100, y, 20, 18, () -> st.adjust(-1)));
                 addRenderableWidget(Gfx.button("+", x + PW - 30, y, 20, 18, () -> st.adjust(1)));
@@ -66,7 +89,7 @@ public class ModuleSettingsScreen extends DsScreen {
     @Override
     protected void draw(Gfx g, int mouseX, int mouseY, float delta) {
         int x = px(), t = top();
-        int h = 44 + module.settings().size() * ROW + 34;
+        int h = 44 + rows() * ROW + 34;
         g.fill(0, 0, width, height, 0x90000000);
         g.fill(x, t, x + PW, t + h, 0xEE0E0B1E);
         g.fill(x, t, x + PW, t + 2, RainbowGuiModule.active ? Rainbow.argb(0f) : 0xFF6C5CE7);
@@ -74,6 +97,18 @@ public class ModuleSettingsScreen extends DsScreen {
         g.drawTextWithShadow(font, font.plainSubstrByWidth(module.description, PW - 20), x + 10, t + 22, 0xFF8A86B0);
         int y = t + 40;
         for (Setting s : module.settings()) {
+            if (s.type == Setting.Type.COLOR) {
+                g.fill(x + PW - 124, y - 1, x + PW - 106, y + 17, 0xFFFFFFFF);
+                g.fill(x + PW - 123, y, x + PW - 107, y + 16, 0xFF000000 | s.color());
+                for (int c = 0; c < 4; c++) {
+                    g.drawTextWithShadow(font, c == 0 ? s.name + " " + CH[c] : CH[c], x + 10, y + 5, 0xFFFFFFFF);
+                    g.drawCenteredTextWithShadow(font, String.valueOf(s.channel(c)), x + PW - 55, y + 5, 0xFFB9B4E6);
+                    y += ROW;
+                }
+                g.drawTextWithShadow(font, s.name, x + 10, y + 5, 0xFFFFFFFF);
+                y += ROW;
+                continue;
+            }
             g.drawTextWithShadow(font, s.name, x + 10, y + 5, 0xFFFFFFFF);
             if (s.type == Setting.Type.NUM) {
                 g.drawCenteredTextWithShadow(font, s.display(), x + PW - 55, y + 5, 0xFFB9B4E6);
