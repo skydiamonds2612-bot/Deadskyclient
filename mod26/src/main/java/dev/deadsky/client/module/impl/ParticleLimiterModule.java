@@ -3,7 +3,7 @@ package dev.deadsky.client.module.impl;
 import dev.deadsky.client.module.Module;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
-import net.minecraft.client.ParticleStatus;
+import net.minecraft.server.level.ParticleStatus;
 
 /** Weniger Partikel fuer mehr FPS (setzt die normale Partikel-Option und stellt sie beim Ausschalten wieder her). */
 public final class ParticleLimiterModule extends Module {

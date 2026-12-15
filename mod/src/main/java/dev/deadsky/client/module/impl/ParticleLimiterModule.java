@@ -2,13 +2,13 @@ package dev.deadsky.client.module.impl;
 
 import dev.deadsky.client.module.Module;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.ParticlesMode;
 import net.minecraft.client.option.SimpleOption;
-import net.minecraft.client.option.ParticlesMode;
 
 /** Weniger Partikel fuer mehr FPS (setzt die normale Partikel-Option und stellt sie beim Ausschalten wieder her). */
 public final class ParticleLimiterModule extends Module {
     private final dev.deadsky.client.module.Setting level = mode("Stufe", "Reduziert", "Reduziert", "Minimal");
-    private option.ParticlesMode old;
+    private ParticlesMode old;
     private boolean active;
 
     public ParticleLimiterModule() {
@@ -16,17 +16,17 @@ public final class ParticleLimiterModule extends Module {
         this.category = "Render";
     }
 
-    private static option.SimpleOption<option.ParticlesMode> option() {
+    private static SimpleOption<ParticlesMode> option() {
         return MinecraftClient.getInstance().options.getParticles();
     }
 
     private void apply() {
-        option.SimpleOption<option.ParticlesMode> o = option();
+        SimpleOption<ParticlesMode> o = option();
         if (!active) {
             old = o.getValue();
             active = true;
         }
-        option.ParticlesMode want = level.modeIndex() == 0 ? option.ParticlesMode.DECREASED : option.ParticlesMode.MINIMAL;
+        ParticlesMode want = level.modeIndex() == 0 ? ParticlesMode.DECREASED : ParticlesMode.MINIMAL;
         if (o.getValue() != want) {
             o.setValue(want);
         }
