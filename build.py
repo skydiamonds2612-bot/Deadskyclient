@@ -35,6 +35,9 @@ except ImportError:
     if sys.platform in ("win32", "darwin"):
         sys.exit("FEHLER: 'pywebview' fehlt (pip install pywebview). Ohne das hätte das Programm kein eigenes Fenster.")
     print("Hinweis: 'pywebview' fehlt - dieser Linux-Build nutzt den Browser.")
+icon = {"win32": "assets/icon.ico", "darwin": "assets/icon.icns"}.get(sys.platform)
+if icon and Path(icon).exists():
+    cmd[-1:-1] = ["--icon", icon]          # Symbol auf dem Desktop, in der Taskleiste und im Task-Manager
 cmd[-1:-1] = ["--add-data", f"ui{sep}ui"]
 if list(Path("bundled_mods").glob("*.jar")):
     cmd[-1:-1] = ["--add-data", f"bundled_mods{sep}bundled_mods"]
