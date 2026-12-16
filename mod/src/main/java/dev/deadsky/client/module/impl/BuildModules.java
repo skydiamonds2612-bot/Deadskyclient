@@ -110,6 +110,40 @@ public final class BuildModules {
         }
     }
 
+    // ------------------------------------------------------------------ Block-Overlay (Gitter-Fuellung)
+    public static class BlockOverlay extends Module implements WorldRenderable {
+        private final Setting density = num("Dichte (Gitterlinien)", 3, 1, 6, 1);
+        private final Setting grow = num("Abstand (1/100 Block)", 2, 0, 10, 1);
+        private final Setting col = colorSetting("Farbe", 0xFF66CCFF);
+
+        public BlockOverlay() {
+            super("Block-Overlay", "Fuellt den angeschauten Block mit einem Farbgitter (nur Optik, zeigt nichts, was Vanilla nicht schon zeigt).", false);
+            cat("Bauen");
+        }
+
+        @Override
+        public void renderWorld(WorldRenderContext ctx, MinecraftClient mc) {
+            BlockHitResult hit = targetBlock(mc);
+            if (hit == null) {
+                return;
+            }
+            BlockPos p = hit.getBlockPos();
+            double e = -grow.num() / 100.0;
+            double t = 0.002;
+            int n = (int) density.num();
+            float[] c = color(col);
+            double x0 = p.getX() - e, y0 = p.getY() - e, z0 = p.getZ() - e;
+            double x1 = p.getX() + 1 + e, y1 = p.getY() + 1 + e, z1 = p.getZ() + 1 + e;
+            for (int k = 1; k <= n; k++) {
+                double f = k / (double) (n + 1);
+                double x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f, z = z0 + (z1 - z0) * f;
+                WorldDraw.box(ctx, x, y0, z0, x + t, y1, z1, c);
+                WorldDraw.box(ctx, x0, y, z0, x1, y + t, z1, c);
+                WorldDraw.box(ctx, x0, y0, z, x1, y1, z + t, c);
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ Linien-Hilfe
     public static class LineGuide extends Module implements WorldRenderable {
         private final Setting length = num("Länge (Blöcke)", 8, 2, 32, 2);

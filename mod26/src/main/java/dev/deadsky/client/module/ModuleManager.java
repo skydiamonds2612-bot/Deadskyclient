@@ -82,6 +82,7 @@ public final class ModuleManager {
         MODULES.add(new PvpModules.LowHealth());
         MODULES.add(new BuildModules.ChunkBorders());
         MODULES.add(new BuildModules.PlacePreview());
+        MODULES.add(new BuildModules.BlockOverlay());
         MODULES.add(new BuildModules.LineGuide());
         MODULES.add(new BuildModules.LightOverlay());
         MODULES.add(new BuildModules.Measure());
