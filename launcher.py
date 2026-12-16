@@ -561,6 +561,38 @@ def mr_search(query, mc, loader="fabric"):
              "page": f"https://modrinth.com/mod/{h.get('slug', h['project_id'])}"} for h in r["hits"]]
 
 
+PACK_KINDS = {"shader": ("shader", "shaderpacks"), "resourcepack": ("resourcepack", "resourcepacks")}
+
+
+def mr_search_pack(query, mc, kind):
+    ptype = PACK_KINDS[kind][0]
+    facets = [[f"project_type:{ptype}"], [f"versions:{mc}"]]
+    params = {"query": query, "facets": json.dumps(facets), "limit": 30,
+              "index": "relevance" if query else "downloads"}
+    r = fetch_json(f"{MODRINTH}/search?" + urllib.parse.urlencode(params))
+    return [{"source": "modrinth", "id": h["project_id"], "title": h["title"],
+             "author": h.get("author", ""), "desc": h.get("description", ""),
+             "downloads": h.get("downloads", 0), "icon": h.get("icon_url") or "",
+             "page": f"https://modrinth.com/{ptype}/{h.get('slug', h['project_id'])}"} for h in r["hits"]]
+
+
+def mr_install_pack(pid, mc, dest: Path, log):
+    """Laedt die passende Version eines Shader- oder Ressourcenpakets in den Zielordner."""
+    params = {"game_versions": json.dumps([mc])}
+    vs = fetch_json(f"{MODRINTH}/project/{pid}/version?" + urllib.parse.urlencode(params))
+    if not vs:
+        raise RuntimeError(f"Keine Version für Minecraft {mc} vorhanden.")
+    v = next((x for x in vs if x.get("version_type") == "release"), vs[0])
+    f = next((x for x in v["files"] if x.get("primary")), v["files"][0])
+    fn = os.path.basename(f["filename"])
+    if not fn or fn.startswith("."):
+        raise RuntimeError("Ungültiger Dateiname in der Quelle.")
+    dest.mkdir(parents=True, exist_ok=True)
+    log(f"Lade {fn} ...")
+    download(f["url"], dest / fn, f.get("hashes", {}).get("sha1"))
+    return fn
+
+
 def mr_pick(pid, mc, loader="fabric"):
     params = {"game_versions": json.dumps([mc]), "loaders": json.dumps([loader])}
     vs = fetch_json(f"{MODRINTH}/project/{pid}/version?" + urllib.parse.urlencode(params))
@@ -2152,6 +2184,35 @@ class LauncherApp:
         if not mc:
             return {"ok": False, "error": "Bitte zuerst eine Instanz oder Version wählen."}
         mods = self.mods_dir()
+        if what in ("psearch", "pinstall", "pfolder", "plist", "premove"):
+            kind = q.get("kind") or body.get("kind") or ""
+            if kind not in PACK_KINDS:
+                return {"ok": False, "error": "Unbekannte Art."}
+            pdir = Path(inst["dir"]) / PACK_KINDS[kind][1]
+            if what == "psearch":
+                hits = mr_search_pack(q.get("q", "").strip(), mc, kind)
+                have = {p.name for p in pdir.glob("*")} if pdir.exists() else set()
+                for h in hits:
+                    h["installed"] = False
+                return {"ok": True, "hits": hits, "have": sorted(have)}
+            if what == "pinstall":
+                pid = body.get("id")
+                if not pid:
+                    return {"ok": False, "error": "Ungültiges Paket."}
+                fn = mr_install_pack(pid, mc, pdir, self.log)
+                return {"ok": True, "file": fn}
+            if what == "pfolder":
+                pdir.mkdir(parents=True, exist_ok=True)
+                open_folder(pdir)
+                return {"ok": True}
+            if what == "plist":
+                files = sorted(p.name for p in pdir.glob("*")) if pdir.exists() else []
+                return {"ok": True, "files": files}
+            name = os.path.basename(str(body.get("file", "")))
+            target = pdir / name
+            if name and target.exists() and target.parent == pdir:
+                target.unlink() if target.is_file() else shutil.rmtree(target)
+            return {"ok": True}
         if what in ("search", "install") and loader == "vanilla":
             return {"ok": False, "error": "Diese Instanz ist Vanilla. Erstelle eine Instanz mit Fabric, Quilt, Forge oder NeoForge, um Mods zu nutzen."}
         base = loader == "fabric" and inst.get("deadsky", True) and (

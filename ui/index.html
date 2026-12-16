@@ -240,9 +240,10 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 
       <!-- MODS -->
       <section class="page" id="page-mods">
-        <div class="row sp"><div class="seg" id="modTabs"><button data-t="modrinth" class="on">Modrinth</button><button data-t="curseforge">CurseForge</button><button data-t="installed">Installiert</button></div><span class="muted small" id="modTarget"></span></div>
+        <div class="row sp"><div class="seg" id="modTabs"><button data-t="modrinth" class="on">Modrinth</button><button data-t="curseforge">CurseForge</button><button data-t="installed">Installiert</button><button data-t="shader">Shader</button><button data-t="resourcepack">Ressourcenpakete</button></div><span class="muted small" id="modTarget"></span></div>
         <div class="card" id="cfBanner" style="display:none;margin-top:14px"><label class="f">CurseForge-API-Key (kostenlos auf console.curseforge.com)</label><div class="row"><input class="input" id="cfKey" type="password" placeholder="API-Key einfügen"><button class="btn primary" id="cfSave">Speichern</button></div></div>
         <div class="tools" id="modTools"><input class="input" id="modQ" placeholder="Mods suchen … (leer = beliebteste)"><button class="btn primary" id="modGo">Suchen</button><span id="verityOrb" class="vorb" aria-hidden="true"><i><svg viewBox="0 0 20 20" width="20" height="20"><circle cx="7" cy="8" r="1.3" fill="#5a3b00"/><circle cx="13" cy="8" r="1.3" fill="#5a3b00"/><path d="M5.5 12.2Q10 16.2 14.5 12.2" fill="none" stroke="#5a3b00" stroke-width="1.3" stroke-linecap="round"/><path d="M4.6 11.3L5.7 12.4M15.4 11.3L14.3 12.4" stroke="#5a3b00" stroke-width="1.1" stroke-linecap="round"/></svg></i><b></b><b></b><b></b></span></div>
+        <div id="packInfo" class="card" style="display:none;margin-top:14px"></div>
         <div class="list" id="modList"></div>
       </section>
 
@@ -567,16 +568,28 @@ function modsEnter(){
   $('#modTarget').textContent=I.mc?`Ziel: ${I.name} · Minecraft ${I.mc} · ${I.loader_title}`:'';
   $('#cfBanner').style.display=(modTab==='curseforge'&&!S?.cf_ready)?'block':'none';
   $('#modTools').style.display=modTab==='installed'?'none':'flex';
+  loadPackInfo();
   if(modTab==='installed')loadInstalled();
   else if(!hits.length||hits._tab!==modTab){hits=[];$('#modList').innerHTML='<div class="empty">Suchbegriff eingeben oder direkt auf „Suchen“ klicken.</div>'}
 }
 async function searchMods(){
   const mc=$('#ver').value;if(!mc){toast('Bitte zuerst eine Version wählen.','bad');return}
   $('#modList').innerHTML='<div class="empty">Suche …</div>';
-  const r=await api(`mods/search?source=${modTab}&mc=${encodeURIComponent(mc)}&q=${encodeURIComponent($('#modQ').value)}`);
+  const isPack=modTab==='shader'||modTab==='resourcepack';
+  const r=await api(isPack?`mods/psearch?kind=${modTab}&q=${encodeURIComponent($('#modQ').value)}`:`mods/search?source=${modTab}&mc=${encodeURIComponent(mc)}&q=${encodeURIComponent($('#modQ').value)}`);
   if(!r.ok){$('#modList').innerHTML=`<div class="empty">${esc(r.error)}</div>`;return}
   hits=r.hits;hits._tab=modTab;
   $('#modList').innerHTML=hits.length?hits.map((h,i)=>`<div class="item">${modIcon(h.title,h.icon)}<div class="grow"><b>${esc(h.title)} <span class="muted small" style="font-weight:500">von ${esc(h.author)}</span></b><span class="d">${esc(h.desc)}</span></div><span class="stat">${fmt(h.downloads)} ↓</span>${h.installed?'<button class="btn sm" disabled>Installiert ✓</button>':`<button class="btn primary sm" data-act="install" data-i="${i}">Installieren</button>`}</div>`).join(''):'<div class="empty">Keine Treffer für diese Version.</div>';
+}
+async function loadPackInfo(){
+  const box=$('#packInfo');const isPack=modTab==='shader'||modTab==='resourcepack';
+  if(!isPack){box.style.display='none';return}
+  const r=await api('mods/plist?kind='+modTab);if(!r.ok){box.style.display='none';return}
+  const name=modTab==='shader'?'Shader':'Ressourcenpakete';
+  box.style.display='block';
+  box.innerHTML=`<div class="row sp"><b>${name} in dieser Instanz</b><button class="btn sm" id="packFolder">Ordner öffnen</button></div>`+(r.files.length?r.files.map(f=>`<div class="row sp small" style="margin-top:6px"><span class="mono">${esc(f)}</span><button class="btn sm" data-pr="${esc(f)}">Entfernen</button></div>`).join(''):'<div class="muted small" style="margin-top:6px">Noch nichts installiert. Shader brauchen Iris, Ressourcenpakete aktivierst du im Spiel unter Optionen.</div>');
+  $('#packFolder').onclick=()=>api('mods/pfolder',{kind:modTab});
+  box.querySelectorAll('[data-pr]').forEach(b=>b.onclick=async()=>{await api('mods/premove',{kind:modTab,file:b.dataset.pr});loadPackInfo()});
 }
 async function loadInstalled(){
   const mc=$('#ver').value;const r=await api('mods/installed?mc='+encodeURIComponent(mc));
@@ -590,7 +603,9 @@ $('#modList').addEventListener('click',async e=>{
   const mc=$('#ver').value;
   if(b.dataset.act==='install'){
     const h=hits[+b.dataset.i];b.disabled=true;b.textContent='Lädt …';
-    const r=await api('mods/install',{...h,mc});
+    const isPack=modTab==='shader'||modTab==='resourcepack';
+    const r=await api(isPack?'mods/pinstall':'mods/install',isPack?{id:h.id,kind:modTab}:{...h,mc});
+    if(isPack&&r.ok)loadPackInfo();
     if(r.ok){toast(h.title+' installiert.','good');h.installed=true;b.textContent='Installiert ✓'}
     else{toast(r.error,'bad');b.disabled=false;b.textContent='Installieren';if(r.page)window.open(r.page,'_blank')}
   }else if(b.dataset.act==='remove'){
