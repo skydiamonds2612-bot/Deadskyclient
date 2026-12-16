@@ -53,7 +53,7 @@ import updater
 
 # --------------------------------------------------------------------------- Konstanten
 LAUNCHER_NAME = "DeadSky Client"
-LAUNCHER_VERSION = "3"
+LAUNCHER_VERSION = "4"
 UA = f"DeadSkyClient/{LAUNCHER_VERSION}"
 
 MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
