@@ -15,7 +15,7 @@ import org.slf4j.LoggerFactory;
 
 public class DeadSkyClient implements ClientModInitializer {
     public static final String NAME = "DeadSky Client";
-    public static final String VERSION = "v2";
+    public static final String VERSION = "v4";
     public static final Logger LOGGER = LoggerFactory.getLogger("DeadSky");
 
     public static KeyMapping menuKey;
