@@ -43,9 +43,8 @@ public final class Ui {
             if (i == 0 || i == h - 1) {
                 g.fill(x + in, y + i, x + w - in, y + i + 1, color);
             } else {
-                int in2 = Math.max(in, 1);
-                g.fill(x + in, y + i, x + in2 + 0 + (in == 0 ? 1 : 1), y + i + 1, color);
-                g.fill(x + w - in2 - 1 + (in == 0 ? 0 : 0), y + i, x + w - in, y + i + 1, color);
+                g.fill(x + in, y + i, x + in + 1, y + i + 1, color);
+                g.fill(x + w - in - 1, y + i, x + w - in, y + i + 1, color);
             }
         }
     }
