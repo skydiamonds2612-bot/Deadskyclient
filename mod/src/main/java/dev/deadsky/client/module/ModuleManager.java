@@ -14,6 +14,7 @@ import dev.deadsky.client.module.impl.CrosshairModule;
 import dev.deadsky.client.module.impl.FireOverlayModule;
 import dev.deadsky.client.module.impl.LayoutModule;
 import dev.deadsky.client.module.impl.ParticleLimiterModule;
+import dev.deadsky.client.module.impl.DamageTintModule;
 import dev.deadsky.client.module.impl.ProfilesModule;
 import dev.deadsky.client.module.impl.FpsModule;
 import dev.deadsky.client.module.impl.FullbrightModule;
