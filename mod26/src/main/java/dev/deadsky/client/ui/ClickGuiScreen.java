@@ -62,9 +62,8 @@ public class ClickGuiScreen extends DsScreen {
     @Override
     protected void draw(Gfx ctx, int mouseX, int mouseY, float delta) {
         widgets(ctx, mouseX, mouseY, delta);
-        ctx.fill(px, py, px + W, py + H, 0xEE0E0B1E);
-        ctx.fill(px, py, px + SIDE, py + H, 0xFF14102A);
-        ctx.fill(px, py, px + W, py + 2, accent());
+        Ui.panel(ctx, px, py, W, H, accent());
+        Ui.gradient(ctx, px + 3, py + 4, SIDE - 3, H - 8, 5, 0xFF1B1540, 0xFF100C26);
 
         Component title = RainbowGuiModule.active ? Rainbow.text("DeadSky") : Component.literal("§lDeadSky");
         ctx.drawTextWithShadow(font, title, px + 10, py + 10, 0xFFFFFFFF);
@@ -75,22 +74,22 @@ public class ClickGuiScreen extends DsScreen {
             boolean sel = i == selected && query.isEmpty();
             boolean hover = inside(mouseX, mouseY, px + 4, y, SIDE - 8, 18);
             if (sel) {
-                ctx.fill(px + 4, y, px + SIDE - 4, y + 18, 0x556C5CE7);
-                ctx.fill(px + 4, y, px + 6, y + 18, accent());
+                Ui.gradient(ctx, px + 6, y, SIDE - 12, 18, 4, 0xAA6C5CE7, 0x553B2FA0);
+                Ui.round(ctx, px + 6, y + 3, 2, 12, 1, accent());
             } else if (hover) {
-                ctx.fill(px + 4, y, px + SIDE - 4, y + 18, 0x22FFFFFF);
+                Ui.round(ctx, px + 6, y, SIDE - 12, 18, 4, 0x22FFFFFF);
             }
             ctx.drawTextWithShadow(font, CATEGORIES[i], px + 14, y + 5, sel ? 0xFFFFFFFF : 0xFFAAA6D0);
             y += 20;
         }
         boolean rh = inside(mouseX, mouseY, px + 4, py + H - 76, SIDE - 8, 20);
-        ctx.fill(px + 4, py + H - 76, px + SIDE - 4, py + H - 56, rh ? 0xAAE17055 : 0x66E17055);
+        Ui.button(ctx, px + 6, py + H - 76, SIDE - 12, 20, 0xE17055, rh, true);
         ctx.drawCenteredTextWithShadow(font, "Replay", px + SIDE / 2, py + H - 70, 0xFFFFFFFF);
         boolean eh = inside(mouseX, mouseY, px + 4, py + H - 52, SIDE - 8, 20);
-        ctx.fill(px + 4, py + H - 52, px + SIDE - 4, py + H - 32, eh ? 0xAA6C5CE7 : 0x666C5CE7);
+        Ui.button(ctx, px + 6, py + H - 52, SIDE - 12, 20, 0x6C5CE7, eh, true);
         ctx.drawCenteredTextWithShadow(font, "HUD-Editor", px + SIDE / 2, py + H - 46, 0xFFFFFFFF);
         boolean fh = inside(mouseX, mouseY, px + 4, py + H - 28, SIDE - 8, 20);
-        ctx.fill(px + 4, py + H - 28, px + SIDE - 4, py + H - 8, fh ? 0xAA00B894 : 0x6600B894);
+        Ui.button(ctx, px + 6, py + H - 28, SIDE - 12, 20, 0x00B894, fh, true);
         ctx.drawCenteredTextWithShadow(font, "Freunde", px + SIDE / 2, py + H - 22, 0xFFFFFFFF);
 
         List<Module> all = current();
@@ -103,7 +102,10 @@ public class ClickGuiScreen extends DsScreen {
         for (Module m : mods) {
             boolean on = m.isEnabled();
             boolean hover = inside(mouseX, mouseY, x0, ry, x1 - x0, ROW - 3);
-            ctx.fill(x0, ry, x1, ry + ROW - 3, hover ? 0xFF211B40 : 0xFF181332);
+            Ui.gradient(ctx, x0, ry, x1 - x0, ROW - 3, 4, hover ? 0xFF2A2352 : 0xFF1F1943, hover ? 0xFF1C1640 : 0xFF151030);
+            if (on) {
+                Ui.round(ctx, x0, ry + 3, 2, ROW - 9, 1, accent());
+            }
             ctx.drawTextWithShadow(font, m.name, x0 + 8, ry + 4, 0xFFFFFFFF);
             boolean hasSet = !m.settings().isEmpty();
             String desc = font.plainSubstrByWidth(m.description, x1 - x0 - (hasSet ? 120 : 76));
@@ -113,24 +115,22 @@ public class ClickGuiScreen extends DsScreen {
             ctx.drawTextWithShadow(font, desc, x0 + 8, ry + 14, 0xFF8A86B0);
             ctx.drawTextWithShadow(font, "★", x1 - 48, ry + 6, ModuleManager.isFavorite(m.name) ? 0xFFFFD84D : 0xFF55507A);
             int tx = x1 - 34, ty = ry + 5;
-            ctx.fill(tx, ty, tx + 26, ty + 12, on ? accent() : 0xFF3A3560);
-            int kx = on ? tx + 14 : tx + 2;
-            ctx.fill(kx, ty + 2, kx + 10, ty + 10, 0xFFFFFFFF);
+            Ui.toggle(ctx, tx, ty, on, accent());
             ry += ROW;
         }
         if (all.isEmpty()) {
             ctx.drawTextWithShadow(font, query.isEmpty() && selected == 0 ? "Noch keine Favoriten: auf den Stern bei einer Funktion klicken." : "Keine Funktionen.", x0, top, 0xFF8A86B0);
         }
         int sy = py + H - 44;
-        ctx.fill(x0, sy, x0 + 190, sy + 14, 0xFF1B1735);
-        ctx.fill(x0, sy + 13, x0 + 190, sy + 14, query.isEmpty() ? 0xFF3A3560 : accent());
+        Ui.round(ctx, x0, sy, 190, 14, 4, 0xFF1B1735);
+        Ui.border(ctx, x0, sy, 190, 14, 4, query.isEmpty() ? 0xFF3A3560 : accent());
         ctx.drawTextWithShadow(font, query.isEmpty() ? "§8Suchen: einfach tippen ..." : query + (System.currentTimeMillis() / 500 % 2 == 0 ? "_" : ""), x0 + 4, sy + 3, 0xFFFFFFFF);
         if (pages > 1) {
             int by = py + H - 24;
-            ctx.fill(x0, by, x0 + 18, by + 14, page > 0 ? 0xFF3A3560 : 0xFF1B1735);
+            Ui.button(ctx, x0, by, 18, 14, 0x6C5CE7, inside(mouseX, mouseY, x0, by, 18, 14), page > 0);
             ctx.drawCenteredTextWithShadow(font, "<", x0 + 9, by + 3, 0xFFFFFFFF);
             ctx.drawCenteredTextWithShadow(font, (page + 1) + " / " + pages, x0 + 48, by + 3, 0xFFB9B4E6);
-            ctx.fill(x0 + 78, by, x0 + 96, by + 14, page < pages - 1 ? 0xFF3A3560 : 0xFF1B1735);
+            Ui.button(ctx, x0 + 78, by, 18, 14, 0x6C5CE7, inside(mouseX, mouseY, x0 + 78, by, 18, 14), page < pages - 1);
             ctx.drawCenteredTextWithShadow(font, ">", x0 + 87, by + 3, 0xFFFFFFFF);
         }
         ctx.drawTextWithShadow(font, "Rechtsklick: Einstellungen · Rechts-Shift: schließen", px + W - 205, py + H - 11, 0x66FFFFFF);

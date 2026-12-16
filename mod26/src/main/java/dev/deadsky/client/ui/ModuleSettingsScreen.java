@@ -91,8 +91,7 @@ public class ModuleSettingsScreen extends DsScreen {
         int x = px(), t = top();
         int h = 44 + rows() * ROW + 34;
         g.fill(0, 0, width, height, 0x90000000);
-        g.fill(x, t, x + PW, t + h, 0xEE0E0B1E);
-        g.fill(x, t, x + PW, t + 2, RainbowGuiModule.active ? Rainbow.argb(0f) : 0xFF6C5CE7);
+        Ui.panel(g, x, t, PW, h, RainbowGuiModule.active ? Rainbow.argb(0f) : 0xFF6C5CE7);
         g.drawTextWithShadow(font, module.name, x + 10, t + 10, 0xFFFFFFFF);
         g.drawTextWithShadow(font, font.plainSubstrByWidth(module.description, PW - 20), x + 10, t + 22, 0xFF8A86B0);
         int y = t + 40;
