@@ -97,6 +97,7 @@ public final class ModuleManager {
         MODULES.add(new ToggleSprintModule().cat("Bewegung"));
         MODULES.add(new ZoomModule().cat("Bewegung"));
         MODULES.add(new CrosshairModule());
+        MODULES.add(new DamageTintModule());
         MODULES.add(new LayoutModule("Scoreboard", "Scoreboard verschieben, skalieren oder ausblenden.", true));
         MODULES.add(new FireOverlayModule());
         MODULES.add(new ClientWorldModule());

@@ -1,4 +1,4 @@
-# DeadSky Client (v3)
+# DeadSky Client (v4)
 
 🇩🇪 Deutsch · [🇬🇧 English](README.en.md)
 
