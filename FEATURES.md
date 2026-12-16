@@ -23,7 +23,7 @@ oder Eingaben automatisiert, ist bewusst nicht dabei.
 | Scoreboard verschieben, skalieren, ausblenden | neu, 1.19.2 bis 1.21.11 (26.x folgt) |
 | Bossbar verschieben, skalieren, ausblenden | neu, alle 12 Versionen |
 | Low Fire (Feuer tiefer oder aus) | neu, 1.19.2 bis 1.21.11 |
-| Zeit und Wetter nur optisch (Tag, Sonnenaufgang, Sonnenuntergang, Nacht, Regen aus) | neu, 1.19.2 bis 1.21.4 (Zeit), Wetter bis 1.21.11 |
+| Zeit und Wetter nur optisch (Tag, Sonnenaufgang, Sonnenuntergang, Nacht, Regen aus), nur in eigener Survival-Welt, nie auf Servern | neu, 1.19.2 bis 1.21.4 (Zeit), Wetter bis 1.21.11 |
 
 ## Geplant (kommt in Runden)
 Scoreboard auf 26.x, rote Scoreboard-Zahlen ausblenden, Zeit-Changer auf 1.21.11 und 26.x, Hit-Color, Block-Overlay mit Füllung,
