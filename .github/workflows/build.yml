@@ -119,6 +119,10 @@ jobs:
           for c in net.minecraft.client.gui.hud.InGameHud net.minecraft.client.gui.hud.BossBarHud net.minecraft.client.gui.hud.ChatHud net.minecraft.client.render.item.ItemRenderer net.minecraft.client.render.entity.ItemEntityRenderer net.minecraft.client.render.entity.LivingEntityRenderer net.minecraft.client.render.InGameOverlayRenderer net.minecraft.client.world.ClientWorld net.minecraft.client.particle.ParticleManager; do
             javap -p -cp "$J" "$c" 2>&1 | grep -iE "Scoreboard|renderFire|renderOverlay|BossBar|addMessage|render\(|getOverlay|setTimeOfDay|setTime|Time|getRainGradient|Particle\(|addParticle|Compiled|not found" | head -14
           done
+          echo "=====R2 ${{ matrix.mc }}"
+          for c in net.minecraft.client.gui.hud.InGameOverlayRenderer net.minecraft.client.render.entity.LivingEntityRenderer net.minecraft.world.World net.minecraft.client.world.ClientWorld net.minecraft.world.dimension.DimensionType net.minecraft.client.render.WorldRenderer; do
+            echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "Fire|getOverlay|getTimeOfDay|getSkyAngle|getRainGradient|getThunderGradient|getSkyColor|getCloudsColor|renderOverlays|renderWeather" | head -12
+          done
           echo "=====ENDSIGS"
       - run: rm -f mod/build/libs/*-sources.jar mod/build/libs/*-dev.jar
       - uses: actions/upload-artifact@v4
