@@ -7,7 +7,12 @@
     "ClientPlayerInteractionManagerAccessor",
     "GameRendererMixin",
     "SplashOverlayMixin",
-    "BossBarMixin"
+    "BossBarMixin",
+    "ScoreboardMixin",
+    "ScoreboardHudMixin",
+    "ScoreboardNumbersMixin",
+    "ScreenFireMixin",
+    "WorldVisualsMixin"
   ],
   "injectors": {
     "defaultRequire": 0

@@ -11,7 +11,8 @@
     "WorldVisualsMixin",
     "DimensionTimeMixin",
     "ScoreboardMixin",
-    "BossBarMixin"
+    "BossBarMixin",
+    "ScoreboardNumbersMixin"
   ],
   "injectors": {
     "defaultRequire": 0
