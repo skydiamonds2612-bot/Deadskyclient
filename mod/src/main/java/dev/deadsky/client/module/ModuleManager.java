@@ -9,7 +9,9 @@ import dev.deadsky.client.module.impl.DarkModeModule;
 import dev.deadsky.client.module.impl.FastBreakModule;
 import dev.deadsky.client.module.impl.FastPlaceModule;
 import dev.deadsky.client.module.impl.CpsModule;
+import dev.deadsky.client.module.impl.ClientWorldModule;
 import dev.deadsky.client.module.impl.CrosshairModule;
+import dev.deadsky.client.module.impl.FireOverlayModule;
 import dev.deadsky.client.module.impl.LayoutModule;
 import dev.deadsky.client.module.impl.ParticleLimiterModule;
 import dev.deadsky.client.module.impl.ProfilesModule;
@@ -94,6 +96,8 @@ public final class ModuleManager {
         MODULES.add(new ToggleSprintModule().cat("Bewegung"));
         MODULES.add(new ZoomModule().cat("Bewegung"));
         MODULES.add(new CrosshairModule());
+        MODULES.add(new FireOverlayModule());
+        MODULES.add(new ClientWorldModule());
         MODULES.add(new LayoutModule("Scoreboard", "Scoreboard verschieben, skalieren oder ausblenden.", true));
         MODULES.add(new LayoutModule("Bossbar", "Bossbar verschieben, skalieren oder ausblenden.", false));
         MODULES.add(new ParticleLimiterModule());
