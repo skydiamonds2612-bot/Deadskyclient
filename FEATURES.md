@@ -18,9 +18,15 @@ oder Eingaben automatisiert, ist bewusst nicht dabei.
 | Zoom (C), Fullbright, No Hurt Cam, Block-Umrandung (Regenbogen) | vorhanden |
 | Fadenkreuz anpassbar (Punkt, Striche, Größe, Abstand, Farbe) | neu in v3 („Fadenkreuz+“) |
 | Wetter-Anzeige, Strecke, Partikel-Limit (FPS) | neu in v3 |
+| HUD-Editor mit Magnet-Hilfslinien (Ränder, Mitte, andere Elemente) | neu, alle 12 Versionen |
+| ClickGUI: Suche (einfach tippen), Favoriten (Stern), Farbwähler mit RGB, Deckkraft und Chroma | neu, alle 12 Versionen |
+| Scoreboard verschieben, skalieren, ausblenden | neu, 1.19.2 bis 1.21.11 (26.x folgt) |
+| Bossbar verschieben, skalieren, ausblenden | neu, alle 12 Versionen |
+| Low Fire (Feuer tiefer oder aus) | neu, 1.19.2 bis 1.21.11 |
+| Zeit und Wetter nur optisch (Tag, Sonnenaufgang, Sonnenuntergang, Nacht, Regen aus) | neu, 1.19.2 bis 1.21.4 (Zeit), Wetter bis 1.21.11 |
 
 ## Geplant (kommt in Runden)
-Scoreboard- und Bossbar-Anpassung, Time & Weather Changer (nur lokal), Low Fire, Hit-Color, Block-Overlay mit Füllung,
+Scoreboard auf 26.x, rote Scoreboard-Zahlen ausblenden, Zeit-Changer auf 1.21.11 und 26.x, Hit-Color, Block-Overlay mit Füllung,
 Item Physics, Partikel-Multiplikator, Chat-Verbesserungen (Anti-Spam, langer Verlauf, transparenter Hintergrund,
 Nachricht kopieren), Nick-Hider, Sound-Regler, Screenshot-Vorschau mit Kopieren, ClickGUI-Suche/Favoriten/Farbwähler,
 HUD-Editor mit Magnet-Hilfslinien, einheitliche HUD-Designoptionen (Rahmen, Präfix/Suffix), Entity-Culling,
