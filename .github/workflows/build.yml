@@ -204,6 +204,16 @@ jobs:
           done
           exit 1
         working-directory: mod26
+      - name: Signaturen ausgeben (Diagnose fuer Mixins)
+        continue-on-error: true
+        run: |
+          J=$(find ~/.gradle mod26/.gradle -name "minecraft-merged-deobf-*.jar" ! -name "*sources*" 2>/dev/null | head -1)
+          echo "=====SIGS ${{ matrix.mc }} $J"
+          for c in $(unzip -Z1 "$J" | grep -E "^net/minecraft/client/gui/(Gui|components/BossHealthOverlay|components/ChatComponent|components/.*Boss.*)\.class$" | sed 's/\.class$//;s#/#.#g'); do
+            echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "Scoreboard|Sidebar|Boss|extract.*\(|render.*\(|addMessage|Fire" | head -30
+          done
+          for c in net.minecraft.client.renderer.ScreenEffectRenderer net.minecraft.client.multiplayer.ClientLevel net.minecraft.client.renderer.entity.ItemEntityRenderer; do echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "Fire|setDayTime|setTime|render|extract|submit" | head -12; done
+          echo "=====ENDSIGS"
       - run: rm -f mod26/build/libs/*-sources.jar mod26/build/libs/*-dev.jar
       - uses: actions/upload-artifact@v4
         with:
