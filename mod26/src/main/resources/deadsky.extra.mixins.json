@@ -6,7 +6,8 @@
     "MinecraftClientAccessor",
     "ClientPlayerInteractionManagerAccessor",
     "GameRendererMixin",
-    "SplashOverlayMixin"
+    "SplashOverlayMixin",
+    "BossBarMixin"
   ],
   "injectors": {
     "defaultRequire": 0
