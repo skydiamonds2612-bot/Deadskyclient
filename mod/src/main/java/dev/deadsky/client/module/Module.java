@@ -39,7 +39,11 @@ public abstract class Module {
     }
 
     protected Setting colorSetting(String name, int argb) {
-        Setting s = Setting.ofColor(name, argb);
+        return colorSetting(name, argb, false);
+    }
+
+    protected Setting colorSetting(String name, int argb, boolean chroma) {
+        Setting s = Setting.ofColor(name, argb, chroma);
         settings.add(s);
         return s;
     }

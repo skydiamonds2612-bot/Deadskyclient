@@ -47,9 +47,10 @@ public final class Setting {
         return s;
     }
 
-    static Setting ofColor(String name, int argb) {
+    static Setting ofColor(String name, int argb, boolean chroma) {
         Setting s = new Setting(name, Type.COLOR);
         s.argb = argb;
+        s.chroma = chroma;
         return s;
     }
 
@@ -159,6 +160,9 @@ public final class Setting {
                     num = Math.max(min, Math.min(max, Double.parseDouble(value)));
                     break;
                 case COLOR:
+                    if (!value.contains(":")) {
+                        break;      // alte Konfiguration (Farb-Auswahl als Zahl): Standardfarbe behalten
+                    }
                     String[] p = value.split(":");
                     argb = (int) Long.parseLong(p[0], 16);
                     chroma = p.length > 1 && Boolean.parseBoolean(p[1]);

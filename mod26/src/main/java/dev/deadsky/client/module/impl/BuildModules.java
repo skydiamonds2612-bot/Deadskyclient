@@ -29,17 +29,9 @@ public final class BuildModules {
     private BuildModules() {
     }
 
-    private static float[] color(Setting mode) {
-        switch (mode.modeIndex()) {
-            case 1:
-                return Rainbow.floats(0f);
-            case 2:
-                return WorldDraw.rgb(1f, 0.25f, 0.25f);
-            case 3:
-                return WorldDraw.rgb(0.3f, 1f, 0.4f);
-            default:
-                return WorldDraw.rgb(0.45f, 0.4f, 1f);
-        }
+    private static float[] color(Setting c) {
+        int a = c.color();
+        return WorldDraw.rgb(((a >> 16) & 0xFF) / 255f, ((a >> 8) & 0xFF) / 255f, (a & 0xFF) / 255f);
     }
 
     private static BlockHitResult targetBlock(Minecraft mc) {
@@ -53,7 +45,7 @@ public final class BuildModules {
     public static class ChunkBorders extends Module implements WorldRenderable {
         private final Setting sections = num("Abschnitte (je 16 Blöcke)", 3, 1, 8, 1);
         private final Setting neighbours = bool("Nachbar-Chunks", false);
-        private final Setting col = mode("Farbe", "Blau", "Blau", "Regenbogen", "Rot", "Grün");
+        private final Setting col = colorSetting("Farbe", 0xFF7366FF);
 
         public ChunkBorders() {
             super("Chunk-Grenzen", "Zeigt die Grenzen des Chunks, in dem du stehst.", false);
@@ -88,7 +80,7 @@ public final class BuildModules {
     // ------------------------------------------------------------------ Platzier-Vorschau
     public static class PlacePreview extends Module implements WorldRenderable {
         private final Setting onlyAir = bool("Nur über freien Platz", true);
-        private final Setting col = mode("Farbe", "Grün", "Blau", "Regenbogen", "Rot", "Grün");
+        private final Setting col = colorSetting("Farbe", 0xFF4DFF66);
 
         public PlacePreview() {
             super("Platzier-Vorschau", "Zeigt, wo dein Block landen würde, wenn du ihn setzt.", false);
@@ -119,7 +111,7 @@ public final class BuildModules {
         private final Setting ax = bool("X-Achse", true);
         private final Setting ay = bool("Höhe (Y)", false);
         private final Setting az = bool("Z-Achse", true);
-        private final Setting col = mode("Farbe", "Blau", "Blau", "Regenbogen", "Rot", "Grün");
+        private final Setting col = colorSetting("Farbe", 0xFF7366FF);
 
         public LineGuide() {
             super("Linien-Hilfe", "Zeigt die Blockreihen durch den angeschauten Block, damit du gerade baust.", false);
@@ -209,7 +201,7 @@ public final class BuildModules {
     // ------------------------------------------------------------------ Bau-Messer
     public static class Measure extends TextHudModule implements WorldRenderable {
         private final Setting circle = num("Kreis-Radius um Punkt A (0 = aus)", 0, 0, 24, 1);
-        private final Setting col = mode("Farbe", "Regenbogen", "Blau", "Regenbogen", "Rot", "Grün");
+        private final Setting col = colorSetting("Farbe", 0xFF7366FF, true);
         private KeyMapping key;
         private BlockPos a;
         private BlockPos b;

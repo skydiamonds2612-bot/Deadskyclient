@@ -53,7 +53,8 @@ public final class PvpModules {
     // ------------------------------------------------------------------ Angriffs-Cooldown
     public static class AttackCooldown extends Module {
         private final Setting percent = bool("Prozent zeigen", true);
-        private final Setting color = mode("Farbe", "Standard", "Standard", "Regenbogen");
+        private final Setting dynamic = bool("Automatisch (gelb, dann grün)", true);
+        private final Setting color = colorSetting("Farbe", 0xFF55FF55);
 
         public AttackCooldown() {
             super("Angriffs-Cooldown", "Balken, der zeigt, wann dein nächster Schlag volle Stärke hat.", false);
@@ -88,7 +89,7 @@ public final class PvpModules {
         @Override
         public void renderHud(Gfx g, MinecraftClient mc, int x, int y) {
             float p = mc.player == null ? 0.7f : Math.max(0f, Math.min(1f, mc.player.getAttackCooldownProgress(0f)));
-            int c = color.modeIndex() == 1 ? Rainbow.argb(0f) : p >= 1f ? 0xFF55FF55 : 0xFFFFFF55;
+            int c = dynamic.bool() ? (p >= 1f ? 0xFF55FF55 : 0xFFFFFF55) : color.color();
             g.fill(x, y + 10, x + 70, y + 16, 0x99000000);
             g.fill(x + 1, y + 11, x + 1 + (int) (68 * p), y + 15, c);
             if (percent.bool()) {
