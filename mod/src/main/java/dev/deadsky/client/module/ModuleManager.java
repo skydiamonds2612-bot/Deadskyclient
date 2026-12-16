@@ -10,6 +10,7 @@ import dev.deadsky.client.module.impl.FastBreakModule;
 import dev.deadsky.client.module.impl.FastPlaceModule;
 import dev.deadsky.client.module.impl.CpsModule;
 import dev.deadsky.client.module.impl.CrosshairModule;
+import dev.deadsky.client.module.impl.LayoutModule;
 import dev.deadsky.client.module.impl.ParticleLimiterModule;
 import dev.deadsky.client.module.impl.ProfilesModule;
 import dev.deadsky.client.module.impl.FpsModule;
@@ -93,6 +94,8 @@ public final class ModuleManager {
         MODULES.add(new ToggleSprintModule().cat("Bewegung"));
         MODULES.add(new ZoomModule().cat("Bewegung"));
         MODULES.add(new CrosshairModule());
+        MODULES.add(new LayoutModule("Scoreboard", "Scoreboard verschieben, skalieren oder ausblenden.", true));
+        MODULES.add(new LayoutModule("Bossbar", "Bossbar verschieben, skalieren oder ausblenden.", false));
         MODULES.add(new ParticleLimiterModule());
         MODULES.add(InfoModules.moveStatus());
         MODULES.add(new ProfilesModule());
@@ -124,6 +127,16 @@ public final class ModuleManager {
 
     public static List<Module> all() {
         return Collections.unmodifiableList(MODULES);
+    }
+
+    /** Findet ein Layout-Modul (Scoreboard, Bossbar) fuer die Mixins. */
+    public static LayoutModule layout(String name) {
+        for (Module m : MODULES) {
+            if (m instanceof LayoutModule && m.name.equals(name)) {
+                return (LayoutModule) m;
+            }
+        }
+        return null;
     }
 
     public static boolean isFavorite(String name) {
