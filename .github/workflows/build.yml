@@ -119,6 +119,12 @@ jobs:
           for c in net.minecraft.client.gui.hud.InGameHud net.minecraft.client.gui.hud.BossBarHud net.minecraft.client.gui.hud.ChatHud net.minecraft.client.render.item.ItemRenderer net.minecraft.client.render.entity.ItemEntityRenderer net.minecraft.client.render.entity.LivingEntityRenderer net.minecraft.client.render.InGameOverlayRenderer net.minecraft.client.world.ClientWorld net.minecraft.client.particle.ParticleManager; do
             javap -p -cp "$J" "$c" 2>&1 | grep -iE "Scoreboard|renderFire|renderOverlay|BossBar|addMessage|render\(|getOverlay|setTimeOfDay|setTime|Time|getRainGradient|Particle\(|addParticle|Compiled|not found" | head -14
           done
+          echo "=====R3Y ${{ matrix.mc }}"
+          unzip -Z1 "$J" | grep -iE "WorldClock|EnvironmentAttribute|clock/" | head -12
+          for c in net.minecraft.client.render.WorldRenderer net.minecraft.client.render.SkyRendering net.minecraft.client.world.ClientWorld net.minecraft.world.World net.minecraft.world.attribute.EnvironmentAttributeSystem; do
+            echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "Sky|TimeOfDay|getTime|Rain|Thunder|clock|class not found" | head -10
+          done
+          for c in net.minecraft.scoreboard.ScoreboardEntry net.minecraft.client.gui.hud.InGameHud; do echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "formatted|SidebarEntry" | head -6; done
           echo "=====R2 ${{ matrix.mc }}"
           for c in net.minecraft.client.gui.hud.InGameOverlayRenderer net.minecraft.client.render.entity.LivingEntityRenderer net.minecraft.world.World net.minecraft.client.world.ClientWorld net.minecraft.world.dimension.DimensionType net.minecraft.client.render.WorldRenderer; do
             echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "Fire|getOverlay|getTimeOfDay|getSkyAngle|getRainGradient|getThunderGradient|getSkyColor|getCloudsColor|renderOverlays|renderWeather" | head -12
@@ -218,6 +224,14 @@ jobs:
           done
           unzip -Z1 "$J" | grep -iE "Sidebar|Scoreboard|ScoreDisplay" | grep -E "client" | head -15
           for c in net.minecraft.client.renderer.ScreenEffectRenderer net.minecraft.client.multiplayer.ClientLevel net.minecraft.client.renderer.entity.ItemEntityRenderer; do echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "Fire|setDayTime|setTime|render|extract|submit" | head -12; done
+          echo "=====R3 ${{ matrix.mc }}"
+          for c in $(unzip -Z1 "$J" | grep -E "^net/minecraft/client/gui/.*\.class$" | grep -v '\$' | sed 's/\.class$//;s#/#.#g'); do
+            javap -p -cp "$J" "$c" 2>/dev/null | grep -qiE "sidebar" && { echo "## $c"; javap -p -cp "$J" "$c" 2>/dev/null | grep -iE "sidebar|scoreboard" | head -8; }
+          done
+          for c in net.minecraft.world.level.Level net.minecraft.client.multiplayer.ClientLevel net.minecraft.world.level.dimension.DimensionType net.minecraft.client.renderer.LevelRenderer net.minecraft.client.renderer.SkyRenderer net.minecraft.world.scores.PlayerScoreEntry net.minecraft.client.renderer.state.level.SkyRenderState net.minecraft.client.renderer.WeatherEffectRenderer; do
+            echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "getDayTime|getRainLevel|getThunderLevel|SkyAngle|TimeOfDay|dayTime|rainLevel|thunderLevel|formatValue|display|class not found|extract.*Sky|timeOfDay" | head -10
+          done
+          unzip -Z1 "$J" | grep -iE "environment.*attribute|world/clock|WorldClock|attribute/.*Sky" | head -15
           echo "=====ENDSIGS"
       - run: rm -f mod26/build/libs/*-sources.jar mod26/build/libs/*-dev.jar
       - uses: actions/upload-artifact@v4
