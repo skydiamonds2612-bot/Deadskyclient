@@ -129,6 +129,11 @@ jobs:
           for c in net.minecraft.client.gui.hud.InGameOverlayRenderer net.minecraft.client.render.entity.LivingEntityRenderer net.minecraft.world.World net.minecraft.client.world.ClientWorld net.minecraft.world.dimension.DimensionType net.minecraft.client.render.WorldRenderer; do
             echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "Fire|getOverlay|getTimeOfDay|getSkyAngle|getRainGradient|getThunderGradient|getSkyColor|getCloudsColor|renderOverlays|renderWeather" | head -12
           done
+          echo "=====R4 ${{ matrix.mc }}"
+          for c in net.minecraft.client.gui.hud.InGameHud net.minecraft.client.gui.hud.ChatHud net.minecraft.client.gui.screen.ingame.HandledScreen net.minecraft.item.ItemStack net.minecraft.item.Item net.minecraft.client.gui.DrawContext; do
+            echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "Mount|StatusBar|ExperienceBar|JumpBar|renderMainHud|renderOverlay|renderHotbar|MouseoverTooltip|getTooltip|drawStackOverlay|drawItemInSlot|renderPumpkin|addVisibleMessage|getVisibleLineCount|renderCrosshair|Pumpkin|Bundle" | cut -c1-200 | head -16
+          done
+          unzip -Z1 "$J" | grep -iE "tooltip/.*(Bundle|Container|Shulker)|BundleTooltip|ContainerTooltip" | head -8
           echo "=====ENDSIGS"
       - run: rm -f mod/build/libs/*-sources.jar mod/build/libs/*-dev.jar
       - uses: actions/upload-artifact@v4
@@ -232,6 +237,11 @@ jobs:
             echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "getDayTime|getRainLevel|getThunderLevel|SkyAngle|TimeOfDay|dayTime|rainLevel|thunderLevel|formatValue|display|class not found|extract.*Sky|timeOfDay" | head -10
           done
           unzip -Z1 "$J" | grep -iE "environment.*attribute|world/clock|WorldClock|attribute/.*Sky" | head -15
+          echo "=====R4 ${{ matrix.mc }}"
+          for c in net.minecraft.client.gui.Gui net.minecraft.client.gui.Hud net.minecraft.client.gui.components.ChatComponent net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.minecraft.world.item.ItemStack net.minecraft.client.gui.GuiGraphics net.minecraft.client.gui.GuiGraphicsExtractor; do
+            echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "Mount|StatusBar|ExperienceBar|JumpBar|renderMainHud|extractMainHud|Overlay|Hotbar|Tooltip|ItemDecorations|Pumpkin|addVisibleMessage|Crosshair|Bundle|ItemDecoration" | cut -c1-200 | head -16
+          done
+          unzip -Z1 "$J" | grep -iE "tooltip/.*(Bundle|Container|Shulker)|BundleTooltip|ContainerTooltip" | head -8
           echo "=====ENDSIGS"
       - run: rm -f mod26/build/libs/*-sources.jar mod26/build/libs/*-dev.jar
       - uses: actions/upload-artifact@v4
