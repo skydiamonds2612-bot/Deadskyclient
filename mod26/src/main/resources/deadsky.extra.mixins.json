@@ -9,6 +9,7 @@
     "SplashOverlayMixin",
     "BossBarMixin",
     "ChatMixin",
+    "DurabilityMixin",
     "MouseScrollMixin",
     "ChatSendMixin",
     "ScoreboardMixin",
