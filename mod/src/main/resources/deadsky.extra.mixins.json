@@ -12,7 +12,9 @@
     "DimensionTimeMixin",
     "ScoreboardMixin",
     "BossBarMixin",
+    "DurabilityMixin",
     "ChatMixin",
+    "MouseScrollMixin",
     "ChatSendMixin",
     "ScoreboardNumbersMixin"
   ],
