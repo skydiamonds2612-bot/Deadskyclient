@@ -150,4 +150,20 @@ public final class Mc {
         net.minecraft.util.math.Vec3d d = c(o).player.getVehicle().getVelocity();
         return Math.sqrt(d.x * d.x + d.z * d.z) * 20.0;
     }
+
+    public static String tntFuse(Object o) {
+        net.minecraft.client.MinecraftClient mc = c(o);
+        double best = 1e9;
+        int fuse = -1;
+        for (net.minecraft.entity.Entity e : mc.world.getEntities()) {
+            if (e instanceof net.minecraft.entity.TntEntity && mc.player.canSee(e)) {
+                double d = mc.player.squaredDistanceTo(e);
+                if (d < best && d < 32 * 32) {
+                    best = d;
+                    fuse = ((net.minecraft.entity.TntEntity) e).getFuse();
+                }
+            }
+        }
+        return fuse < 0 ? null : String.format(java.util.Locale.ROOT, "%.1f s (%d Bloecke)", fuse / 20.0, (int) Math.sqrt(best));
+    }
 }

@@ -252,6 +252,13 @@ public final class Features {
                     out.add(String.format(Locale.ROOT, "Hunger %d/20, XP-Level %d", Mc.food(mc), Mc.xpLevel(mc)));
                 }
                 break;
+            case "tnt": {
+                String f = Mc.tntFuse(mc);
+                if (f != null) {
+                    out.add("TNT: " + f);
+                }
+                break;
+            }
             case "rain":
                 out.add(Mc.thundering(mc) ? "Wetter: Gewitter" : Mc.raining(mc) ? "Wetter: Regen" : "Wetter: klar");
                 break;

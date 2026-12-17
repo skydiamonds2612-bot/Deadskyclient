@@ -150,4 +150,20 @@ public final class Mc {
         net.minecraft.world.phys.Vec3 d = c(o).player.getVehicle().getDeltaMovement();
         return Math.sqrt(d.x * d.x + d.z * d.z) * 20.0;
     }
+
+    public static String tntFuse(Object o) {
+        net.minecraft.client.Minecraft mc = c(o);
+        double best = 1e9;
+        int fuse = -1;
+        for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+            if (e instanceof net.minecraft.world.entity.item.PrimedTnt && mc.player.hasLineOfSight(e)) {
+                double d = mc.player.distanceToSqr(e);
+                if (d < best && d < 32 * 32) {
+                    best = d;
+                    fuse = ((net.minecraft.world.entity.item.PrimedTnt) e).getFuse();
+                }
+            }
+        }
+        return fuse < 0 ? null : String.format(java.util.Locale.ROOT, "%.1f s (%d Bloecke)", fuse / 20.0, (int) Math.sqrt(best));
+    }
 }

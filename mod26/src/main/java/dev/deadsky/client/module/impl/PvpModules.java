@@ -266,6 +266,8 @@ public final class PvpModules {
     public static class Effects extends TextHudModule {
         private final Setting max = num("Max. Zeilen", 8, 3, 12, 1);
         private final Setting sort = mode("Sortierung", "Dauer", "Dauer", "Name");
+        private final Setting bars = bool("Restzeit-Balken", true);
+        private static final java.util.Map<String, Integer> PEAK = new java.util.HashMap<>();
 
         public Effects() {
             super("Effekt-HUD", "Aktive Tränke und Effekte mit Restzeit.", false, 270);
@@ -301,7 +303,15 @@ public final class PvpModules {
                     break;
                 }
                 String t = e.getDuration() < 0 ? "∞" : time(e.getDuration());
-                out.add(I18n.get(e.getDescriptionId()) + " " + roman(e.getAmplifier() + 1) + " " + t);
+                String nm = I18n.get(e.getDescriptionId());
+                String bar = "";
+                if (bars.bool() && e.getDuration() >= 0) {
+                    int peak = Math.max(PEAK.getOrDefault(nm, 0), e.getDuration());
+                    PEAK.put(nm, peak);
+                    int filled = Math.round(8f * e.getDuration() / Math.max(1, peak));
+                    bar = " §a" + "|".repeat(filled) + "§8" + "|".repeat(8 - filled) + "§r";
+                }
+                out.add(nm + " " + roman(e.getAmplifier() + 1) + " " + t + bar);
             }
             if (out.isEmpty()) {
                 out.add("§7Keine Effekte");
