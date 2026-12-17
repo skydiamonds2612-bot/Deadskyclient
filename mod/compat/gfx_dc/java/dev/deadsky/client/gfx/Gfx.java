@@ -102,6 +102,69 @@ public final class Gfx {
         });
     }
 
+
+    private static boolean skinBroken = false;
+
+    private static int skinW(String s) {
+        return net.minecraft.client.MinecraftClient.getInstance().textRenderer.getWidth(s);
+    }
+
+    private static void skinBtn(Gfx g, int x, int y, int w, int h, int rgb, String label, int mx, int my) {
+        boolean hov = mx >= x && mx < x + w && my >= y && my < y + h;
+        dev.deadsky.client.ui.Ui.button(g, x, y, w, h, rgb, hov, true);
+        g.drawTextWithShadow(net.minecraft.client.MinecraftClient.getInstance().textRenderer, label, x + (w - skinW(label)) / 2, y + (h - 8) / 2, 0xFFFFFFFF);
+    }
+
+    /** Krone (DeadSky-Logo) aus gefuellten Zeilen, mittig bei cx, Oberkante y. */
+    private static void crown(Gfx g, int cx, int y) {
+        int[] centers = {cx - 11, cx, cx + 11};
+        for (int r = 0; r < 9; r++) {
+            float t = r / 8f;
+            int col = 0xFF000000 | ((int) (0x5B + (0x2F - 0x5B) * (1 - t)) & 0xFF) << 16
+                    | ((int) (0xB5 + (0x6C - 0xB5) * (1 - t)) & 0xFF) << 8 | 0xFF;
+            for (int c : centers) {
+                int half = (r * 6) / 8;
+                g.fill(c - half, y + r, c + half + 1, y + r + 1, col);
+            }
+            if (r > 3) {
+                g.fill(cx - 14 + (r - 3), y + r, cx + 15 - (r - 3), y + r + 1, col);
+            }
+        }
+        dev.deadsky.client.ui.Ui.gradient(g, cx - 17, y + 9, 35, 5, 2, 0xFF7DF2FF, 0xFF4A55E8);
+        g.fill(cx - 1, y + 10, cx + 2, y + 13, 0xFFFFFFFF);
+    }
+
+    /** Eigene Knoepfe und Krone fuer Hauptmenue und Pausemenue (liegen ueber den Standardknoepfen). */
+    public static void registerMenuSkin(net.minecraft.client.gui.screen.Screen screen) {
+        final boolean title = screen instanceof net.minecraft.client.gui.screen.TitleScreen;
+        if (!title && !(screen instanceof net.minecraft.client.gui.screen.GameMenuScreen)) {
+            return;
+        }
+        ScreenEvents.afterRender(screen).register((scr, ctx, mx, my, d) -> {
+            if (skinBroken) {
+                return;
+            }
+            try {
+                Gfx g = new Gfx(ctx);
+                int x = scr.width - 112;
+                skinBtn(g, x, 6, 106, 20, 0x2FB5C9, "Freunde", mx, my);
+                skinBtn(g, x, 30, 106, 20, 0x5B6CFF, "Menü", mx, my);
+                if (title) {
+                    int cx = scr.width / 2;
+                    dev.deadsky.client.ui.Ui.glow(g, cx - 18, 3, 36, 12, 3, 0x5B6CFF, 90);
+                    crown(g, cx, 3);
+                    g.push();
+                    g.translate(cx, 18f);
+                    g.scale(1.4f, 1.4f);
+                    g.drawCenteredTextWithShadow(net.minecraft.client.MinecraftClient.getInstance().textRenderer, "DEADSKY CLIENT", 0, 0, 0xFFBFE9FF);
+                    g.pop();
+                }
+            } catch (Throwable t) {
+                skinBroken = true;
+            }
+        });
+    }
+
     private static boolean darkBroken = false;
 
     private static void darken(Gfx g) {
