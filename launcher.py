@@ -756,6 +756,15 @@ def bundled_versions():
     return out
 
 
+def _same_file(a: Path, b: Path):
+    """Vergleicht den Inhalt (nicht nur die Groesse), damit eine neue Mod-Version immer ersetzt wird."""
+    try:
+        import hashlib
+        return hashlib.sha1(a.read_bytes()).digest() == hashlib.sha1(b.read_bytes()).digest()
+    except OSError:
+        return None
+
+
 def install_bundled_mods(mc, mods: Path, log):
     """Kopiert die mitgelieferte DeadSky-Mod (passend zur Minecraft-Version) in den mods-Ordner."""
     jars = bundled_mod_jars(mc)
@@ -769,7 +778,7 @@ def install_bundled_mods(mc, mods: Path, log):
             old.unlink(missing_ok=True)
             meta.pop(old.name, None)
     dest = mods / jar.name
-    if not dest.exists() or dest.stat().st_size != jar.stat().st_size:
+    if not dest.exists() or dest.stat().st_size != jar.stat().st_size or _same_file(dest, jar) is False:
         shutil.copyfile(jar, dest)
         log(f"DeadSky-Mod installiert: {jar.name}")
     meta[jar.name] = {"source": "mitgeliefert", "id": "deadsky", "title": "DeadSky Client"}
