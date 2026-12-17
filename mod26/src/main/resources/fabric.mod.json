@@ -3,7 +3,7 @@
   "id": "deadsky",
   "version": "${version}",
   "name": "DeadSky Client",
-  "description": "DeadSky Client (v2): Ingame-Menue, HUD-Editor, Info-Anzeigen, Rainbow-Effekte, Fast Place und mehr.",
+  "description": "DeadSky Client (v4): Ingame-Menue, HUD-Editor, Info-Anzeigen, Rainbow-Effekte, Fast Place und mehr.",
   "authors": ["DeadSky"],
   "license": "MIT",
   "environment": "client",
