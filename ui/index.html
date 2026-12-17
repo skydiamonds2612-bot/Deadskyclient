@@ -15,6 +15,8 @@
   --grad:linear-gradient(135deg,#8b5cf6 0%,#5b8cff 55%,#22d3ee 100%);
   --r:14px; --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
+body.light{color-scheme:light;--bg:#f3f4fa;--bg2:#e9ebf5;--panel:rgba(20,24,60,.05);--panel2:rgba(20,24,60,.09);--line:rgba(20,24,60,.13);--text:#1a1d2e;--muted:#5a6079;--faint:#8087a0}
+body.light .btn.primary,body.light .btn.pri{color:#fff}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;overflow:hidden;
@@ -319,7 +321,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
             <div class="fld row sp"><div><b>Automatisch aktualisieren</b><div class="hint">Sucht beim Start nach einer neuen Version und installiert sie selbst.</div></div><div class="switch" id="swUpd"></div></div>
             <div class="row" style="gap:10px;align-items:center"><button class="btn sm" id="updCheck">Nach Updates suchen</button><span class="hint" id="updInfo"></span></div>
           </div>
-          <div class="card"><h3>Design</h3><div class="sw" id="themeSw"></div></div>
+          <div class="card"><h3>Design</h3><div class="sw" id="themeSw"></div><div class="fld row sp" style="margin-top:14px"><div><b>Dunkles Design</b><div class="hint">Ausschalten für das helle Design.</div></div><div class="switch" id="swDark"></div></div></div>
+          <div class="card"><h3>DeadSky-Mod</h3><div class="fld row sp"><div><b>DeadSky-Mod aktiv</b><div class="hint">Ausschalten startet Minecraft ohne die DeadSky-Mod. Sie bleibt im Launcher erhalten und wird beim Einschalten sofort wieder genutzt.</div></div><div class="switch" id="swMod"></div></div></div>
           <div class="card"><h3>Sicherung</h3><div class="fld row sp"><div><b>Welten vor dem Spielstart sichern</b><div class="hint">Sichert die 3 zuletzt gespielten Welten, es bleiben die letzten 5 Backups je Welt.</div></div><div class="switch" id="swBk"></div></div></div>
           <div class="card"><h3>Sprache</h3><div class="row" style="gap:10px"><button class="btn sm" data-lang="en">English</button><button class="btn sm" data-lang="de">Deutsch</button></div></div>
           <div class="card"><h3>CurseForge</h3><div class="fld"><label class="f">Eigener API-Key (optional, sonst der eingebaute)</label><input class="input" id="sCf" type="password"></div></div>
@@ -803,7 +806,7 @@ function fillSettings(){
   const c=S.cfg;
   $('#sRam').value=c.ram;$('#ramVal').textContent=(c.ram/1024).toFixed(1)+' GB';ramFill();
   $('#sJava').value=c.java||'';$('#sJvm').value=c.jvm_args||'';
-  $('#swFabric').classList.toggle('on',!!c.fabric);$('#swSnap').classList.toggle('on',!!c.snapshots);$('#swUpd').classList.toggle('on',c.auto_update!==false);$('#swBk').classList.toggle('on',!!c.auto_backup);
+  $('#swFabric').classList.toggle('on',!!c.fabric);$('#swSnap').classList.toggle('on',!!c.snapshots);$('#swUpd').classList.toggle('on',c.auto_update!==false);$('#swBk').classList.toggle('on',!!c.auto_backup);$('#swDark').classList.toggle('on',c.dark!==false);$('#swMod').classList.toggle('on',c.mod_enabled!==false);document.body.classList.toggle('light',c.dark===false);
   $('#sHub').value=c.hub_addr||'';$('#sHubKey').value=c.hub_key||'';$('#sCf').value=c.cf_key||'';
 }
 const bind=(id,key,fn)=>$(id).addEventListener('input',e=>debounced({[key]:fn?fn(e.target.value):e.target.value}));
@@ -830,6 +833,8 @@ function applyTheme(){
 }
 $('#themeSw').innerHTML=Object.keys(THEMES).map(k=>`<button data-th="${k}" title="${THEME_NAMES[k]}" style="background:linear-gradient(135deg,${THEMES[k][0]},${THEMES[k][1]})"></button>`).join('');
 $('#themeSw').onclick=async e=>{const b=e.target.closest('button');if(!b)return;await saveCfg({theme:b.dataset.th});themeApplied='';applyTheme()};
+$('#swDark').onclick=async()=>{await saveCfg({dark:S.cfg.dark===false});$('#swDark').classList.toggle('on',S.cfg.dark!==false);document.body.classList.toggle('light',S.cfg.dark===false)};
+$('#swMod').onclick=async()=>{await saveCfg({mod_enabled:S.cfg.mod_enabled===false});$('#swMod').classList.toggle('on',S.cfg.mod_enabled!==false)};
 $('#swBk').onclick=async()=>{await saveCfg({auto_backup:!S.cfg.auto_backup});$('#swBk').classList.toggle('on',!!S.cfg.auto_backup)};
 const hm=sec=>{sec=+sec||0;const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h?h+' h '+m+' min':m+' min'};
 const kb2=n=>n>1073741824?(n/1073741824).toFixed(1)+' GB':n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';

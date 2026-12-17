@@ -308,7 +308,12 @@
   "Instanz wird kopiert": "Copying instance",
   "Shader": "Shaders",
   "Ressourcenpakete": "Resource packs",
-  "Noch nichts installiert. Shader brauchen Iris, Ressourcenpakete aktivierst du im Spiel unter Optionen.": "Nothing installed yet. Shaders need Iris; enable resource packs in-game under Options."
+  "Noch nichts installiert. Shader brauchen Iris, Ressourcenpakete aktivierst du im Spiel unter Optionen.": "Nothing installed yet. Shaders need Iris; enable resource packs in-game under Options.",
+  "Dunkles Design": "Dark theme",
+  "Ausschalten für das helle Design.": "Turn off for the light theme.",
+  "DeadSky-Mod": "DeadSky mod",
+  "DeadSky-Mod aktiv": "DeadSky mod enabled",
+  "Ausschalten startet Minecraft ohne die DeadSky-Mod. Sie bleibt im Launcher erhalten und wird beim Einschalten sofort wieder genutzt.": "Turning this off starts Minecraft without the DeadSky mod. It stays in the launcher and is used again as soon as you turn it back on."
  },
  "regex": [
   [

@@ -154,6 +154,8 @@ DEFAULT_CFG = {
     "lang": "",              # "" = noch nicht gewählt, "de" oder "en"
     "theme": "violet",
     "auto_backup": False,
+    "mod_enabled": True,     # DeadSky-Mod an/aus (nicht deinstallieren)
+    "dark": True,            # False = helles Design
     "hub_addr": "",
     "hub_key": "",
     "hub_id": "",
@@ -765,8 +767,20 @@ def _same_file(a: Path, b: Path):
         return None
 
 
+MOD_ON = {"v": True}
+
+
 def install_bundled_mods(mc, mods: Path, log):
-    """Kopiert die mitgelieferte DeadSky-Mod (passend zur Minecraft-Version) in den mods-Ordner."""
+    """Kopiert die mitgelieferte DeadSky-Mod (passend zur Minecraft-Version) in den mods-Ordner.
+    Ist die Mod im Launcher ausgeschaltet, wird sie aus dem mods-Ordner genommen (bleibt aber im Launcher)."""
+    if not MOD_ON["v"]:
+        if mods.is_dir():
+            meta = meta_load(mods)
+            for old in mods.glob("deadsky-client-*.jar"):
+                old.unlink(missing_ok=True)
+                meta.pop(old.name, None)
+            meta_save(mods, meta)
+        return
     jars = bundled_mod_jars(mc)
     if not jars:
         return
@@ -1329,6 +1343,8 @@ class Core:
         v = load_version(vid)
         classpath, ndir, game_assets = self.download_game(v)
         java = self.get_java(v)
+        if inst["loader"] == "fabric" and not MOD_ON["v"]:
+            install_bundled_mods(inst["mc"], mods, self.log)
         if inst["loader"] == "fabric" and inst.get("deadsky", True):
             has_api = any(p.name.lower().startswith("fabric-api") for p in mods.glob("*.jar"))
             if inst.get("source") in ("schnellstart", "manuell") or has_api:
@@ -1399,7 +1415,7 @@ THEMES = {"violet": ("#8b5cf6", "#22d3ee"), "ocean": ("#3b82f6", "#06b6d4"), "fo
           "sunset": ("#f97316", "#ec4899"), "rose": ("#f43f5e", "#fb923c"), "gold": ("#eab308", "#f97316")}
 CONFIG_TYPES = {"mode": str, "name": str, "version": str, "instance": str, "snapshots": bool, "fabric": bool, "ram": int,
                 "java": str, "jvm_args": str, "ms_client_id": str, "onboarded": bool, "setup_done": bool, "cf_key": str, "hub_addr": str,
-                "hub_key": str, "allow_offline": bool, "lang": str, "auto_update": bool, "theme": str, "auto_backup": bool}
+                "hub_key": str, "allow_offline": bool, "lang": str, "auto_update": bool, "theme": str, "auto_backup": bool, "mod_enabled": bool, "dark": bool}
 SECRET_KEYS = ("ms_account", "hub_secret", "hub_id")
 
 
@@ -1617,6 +1633,7 @@ class LauncherApp:
 
     def __init__(self):
         self.cfg = load_cfg()
+        MOD_ON["v"] = self.cfg.get("mod_enabled", True) is not False
         self.token = secrets.token_urlsafe(24)
         self.lock = threading.RLock()
         self.logs = collections.deque(maxlen=4000)
@@ -1950,6 +1967,7 @@ class LauncherApp:
             if self.cfg.get(k) != v:
                 changed.add(k)
             self.cfg[k] = v
+        MOD_ON["v"] = self.cfg.get("mod_enabled", True) is not False
         with self.lock:
             save_cfg(self.cfg)
         if changed & {"hub_addr", "hub_key", "name"}:
