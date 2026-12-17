@@ -16,6 +16,7 @@ import dev.deadsky.client.module.impl.LayoutModule;
 import dev.deadsky.client.module.impl.ParticleLimiterModule;
 import dev.deadsky.client.module.impl.DamageTintModule;
 import dev.deadsky.client.module.impl.ChatModule;
+import dev.deadsky.client.module.impl.JumpCirclesModule;
 import dev.deadsky.client.module.impl.NoOverlaysModule;
 import dev.deadsky.client.module.impl.DurabilityNumbersModule;
 import dev.deadsky.client.module.impl.SnapLookModule;
@@ -107,6 +108,7 @@ public final class ModuleManager {
         MODULES.add(new CrosshairModule());
         MODULES.add(new DamageTintModule());
         MODULES.add(new ChatModule());
+        MODULES.add(new JumpCirclesModule());
         MODULES.add(new NoOverlaysModule());
         MODULES.add(new DurabilityNumbersModule());
         MODULES.add(new SnapLookModule());

@@ -166,4 +166,12 @@ public final class Mc {
         }
         return fuse < 0 ? null : String.format(java.util.Locale.ROOT, "%.1f s (%d Bloecke)", fuse / 20.0, (int) Math.sqrt(best));
     }
+
+    public static boolean onGround(Object o) {
+        return c(o).player.onGround();
+    }
+
+    public static double velY(Object o) {
+        return c(o).player.getDeltaMovement().y;
+    }
 }
