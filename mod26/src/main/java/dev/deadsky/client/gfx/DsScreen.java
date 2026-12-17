@@ -15,6 +15,19 @@ public abstract class DsScreen extends Screen {
     @Override
     public final void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         draw(new Gfx(context), mouseX, mouseY, delta);
+        diag(context, mouseX, mouseY);
+    }
+
+    private String lastEvent = "noch kein Klick";
+
+    private void diag(GuiGraphicsExtractor context, int mx, int my) {
+        // Diagnose-Zeile (Testphase): zeigt Mausposition und den letzten Klick, die dieses Menue erhalten hat.
+        try {
+            context.text(net.minecraft.client.Minecraft.getInstance().font,
+                    "Maus " + mx + "," + my + " | " + lastEvent, 2, 2, 0x88FFFFFF, false);
+        } catch (Throwable t) {
+            // ignorieren
+        }
     }
 
     protected abstract void draw(Gfx g, int mouseX, int mouseY, float delta);
@@ -43,7 +56,10 @@ public abstract class DsScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        return onClick(click.x(), click.y(), click.button()) || super.mouseClicked(click, doubled);
+        lastEvent = "Klick " + (int) click.x() + "," + (int) click.y() + " Taste " + click.button();
+        boolean r = onClick(click.x(), click.y(), click.button());
+        lastEvent += r ? " -> verarbeitet" : " -> nicht getroffen";
+        return r || super.mouseClicked(click, doubled);
     }
 
     @Override

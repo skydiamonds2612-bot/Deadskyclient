@@ -11,6 +11,9 @@ for f in root.rglob("*.java"):
     s = s.replace(
         "public final void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {\n        draw(new Gfx(context), mouseX, mouseY, delta);",
         "public final void extractRenderState(GuiGraphicsExtractor context) {\n        draw(new Gfx(context), context.mouseX(), context.mouseY(), context.partialTicks());")
+    s = s.replace(
+        "        diag(context, mouseX, mouseY);",
+        "        diag(context, context.mouseX(), context.mouseY());")
     s = s.replace("super.extractRenderState(g.c, mouseX, mouseY, delta);", "super.extractRenderState(g.c);")
     s = s.replace("(context, tickCounter) -> ModuleManager.renderHud", "(context) -> ModuleManager.renderHud")
     s = s.replace("(scr, ctx, mx, my, d) -> {", "(scr, ctx) -> {\n            int mx = ctx.mouseX();\n            int my = ctx.mouseY();\n            float d = ctx.partialTicks();")
