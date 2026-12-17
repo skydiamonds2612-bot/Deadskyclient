@@ -139,6 +139,7 @@ public final class ModuleManager {
         MODULES.add(new FeatureModule("yrange", "Y-Bereich", "Tiefste und hoechste Y-Hoehe dieser Sitzung.", 466));
         MODULES.add(new FeatureModule("break", "Pausen-Erinnerung", "Erinnert dich nach einstellbar vielen Minuten an eine Pause.", 478).option("Minuten", 45, 5, 180, 5));
         MODULES.add(new FeatureModule("worldage", "Welt-Alter", "Wie viele Minecraft-Tage die Welt alt ist.", 490));
+        MODULES.add(new FeatureModule("mount", "Reittier-HUD", "Beim Reiten: Reittier, dessen Leben, Tempo (BPS) sowie dein Hunger und XP gleichzeitig.", 520));
         MODULES.add(new FeatureModule("rain", "Wetter-Text", "Zeigt klar, Regen oder Gewitter.", 502));
         MODULES.add(new LayoutModule("Scoreboard", "Scoreboard verschieben, skalieren oder ausblenden.", true));
         MODULES.add(new FireOverlayModule());

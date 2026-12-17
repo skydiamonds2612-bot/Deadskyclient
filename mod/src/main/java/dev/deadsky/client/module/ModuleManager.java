@@ -16,6 +16,7 @@ import dev.deadsky.client.module.impl.LayoutModule;
 import dev.deadsky.client.module.impl.ParticleLimiterModule;
 import dev.deadsky.client.module.impl.DamageTintModule;
 import dev.deadsky.client.module.impl.ChatModule;
+import dev.deadsky.client.module.impl.NoOverlaysModule;
 import dev.deadsky.client.module.impl.DurabilityNumbersModule;
 import dev.deadsky.client.module.impl.SnapLookModule;
 import dev.deadsky.client.module.impl.PerspectiveSwitchModule;
@@ -106,6 +107,7 @@ public final class ModuleManager {
         MODULES.add(new CrosshairModule());
         MODULES.add(new DamageTintModule());
         MODULES.add(new ChatModule());
+        MODULES.add(new NoOverlaysModule());
         MODULES.add(new DurabilityNumbersModule());
         MODULES.add(new SnapLookModule());
         MODULES.add(new PerspectiveSwitchModule());
@@ -141,6 +143,7 @@ public final class ModuleManager {
         MODULES.add(new FeatureModule("yrange", "Y-Bereich", "Tiefste und hoechste Y-Hoehe dieser Sitzung.", 466));
         MODULES.add(new FeatureModule("break", "Pausen-Erinnerung", "Erinnert dich nach einstellbar vielen Minuten an eine Pause.", 478).option("Minuten", 45, 5, 180, 5));
         MODULES.add(new FeatureModule("worldage", "Welt-Alter", "Wie viele Minecraft-Tage die Welt alt ist.", 490));
+        MODULES.add(new FeatureModule("mount", "Reittier-HUD", "Beim Reiten: Reittier, dessen Leben, Tempo (BPS) sowie dein Hunger und XP gleichzeitig.", 520));
         MODULES.add(new FeatureModule("rain", "Wetter-Text", "Zeigt klar, Regen oder Gewitter.", 502));
         MODULES.add(new FireOverlayModule());
         MODULES.add(new ClientWorldModule());

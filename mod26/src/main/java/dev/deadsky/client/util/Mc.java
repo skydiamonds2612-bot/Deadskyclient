@@ -125,4 +125,29 @@ public final class Mc {
         }
         return n;
     }
+
+    public static boolean riding(Object o) {
+        return c(o).player.getVehicle() != null;
+    }
+
+    public static String vehicleName(Object o) {
+        String s = c(o).player.getVehicle().getType().toString();
+        int i = s.lastIndexOf('.');
+        return i >= 0 ? s.substring(i + 1) : s;
+    }
+
+    public static float vehicleHealth(Object o) {
+        net.minecraft.world.entity.Entity v = c(o).player.getVehicle();
+        return v instanceof net.minecraft.world.entity.LivingEntity ? ((net.minecraft.world.entity.LivingEntity) v).getHealth() : -1f;
+    }
+
+    public static float vehicleMaxHealth(Object o) {
+        net.minecraft.world.entity.Entity v = c(o).player.getVehicle();
+        return v instanceof net.minecraft.world.entity.LivingEntity ? ((net.minecraft.world.entity.LivingEntity) v).getMaxHealth() : -1f;
+    }
+
+    public static double vehicleSpeed(Object o) {
+        net.minecraft.world.phys.Vec3 d = c(o).player.getVehicle().getDeltaMovement();
+        return Math.sqrt(d.x * d.x + d.z * d.z) * 20.0;
+    }
 }

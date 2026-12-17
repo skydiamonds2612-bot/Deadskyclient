@@ -13,6 +13,7 @@
     "ScoreboardMixin",
     "BossBarMixin",
     "DurabilityMixin",
+    "PumpkinMixin",
     "ChatMixin",
     "MouseScrollMixin",
     "ChatSendMixin",

@@ -242,6 +242,16 @@ public final class Features {
                 out.add(String.format(Locale.ROOT, "Welt: %d Tage alt", t / 24000));
                 break;
             }
+            case "mount":
+                if (Mc.riding(mc)) {
+                    out.add(String.format(Locale.ROOT, "Reittier: %s", Mc.vehicleName(mc).replace('_', ' ')));
+                    if (Mc.vehicleMaxHealth(mc) > 0) {
+                        out.add(String.format(Locale.ROOT, "Reittier-Leben: %.1f/%.1f", Mc.vehicleHealth(mc), Mc.vehicleMaxHealth(mc)));
+                    }
+                    out.add(String.format(Locale.ROOT, "Tempo: %.1f BPS", Mc.vehicleSpeed(mc)));
+                    out.add(String.format(Locale.ROOT, "Hunger %d/20, XP-Level %d", Mc.food(mc), Mc.xpLevel(mc)));
+                }
+                break;
             case "rain":
                 out.add(Mc.thundering(mc) ? "Wetter: Gewitter" : Mc.raining(mc) ? "Wetter: Regen" : "Wetter: klar");
                 break;
