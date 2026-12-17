@@ -242,6 +242,10 @@ jobs:
             echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "Mount|StatusBar|ExperienceBar|JumpBar|renderMainHud|extractMainHud|Overlay|Hotbar|Tooltip|ItemDecorations|Pumpkin|addVisibleMessage|Crosshair|Bundle|ItemDecoration" | cut -c1-200 | head -16
           done
           unzip -Z1 "$J" | grep -iE "tooltip/.*(Bundle|Container|Shulker)|BundleTooltip|ContainerTooltip" | head -8
+          echo "=====R5 ${{ matrix.mc }}"
+          for c in net.minecraft.client.gui.screens.Screen net.minecraft.client.input.MouseButtonEvent net.minecraft.client.input.MouseButtonInfo net.minecraft.client.MouseHandler net.minecraft.client.gui.components.events.GuiEventListener net.minecraft.client.gui.GuiGraphicsExtractor; do
+            echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "mouse|click|double|x\(|y\(|button|screenScale|guiScale" | cut -c1-190 | head -22
+          done
           echo "=====ENDSIGS"
       - run: rm -f mod26/build/libs/*-sources.jar mod26/build/libs/*-dev.jar
       - uses: actions/upload-artifact@v4
