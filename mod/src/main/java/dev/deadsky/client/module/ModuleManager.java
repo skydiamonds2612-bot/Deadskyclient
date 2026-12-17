@@ -15,6 +15,7 @@ import dev.deadsky.client.module.impl.FireOverlayModule;
 import dev.deadsky.client.module.impl.LayoutModule;
 import dev.deadsky.client.module.impl.ParticleLimiterModule;
 import dev.deadsky.client.module.impl.DamageTintModule;
+import dev.deadsky.client.module.impl.ChatModule;
 import dev.deadsky.client.module.impl.FeatureModule;
 import dev.deadsky.client.module.impl.ProfilesModule;
 import dev.deadsky.client.module.impl.FpsModule;
@@ -100,6 +101,7 @@ public final class ModuleManager {
         MODULES.add(new ZoomModule().cat("Bewegung"));
         MODULES.add(new CrosshairModule());
         MODULES.add(new DamageTintModule());
+        MODULES.add(new ChatModule());
         MODULES.add(new FeatureModule("facing", "Blickrichtung", "Himmelsrichtung und Grad, in die du schaust.", 130));
         MODULES.add(new FeatureModule("angles", "Blickwinkel", "Yaw und Pitch deiner Blickrichtung.", 142));
         MODULES.add(new FeatureModule("axis", "Achsen-Hinweis", "Zeigt, auf welche Achse (+X, -Z ...) du schaust.", 154));

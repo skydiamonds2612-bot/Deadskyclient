@@ -8,6 +8,8 @@
     "GameRendererMixin",
     "SplashOverlayMixin",
     "BossBarMixin",
+    "ChatMixin",
+    "ChatSendMixin",
     "ScoreboardMixin",
     "ScoreboardHudMixin",
     "ScoreboardNumbersMixin",

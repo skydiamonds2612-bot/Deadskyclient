@@ -12,6 +12,8 @@
     "DimensionTimeMixin",
     "ScoreboardMixin",
     "BossBarMixin",
+    "ChatMixin",
+    "ChatSendMixin",
     "ScoreboardNumbersMixin"
   ],
   "injectors": {
