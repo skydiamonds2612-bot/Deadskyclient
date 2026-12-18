@@ -1,29 +1,30 @@
 package dev.deadsky.client.util;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.deadsky.client.module.ModuleManager;
 import dev.deadsky.client.module.impl.RainbowBlockOutlineModule;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.ShapeRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.lang.reflect.Method;
 
-/** 3D-Zeichnen fuer Minecraft 26.x (neue Level-Render-API). Haelt unsere Module von den Versionsdetails fern. */
+/**
+ * 3D-Zeichnen fuer Minecraft 26.x (neue Level-Render-API). Alles Versionsabhaengige laeuft ueber Reflection,
+ * damit dieselbe Datei in 26.1 bis 26.4 uebersetzt werden kann.
+ */
 public final class World26 {
     private World26() {
     }
 
     private static boolean broken;
     private static boolean logged;
-    private static RenderType lines;
+    private static Object lines;
+    private static Method renderShape;
+    private static Method getBuffer;
+    private static Method endBatch;
 
     public static void init() {
         LevelRenderEvents.AFTER_TRANSLUCENT_FEATURES.register(ctx -> {
@@ -31,8 +32,8 @@ public final class World26 {
                 return;
             }
             try {
-                final PoseStack ps = ctx.poseStack();
-                final MultiBufferSource.BufferSource bs = ctx.bufferSource();
+                final Object ps = call(ctx, "poseStack");
+                final Object bs = call(ctx, "bufferSource");
                 final Vec3 cam = camPos();
                 WorldRenderContext adapter = new WorldRenderContext() {
                     @Override
@@ -51,7 +52,7 @@ public final class World26 {
                     }
                 };
                 ModuleManager.renderWorld(adapter);
-                bs.endBatch(linesType());
+                flush(bs);
             } catch (Throwable t) {
                 fail(t);
             }
@@ -78,11 +79,10 @@ public final class World26 {
                 }
                 Vec3 cam = camPos();
                 float[] c = Rainbow.floats(0f);
-                int argb = 0xFF000000 | ((int) (c[0] * 255) << 16) | ((int) (c[1] * 255) << 8) | (int) (c[2] * 255);
-                MultiBufferSource.BufferSource bs = ctx.bufferSource();
-                VertexConsumer vc = bs.getBuffer(linesType());
-                ShapeRenderer.renderShape(ctx.poseStack(), vc, shape, pos.getX() - cam.x, pos.getY() - cam.y, pos.getZ() - cam.z, argb, 2.0f);
-                bs.endBatch(linesType());
+                Object bs = call(ctx, "bufferSource");
+                draw(call(ctx, "poseStack"), bs, shape, pos.getX() - cam.x, pos.getY() - cam.y, pos.getZ() - cam.z,
+                        c[0], c[1], c[2], 1.0f);
+                flush(bs);
                 return false;
             } catch (Throwable t) {
                 fail(t);
@@ -100,12 +100,61 @@ public final class World26 {
         broken = true;
     }
 
-    public static RenderType linesType() throws Exception {
+    private static Object call(Object o, String name) throws Exception {
+        for (Method m : o.getClass().getMethods()) {
+            if (m.getName().equals(name) && m.getParameterCount() == 0) {
+                m.setAccessible(true);
+                return m.invoke(o);
+            }
+        }
+        throw new NoSuchMethodException(name);
+    }
+
+    private static Method find(Class<?> c, String name, int params) {
+        for (Method m : c.getMethods()) {
+            if (m.getName().equals(name) && m.getParameterCount() == params) {
+                return m;
+            }
+        }
+        return null;
+    }
+
+    private static Object linesType() throws Exception {
         if (lines == null) {
             Class<?> c = Class.forName("net.minecraft.client.renderer.rendertype.RenderTypes");
-            lines = (RenderType) c.getMethod("lines").invoke(null);
+            lines = c.getMethod("lines").invoke(null);
         }
         return lines;
+    }
+
+    private static void flush(Object bs) throws Exception {
+        if (endBatch == null) {
+            endBatch = find(bs.getClass(), "endBatch", 1);
+        }
+        if (endBatch != null) {
+            endBatch.invoke(bs, linesType());
+        }
+    }
+
+    /** Zeichnet den Rahmen einer Form; Position relativ zur Kamera. */
+    public static void draw(Object poseStack, Object bufferSource, VoxelShape shape, double x, double y, double z,
+                            float r, float g, float b, float a) throws Exception {
+        if (renderShape == null) {
+            Class<?> sr = Class.forName("net.minecraft.client.renderer.ShapeRenderer");
+            for (Method m : sr.getMethods()) {
+                if (m.getName().equals("renderShape")) {
+                    renderShape = m;
+                }
+            }
+            getBuffer = find(bufferSource.getClass(), "getBuffer", 1);
+        }
+        Object vc = getBuffer.invoke(bufferSource, linesType());
+        int argb = (Math.round(a * 255f) << 24) | (Math.round(r * 255f) << 16) | (Math.round(g * 255f) << 8) | Math.round(b * 255f);
+        if (renderShape.getParameterCount() == 8) {
+            renderShape.invoke(null, poseStack, vc, shape, x, y, z, argb, 2.0f);
+        } else {
+            renderShape.invoke(null, poseStack, vc, shape, x, y, z, argb);
+        }
     }
 
     public static Vec3 camPos() throws Exception {
