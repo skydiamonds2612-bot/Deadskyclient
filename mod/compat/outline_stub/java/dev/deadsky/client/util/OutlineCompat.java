@@ -1,7 +1,6 @@
 package dev.deadsky.client.util;
 
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
@@ -19,9 +18,45 @@ public final class OutlineCompat {
 
     private static Method outlineMethod;
 
-    public static void flush(Object consumers) {
-        if (consumers instanceof VertexConsumerProvider.Immediate im) {
-            im.draw(RenderLayer.getLines());
+    private static Object lines;
+
+    private static Object linesLayer() throws Exception {
+        if (lines == null) {
+            for (String cn : new String[]{"net.minecraft.client.render.RenderLayers", "net.minecraft.client.render.RenderLayer"}) {
+                try {
+                    Class<?> c = Class.forName(cn);
+                    for (String mn : new String[]{"lines", "getLines"}) {
+                        try {
+                            lines = c.getMethod(mn).invoke(null);
+                            return lines;
+                        } catch (NoSuchMethodException ignored) {
+                            // naechster Name
+                        }
+                    }
+                } catch (ClassNotFoundException ignored) {
+                    // naechste Klasse
+                }
+            }
+            throw new IllegalStateException("Linien-Layer nicht gefunden");
+        }
+        return lines;
+    }
+
+    private static Method named(Object o, String name, int params) {
+        for (Method m : o.getClass().getMethods()) {
+            if (m.getName().equals(name) && m.getParameterCount() == params) {
+                return m;
+            }
+        }
+        return null;
+    }
+
+    public static void flush(Object consumers) throws Exception {
+        if (consumers instanceof VertexConsumerProvider.Immediate) {
+            Method m = named(consumers, "draw", 1);
+            if (m != null) {
+                m.invoke(consumers, linesLayer());
+            }
         }
     }
 
@@ -54,7 +89,7 @@ public final class OutlineCompat {
                                  float r, float g, float b, float a) {
         try {
             VertexConsumerProvider vcp = (VertexConsumerProvider) ctx.consumers();
-            VertexConsumer vc = vcp.getBuffer(RenderLayer.getLines());
+            VertexConsumer vc = (VertexConsumer) named(vcp, "getBuffer", 1).invoke(vcp, linesLayer());
             int argb = (Math.round(a * 255f) << 24) | (Math.round(r * 255f) << 16) | (Math.round(g * 255f) << 8) | Math.round(b * 255f);
             if (outlineMethod == null) {
                 Class<?> vr = Class.forName("net.minecraft.client.render.VertexRendering");

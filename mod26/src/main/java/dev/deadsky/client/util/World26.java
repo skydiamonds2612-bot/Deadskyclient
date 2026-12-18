@@ -158,7 +158,17 @@ public final class World26 {
     }
 
     public static Vec3 camPos() throws Exception {
-        Object cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+        Object gr = Minecraft.getInstance().gameRenderer;
+        Object cam = null;
+        for (Method m : gr.getClass().getMethods()) {
+            if (m.getParameterCount() == 0 && m.getReturnType() == net.minecraft.client.Camera.class) {
+                cam = m.invoke(gr);
+                break;
+            }
+        }
+        if (cam == null) {
+            throw new IllegalStateException("Kamera nicht gefunden");
+        }
         for (Method m : cam.getClass().getMethods()) {
             if (m.getParameterCount() == 0 && m.getReturnType() == Vec3.class
                     && (m.getName().equals("position") || m.getName().equals("getPosition") || m.getName().equals("getPos"))) {
