@@ -2,7 +2,9 @@
 # Diagnose: welche Render-Schnittstellen gibt es in dieser Minecraft-/Fabric-Version?
 pickjar() {
   local j
-  j=$(find ~/.gradle mod26/.gradle -name "minecraft-merged-deobf-*.jar" ! -name "*sources*" 2>/dev/null | head -1)
+  echo "jars:" >&2; find ~/.gradle mod26/.gradle -name "minecraft-*merged*.jar" ! -name "*sources*" 2>/dev/null >&2
+  j=$(find ~/.gradle mod26/.gradle -name "minecraft-merged-deobf-*$1*.jar" ! -name "*sources*" 2>/dev/null | head -1)
+  [ -z "$j" ] && j=$(find ~/.gradle mod26/.gradle -name "minecraft-merged-deobf-*.jar" ! -name "*sources*" 2>/dev/null | head -1)
   [ -z "$j" ] && j=$(find ~/.gradle -name "minecraft-*merged*$1*.jar" ! -name "*sources*" 2>/dev/null | head -1)
   [ -z "$j" ] && j=$(find ~/.gradle -name "minecraft-*merged*.jar" ! -name "*sources*" 2>/dev/null | head -1)
   echo "$j"
@@ -44,4 +46,7 @@ for c in $(unzip -Z1 "$J" | grep -E "^net/minecraft/(gizmos/.*|client/renderer/(
   echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -E "public" | cut -c1-200 | head -18
 done
 unzip -Z1 "$J" | grep -iE "gizmo" | head -30
+for c in net.minecraft.gizmos.Gizmos net.minecraft.gizmos.GizmoStyle net.minecraft.gizmos.GizmoProperties net.minecraft.gizmos.GizmoCollector; do
+  echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -E "public|rror" | cut -c1-220 | head -30
+done
 echo "=====ENDR8"
