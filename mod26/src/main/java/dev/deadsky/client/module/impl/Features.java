@@ -26,6 +26,9 @@ public final class Features {
     private static double minY = Double.MAX_VALUE, maxY = -Double.MAX_VALUE;
     private static long lastTicks = -1, lastReal;
     private static double tps = 20.0;
+    private static boolean sessionSet, wasGround;
+    private static double sessionX, sessionZ, walked, lastWx = Double.NaN, lastWz;
+    private static int jumpCount;
     private static long worldStartTicks = -1;
 
     public static void reset(String id, double arg) {
@@ -42,6 +45,16 @@ public final class Features {
                 maxFps = 0;
                 sumFps = 0;
                 nFps = 0;
+                break;
+            case "walked":
+                walked = 0;
+                lastWx = Double.NaN;
+                break;
+            case "jumps":
+                jumpCount = 0;
+                break;
+            case "spawndist":
+                sessionSet = false;
                 break;
             case "yrange":
                 minY = Double.MAX_VALUE;
@@ -276,6 +289,76 @@ public final class Features {
             case "fallspeed": {
                 double v = Math.abs(Mc.velY(mc)) * 20.0;
                 out.add(String.format(Locale.ROOT, "Vertikal: %.1f Bloecke/s", v));
+                break;
+            }
+            case "xpneeded": {
+                int lv = Mc.xpLevel(mc);
+                int need = lv <= 15 ? 2 * lv + 7 : lv <= 30 ? 5 * lv - 38 : 9 * lv - 158;
+                out.add(String.format(Locale.ROOT, "Bis Level %d: %d XP", lv + 1, Math.round(need * (1f - Mc.xpProgress(mc)))));
+                break;
+            }
+            case "totalxp": {
+                int lv = Mc.xpLevel(mc);
+                double base = lv <= 16 ? lv * lv + 6.0 * lv : lv <= 31 ? 2.5 * lv * lv - 40.5 * lv + 360 : 4.5 * lv * lv - 162.5 * lv + 2220;
+                int need = lv <= 15 ? 2 * lv + 7 : lv <= 30 ? 5 * lv - 38 : 9 * lv - 158;
+                out.add("XP gesamt: " + Math.round(base + need * Mc.xpProgress(mc)));
+                break;
+            }
+            case "healthbar": {
+                int hp = Math.max(0, Math.min(20, Math.round(Mc.health(mc))));
+                int full = hp / 2;
+                StringBuilder sb = new StringBuilder("\u00a7c");
+                for (int i = 0; i < 10; i++) {
+                    if (i == full + hp % 2) {
+                        sb.append("\u00a78");
+                    }
+                    sb.append("\u2665");
+                }
+                out.add(sb.toString());
+                break;
+            }
+            case "spawndist": {
+                if (!sessionSet) {
+                    sessionX = Mc.x(mc);
+                    sessionZ = Mc.z(mc);
+                    sessionSet = true;
+                }
+                out.add(String.format(Locale.ROOT, "Vom Start: %d Bloecke", Math.round(Math.hypot(Mc.x(mc) - sessionX, Mc.z(mc) - sessionZ))));
+                break;
+            }
+            case "walked": {
+                double x = Mc.x(mc), z = Mc.z(mc);
+                if (lastWx == lastWx) {
+                    double d = Math.hypot(x - lastWx, z - lastWz);
+                    if (d < 10) {
+                        walked += d;
+                    }
+                }
+                lastWx = x;
+                lastWz = z;
+                out.add(String.format(Locale.ROOT, "Gelaufen: %d Bloecke", Math.round(walked)));
+                break;
+            }
+            case "jumps": {
+                boolean g = Mc.onGround(mc);
+                if (wasGround && !g && Mc.velY(mc) > 0.2) {
+                    jumpCount++;
+                }
+                wasGround = g;
+                out.add("Spruenge: " + jumpCount);
+                break;
+            }
+            case "memory": {
+                Runtime rt = Runtime.getRuntime();
+                long used = (rt.totalMemory() - rt.freeMemory()) / 1048576L;
+                out.add("Speicher: " + used + " / " + (rt.maxMemory() / 1048576L) + " MB");
+                break;
+            }
+            case "dayphase": {
+                long t = Mc.dayTime(mc) % 24000;
+                String p = t < 1000 ? "Sonnenaufgang" : t < 6000 ? "Morgen" : t < 9000 ? "Mittag" : t < 12000 ? "Nachmittag"
+                        : t < 13000 ? "Abend" : t < 23000 ? "Nacht" : "Daemmerung";
+                out.add("Tageszeit: " + p);
                 break;
             }
             case "rain":

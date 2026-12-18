@@ -150,6 +150,14 @@ public final class ModuleManager {
         MODULES.add(new FeatureModule("playtime", "Spielzeit-Anzeige", "Wie lange du in dieser Sitzung schon spielst.", 568));
         MODULES.add(new FeatureModule("gameday", "Spieltag", "Die Nummer des aktuellen Minecraft-Tages.", 580));
         MODULES.add(new FeatureModule("fallspeed", "Fallgeschwindigkeit", "Vertikale Geschwindigkeit in Bloecken pro Sekunde.", 592));
+        MODULES.add(new FeatureModule("xpneeded", "XP bis Level-Up", "Wie viele XP-Punkte dir bis zum naechsten Level fehlen.", 604));
+        MODULES.add(new FeatureModule("totalxp", "XP-Gesamt", "Deine gesamten XP-Punkte als Zahl.", 616));
+        MODULES.add(new FeatureModule("healthbar", "Herzen-Leiste", "Deine Herzen als einfache Textleiste.", 628));
+        MODULES.add(new FeatureModule("spawndist", "Abstand zum Start", "Entfernung zu der Stelle, an der du das Modul eingeschaltet hast.", 640));
+        MODULES.add(new FeatureModule("walked", "Lauf-Zaehler", "Zaehlt, wie viele Bloecke du seit dem Einschalten gelaufen bist.", 652));
+        MODULES.add(new FeatureModule("jumps", "Sprung-Zaehler", "Zaehlt deine Spruenge.", 664));
+        MODULES.add(new FeatureModule("memory", "Speicher-Anzeige", "Genutzter und maximaler Java-Speicher.", 676));
+        MODULES.add(new FeatureModule("dayphase", "Tageszeit-Text", "Morgen, Mittag, Abend oder Nacht als Wort.", 688));
         MODULES.add(new FeatureModule("rain", "Wetter-Text", "Zeigt klar, Regen oder Gewitter.", 502));
         MODULES.add(new LayoutModule("Scoreboard", "Scoreboard verschieben, skalieren oder ausblenden.", true));
         MODULES.add(new FireOverlayModule());
