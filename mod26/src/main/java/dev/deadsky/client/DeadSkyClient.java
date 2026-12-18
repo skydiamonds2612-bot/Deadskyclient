@@ -27,7 +27,7 @@ public class DeadSkyClient implements ClientModInitializer {
         zoomKey = dev.deadsky.client.gfx.KeyCompat.bind("key.deadsky.zoom", GLFW.GLFW_KEY_C);
 
         dev.deadsky.client.util.CombatTracker.init();
-        net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(ModuleManager::renderWorld);
+        dev.deadsky.client.util.World26.init();
         ModuleManager.init();
 
         ClientTickEvents.START_CLIENT_TICK.register(ModuleManager::tick);

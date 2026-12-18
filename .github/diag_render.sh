@@ -24,9 +24,9 @@ for FR in $(find ~/.gradle -name "fabric-rendering-v1*.jar" ! -name "*sources*" 
 done
 J=$(find ~/.gradle -name "minecraft-*merged*.jar" ! -name "*sources*" 2>/dev/null | head -1)
 for c in net.minecraft.client.Camera net.minecraft.client.renderer.state.level.BlockOutlineRenderState net.minecraft.client.renderer.state.level.CameraRenderState net.minecraft.client.renderer.rendertype.RenderTypes net.minecraft.client.renderer.MultiBufferSource\$BufferSource; do
-  echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "position|pos\(|pos;|shape|lines|endBatch|getBuffer|public .*(x|y|z)\(" | cut -c1-230 | head -16
+  echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "position|pos\(|pos;|shape|lines|endBatch|getBuffer|rror|not found|(x|y|z)\(" | cut -c1-230 | head -16
 done
 for c in net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraft.client.renderer.entity.EntityRenderer net.minecraft.client.renderer.entity.LivingEntityRenderer net.minecraft.client.renderer.entity.state.AvatarRenderState net.minecraft.client.renderer.entity.state.EntityRenderState; do
-  echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "nameTag|nametag|label|displayName|scoreText|shouldShowName" | cut -c1-230 | head -14
+  echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "nameTag|nametag|label|displayName|scoreText|shouldShowName|rror|not found" | cut -c1-230 | head -14
 done
 echo "=====ENDR7"
