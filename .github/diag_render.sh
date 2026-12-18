@@ -1,5 +1,12 @@
 #!/bin/bash
 # Diagnose: welche Render-Schnittstellen gibt es in dieser Minecraft-/Fabric-Version?
+pickjar() {
+  local j
+  j=$(find ~/.gradle mod26/.gradle -name "minecraft-merged-deobf-*.jar" ! -name "*sources*" 2>/dev/null | head -1)
+  [ -z "$j" ] && j=$(find ~/.gradle -name "minecraft-*merged*$1*.jar" ! -name "*sources*" 2>/dev/null | head -1)
+  [ -z "$j" ] && j=$(find ~/.gradle -name "minecraft-*merged*.jar" ! -name "*sources*" 2>/dev/null | head -1)
+  echo "$j"
+}
 echo "=====R6 $1"
 for FR in $(find ~/.gradle -name "fabric-rendering-v1*.jar" ! -name "*sources*" 2>/dev/null | head -2); do
   echo "## jar $FR"
@@ -8,7 +15,7 @@ for FR in $(find ~/.gradle -name "fabric-rendering-v1*.jar" ! -name "*sources*" 
     echo "## $c"; javap -p -cp "$FR" "$c" 2>&1 | cut -c1-220 | head -40
   done
 done
-J=$(find ~/.gradle -name "minecraft-*merged*.jar" ! -name "*sources*" 2>/dev/null | grep -v "/1\.21\." | sort | tail -1); [ -z "$J" ] && J=$(find ~/.gradle -name "minecraft-*merged*.jar" ! -name "*sources*" 2>/dev/null | head -1)
+J=$(pickjar "$1")
 echo "## mc $J"
 for c in $(unzip -Z1 "$J" | grep -E "^net/minecraft/client/(renderer/(ShapeRenderer|LevelRenderer|rendertype/RenderTypes|RenderType|OutlineBufferSource|MultiBufferSource)|render/(VertexRendering|WorldRenderer|RenderLayer))\.class$" | sed 's/\.class$//;s#/#.#g'); do
   echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "outline|line|shape|renderBlockOutline|submit|extract|bufferSource|static .*RenderType|static .*RenderLayer" | cut -c1-230 | head -24
@@ -22,7 +29,7 @@ for FR in $(find ~/.gradle -name "fabric-rendering-v1*.jar" ! -name "*sources*" 
     echo "## $c"; javap -p -cp "$FR" "$c" 2>&1 | grep -E "public (static final|abstract|default)" | cut -c1-230 | head -20
   done
 done
-J=$(find ~/.gradle -name "minecraft-*merged*.jar" ! -name "*sources*" 2>/dev/null | grep -v "/1\.21\." | sort | tail -1); [ -z "$J" ] && J=$(find ~/.gradle -name "minecraft-*merged*.jar" ! -name "*sources*" 2>/dev/null | head -1)
+J=$(pickjar "$1")
 for c in net.minecraft.client.Camera net.minecraft.client.renderer.state.level.BlockOutlineRenderState net.minecraft.client.renderer.state.level.CameraRenderState net.minecraft.client.renderer.rendertype.RenderTypes net.minecraft.client.renderer.MultiBufferSource\$BufferSource; do
   echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "position|pos\(|pos;|shape|lines|endBatch|getBuffer|rror|not found|(x|y|z)\(" | cut -c1-230 | head -16
 done
@@ -31,9 +38,10 @@ for c in net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraf
 done
 echo "=====ENDR7"
 echo "=====R8 $1"
-J=$(find ~/.gradle -name "minecraft-*merged*.jar" ! -name "*sources*" 2>/dev/null | grep -v "/1\.21\." | sort | tail -1)
+J=$(pickjar "$1")
 echo "## jar $J"
 for c in $(unzip -Z1 "$J" | grep -E "^net/minecraft/(gizmos/.*|client/renderer/(ShapeRenderer|rendertype/RenderTypes|rendertype/RenderType)|client/Camera)\.class$" | grep -v '\$' | sed 's/\.class$//;s#/#.#g' | head -20); do
   echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -E "public" | cut -c1-200 | head -18
 done
+unzip -Z1 "$J" | grep -iE "gizmo" | head -30
 echo "=====ENDR8"
