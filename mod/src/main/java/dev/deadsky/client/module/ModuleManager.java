@@ -147,6 +147,11 @@ public final class ModuleManager {
         MODULES.add(new FeatureModule("worldage", "Welt-Alter", "Wie viele Minecraft-Tage die Welt alt ist.", 490));
         MODULES.add(new FeatureModule("mount", "Reittier-HUD", "Beim Reiten: Reittier, dessen Leben, Tempo (BPS) sowie dein Hunger und XP gleichzeitig.", 520));
         MODULES.add(new FeatureModule("tnt", "TNT-Countdown", "Zeigt bei gezuendetem, sichtbarem TNT in deiner Naehe die Restzeit bis zur Explosion (nur Sichtlinie, bis 32 Bloecke).", 532));
+        MODULES.add(new FeatureModule("gametime", "Spiel-Uhrzeit", "Die Minecraft-Tageszeit als Uhrzeit (6:00 = Sonnenaufgang).", 544));
+        MODULES.add(new FeatureModule("realclock", "Echte Uhrzeit", "Deine echte Uhrzeit mit Sekunden.", 556));
+        MODULES.add(new FeatureModule("playtime", "Spielzeit-Anzeige", "Wie lange du in dieser Sitzung schon spielst.", 568));
+        MODULES.add(new FeatureModule("gameday", "Spieltag", "Die Nummer des aktuellen Minecraft-Tages.", 580));
+        MODULES.add(new FeatureModule("fallspeed", "Fallgeschwindigkeit", "Vertikale Geschwindigkeit in Bloecken pro Sekunde.", 592));
         MODULES.add(new FeatureModule("rain", "Wetter-Text", "Zeigt klar, Regen oder Gewitter.", 502));
         MODULES.add(new FireOverlayModule());
         MODULES.add(new ClientWorldModule());

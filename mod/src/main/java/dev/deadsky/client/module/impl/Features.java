@@ -259,6 +259,25 @@ public final class Features {
                 }
                 break;
             }
+            case "gametime": {
+                long inDay = (Mc.dayTime(mc) + 6000) % 24000;
+                out.add(String.format(Locale.ROOT, "Spielzeit: %02d:%02d", inDay / 1000, (inDay % 1000) * 60 / 1000));
+                break;
+            }
+            case "realclock":
+                out.add("Uhrzeit: " + java.time.LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss")));
+                break;
+            case "playtime":
+                out.add("Online seit: " + mmss((now - START) / 1000));
+                break;
+            case "gameday":
+                out.add("Spieltag: " + (Mc.dayTime(mc) / 24000L + 1));
+                break;
+            case "fallspeed": {
+                double v = Math.abs(Mc.velY(mc)) * 20.0;
+                out.add(String.format(Locale.ROOT, "Vertikal: %.1f Bloecke/s", v));
+                break;
+            }
             case "rain":
                 out.add(Mc.thundering(mc) ? "Wetter: Gewitter" : Mc.raining(mc) ? "Wetter: Regen" : "Wetter: klar");
                 break;
