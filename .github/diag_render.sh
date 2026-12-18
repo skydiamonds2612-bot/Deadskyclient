@@ -15,3 +15,15 @@ for c in $(unzip -Z1 "$J" | grep -E "^net/minecraft/client/(renderer/(ShapeRende
 done
 unzip -Z1 "$J" | grep -iE "client/renderer/(state/)?.*(Outline|BlockOutline|Level)RenderState|client/renderer/.*Collector|SubmitNodeCollector|OrderedSubmit" | head -12
 echo "=====ENDR6"
+# --- Teil 2: genaue Namen ---
+echo "=====R7 $1"
+for FR in $(find ~/.gradle -name "fabric-rendering-v1*.jar" ! -name "*sources*" 2>/dev/null | head -1); do
+  for c in net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents net.fabricmc.fabric.api.client.rendering.v1.level.LevelTerrainRenderContext net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext net.fabricmc.fabric.api.client.rendering.v1.world.WorldTerrainRenderContext net.fabricmc.fabric.api.client.rendering.v1.world.WorldExtractionContext; do
+    echo "## $c"; javap -p -cp "$FR" "$c" 2>&1 | grep -E "public (static final|abstract|default)" | cut -c1-230 | head -20
+  done
+done
+J=$(find ~/.gradle -name "minecraft-*merged*.jar" ! -name "*sources*" 2>/dev/null | head -1)
+for c in net.minecraft.client.Camera net.minecraft.client.renderer.state.level.BlockOutlineRenderState net.minecraft.client.renderer.state.level.CameraRenderState net.minecraft.client.renderer.rendertype.RenderTypes net.minecraft.client.renderer.MultiBufferSource\$BufferSource; do
+  echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "position|pos\(|pos;|shape|lines|endBatch|getBuffer|public .*(x|y|z)\(" | cut -c1-230 | head -16
+done
+echo "=====ENDR7"
