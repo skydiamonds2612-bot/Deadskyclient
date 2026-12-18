@@ -19,7 +19,7 @@ public class ClickGuiScreen extends DsScreen {
     private static final String[] CATEGORIES = {"Favoriten", "HUD", "Info", "PvP", "Bauen", "Render", "Bewegung"};
     private static int selected = 1;
     private static String query = "";
-    private static final int W = 360, H = 262, SIDE = 90, ROW = 26, PER_PAGE = 6;
+    private static final int W = 360, H = 262, SIDE = 90, ROW = 13, PER_PAGE = 15;
 
     private int px, py, page;
 
@@ -101,20 +101,23 @@ public class ClickGuiScreen extends DsScreen {
         int ry = top;
         for (Module m : mods) {
             boolean on = m.isEnabled();
-            boolean hover = inside(mouseX, mouseY, x0, ry, x1 - x0, ROW - 3);
-            Ui.gradient(ctx, x0, ry, x1 - x0, ROW - 3, 4, hover ? 0xFF2A2352 : 0xFF1F1943, hover ? 0xFF1C1640 : 0xFF151030);
+            boolean hover = inside(mouseX, mouseY, x0, ry, x1 - x0, ROW - 1);
+            Ui.gradient(ctx, x0, ry, x1 - x0, ROW - 1, 4, hover ? 0xFF2A2352 : 0xFF1F1943, hover ? 0xFF1C1640 : 0xFF151030);
             if (on) {
-                Ui.round(ctx, x0, ry + 3, 2, ROW - 9, 1, accent());
+                Ui.round(ctx, x0, ry + 2, 2, ROW - 5, 1, accent());
             }
-            ctx.drawTextWithShadow(textRenderer, m.name, x0 + 8, ry + 4, 0xFFFFFFFF);
+            ctx.drawTextWithShadow(textRenderer, m.name, x0 + 8, ry + 2, 0xFFFFFFFF);
             boolean hasSet = !m.settings().isEmpty();
-            String desc = textRenderer.trimToWidth(m.description, x1 - x0 - (hasSet ? 120 : 76));
-            if (hasSet) {
-                ctx.drawTextWithShadow(textRenderer, "§7Einst.", x1 - 88, ry + 6, 0xFFFFFFFF);
+            int dx = x0 + 8 + textRenderer.getWidth(m.name) + 8;
+            int dw = x1 - (hasSet ? 92 : 52) - dx;
+            if (dw > 24) {
+                ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(m.description, dw), dx, ry + 2, 0xFF6F6A99);
             }
-            ctx.drawTextWithShadow(textRenderer, desc, x0 + 8, ry + 14, 0xFF8A86B0);
-            ctx.drawTextWithShadow(textRenderer, "★", x1 - 48, ry + 6, ModuleManager.isFavorite(m.name) ? 0xFFFFD84D : 0xFF55507A);
-            int tx = x1 - 34, ty = ry + 5;
+            if (hasSet) {
+                ctx.drawTextWithShadow(textRenderer, "§7Einst.", x1 - 88, ry + 2, 0xFFFFFFFF);
+            }
+            ctx.drawTextWithShadow(textRenderer, "★", x1 - 48, ry + 2, ModuleManager.isFavorite(m.name) ? 0xFFFFD84D : 0xFF55507A);
+            int tx = x1 - 34, ty = ry;
             Ui.toggle(ctx, tx, ty, on, accent());
             ry += ROW;
         }
@@ -148,7 +151,7 @@ public class ClickGuiScreen extends DsScreen {
             int pagesr = Math.max(1, (allr.size() + PER_PAGE - 1) / PER_PAGE);
             int pg = Math.min(page, pagesr - 1);
             for (Module m : allr.subList(pg * PER_PAGE, Math.min(allr.size(), (pg + 1) * PER_PAGE))) {
-                if (inside(mx, my, x0r, ryr, x1r - x0r, ROW - 3) && !m.settings().isEmpty()) {
+                if (inside(mx, my, x0r, ryr, x1r - x0r, ROW - 1) && !m.settings().isEmpty()) {
                     MinecraftClient.getInstance().setScreen(new ModuleSettingsScreen(this, m));
                     return true;
                 }
@@ -193,11 +196,11 @@ public class ClickGuiScreen extends DsScreen {
             int ry = top;
             for (Module m : all.subList(Math.min(page, pages - 1) * PER_PAGE,
                     Math.min(all.size(), (Math.min(page, pages - 1) + 1) * PER_PAGE))) {
-                if (inside(mx, my, x1 - 52, ry, 16, ROW - 3)) {
+                if (inside(mx, my, x1 - 52, ry, 16, ROW - 1)) {
                     ModuleManager.toggleFavorite(m.name);
                     return true;
                 }
-                if (inside(mx, my, x0, ry, x1 - x0, ROW - 3)) {
+                if (inside(mx, my, x0, ry, x1 - x0, ROW - 1)) {
                     m.toggle();
                     return true;
                 }
