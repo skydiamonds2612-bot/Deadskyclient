@@ -23,8 +23,11 @@ public abstract class DsScreen extends Screen {
     private double trackX = -1, trackY = -1;
 
     private void diag(GuiGraphicsExtractor context, int mx, int my) {
-        trackX = mx;
-        trackY = my;
+        // Nur gueltige Positionen merken (26.4 liefert "Maus aus dem Bild", wenn die Maus unterdrueckt ist)
+        if (mx >= 0 && my >= 0 && mx <= this.width && my <= this.height) {
+            trackX = mx;
+            trackY = my;
+        }
         // Diagnose-Zeile (Testphase): zeigt Mausposition und den letzten Klick, die dieses Menue erhalten hat.
         try {
             context.text(net.minecraft.client.Minecraft.getInstance().font,
@@ -32,6 +35,23 @@ public abstract class DsScreen extends Screen {
         } catch (Throwable t) {
             // ignorieren
         }
+    }
+
+    /** Klickposition in Menue-Koordinaten: gemerkte Zeichenposition, sonst Ereignis, sonst auf GUI-Skalierung umgerechnet. */
+    private double[] resolve(double ex, double ey) {
+        if (trackX >= 0 && trackY >= 0) {
+            return new double[] {trackX, trackY};
+        }
+        if (ex >= 0 && ey >= 0 && ex <= this.width && ey <= this.height) {
+            return new double[] {ex, ey};
+        }
+        double sc = 1.0;
+        try {
+            sc = net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale();
+        } catch (Throwable t) {
+            // ignorieren
+        }
+        return new double[] {ex / sc, ey / sc};
     }
 
     protected abstract void draw(Gfx g, int mouseX, int mouseY, float delta);
@@ -60,25 +80,24 @@ public abstract class DsScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        lastEvent = "Klick " + (int) click.x() + "," + (int) click.y() + " Taste " + click.button();
+        lastEvent = "Klick " + (int) click.x() + "," + (int) click.y() + " (Fenster " + this.width + "x" + this.height + ") Taste " + click.button();
         // Position aus dem Zeichnen verwenden (immer in Menue-Koordinaten), falls vorhanden
-        double cx = trackX >= 0 ? trackX : click.x();
-        double cy = trackY >= 0 ? trackY : click.y();
-        boolean r = onClick(cx, cy, click.button());
+        double[] p = resolve(click.x(), click.y());
+        boolean r = onClick(p[0], p[1], click.button());
         lastEvent += r ? " -> verarbeitet" : " -> nicht getroffen";
         return r || super.mouseClicked(click, doubled);
     }
 
     @Override
     public boolean mouseDragged(MouseButtonEvent click, double dx, double dy) {
-        double cx = trackX >= 0 ? trackX : click.x();
-        double cy = trackY >= 0 ? trackY : click.y();
-        return onDrag(cx, cy, click.button(), dx, dy) || super.mouseDragged(click, dx, dy);
+        double[] p = resolve(click.x(), click.y());
+        return onDrag(p[0], p[1], click.button(), dx, dy) || super.mouseDragged(click, dx, dy);
     }
 
     @Override
     public boolean mouseReleased(MouseButtonEvent click) {
-        return onRelease(trackX >= 0 ? trackX : click.x(), trackY >= 0 ? trackY : click.y(), click.button()) || super.mouseReleased(click);
+        double[] p = resolve(click.x(), click.y());
+        return onRelease(p[0], p[1], click.button()) || super.mouseReleased(click);
     }
 
     @Override
