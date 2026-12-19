@@ -105,7 +105,7 @@ public final class World26 {
         try {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null) {
-                mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("\u00a7b[DeadSky 3D] \u00a7f" + msg), false);
+                mc.player.sendSystemMessage(net.minecraft.network.chat.Component.literal("\u00a7b[DeadSky 3D] \u00a7f" + msg));
             }
         } catch (Throwable ignored) {
             // Diagnose darf nie abstuerzen
