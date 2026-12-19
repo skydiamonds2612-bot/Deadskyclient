@@ -23,11 +23,29 @@ public final class WorldRenderEvents {
 
     private static boolean broken;
 
+    private static void say(String msg) {
+        try {
+            MinecraftClient mc = MinecraftClient.getInstance();
+            if (mc != null && mc.inGameHud != null) {
+                mc.inGameHud.getChatHud().addMessage(net.minecraft.text.Text.literal("\u00a7b[DeadSky 3D] \u00a7f" + msg));
+            }
+        } catch (Throwable ignored) {
+            // Diagnose darf nie abstuerzen
+        }
+    }
+
+    private static boolean told;
+
     private static void fail(Throwable t) {
         if (!broken) {
             broken = true;
             System.err.println("[DeadSky] 3D-Zeichnen deaktiviert: " + t);
             t.printStackTrace();
+            Throwable r = t;
+            while (r.getCause() != null) {
+                r = r.getCause();
+            }
+            say("Fehler: " + r);
         }
     }
 
@@ -44,6 +62,11 @@ public final class WorldRenderEvents {
     private static WorldRenderContext adapt(net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext real) throws Exception {
         final Object consumers = real.consumers();
         final Object matrices = real.matrices();
+        if (!told) {
+            told = true;
+            say("Hook aktiv. consumers=" + (consumers == null ? "FEHLT" : consumers.getClass().getSimpleName())
+                    + ", matrices=" + (matrices == null ? "FEHLT" : "ok"));
+        }
         final Vec3d cam = camPos();
         return new WorldRenderContext() {
             @Override
