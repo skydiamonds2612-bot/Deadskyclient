@@ -52,7 +52,12 @@ public final class WorldRenderEvents {
     private static Vec3d camPos() throws Exception {
         Object cam = MinecraftClient.getInstance().gameRenderer.getCamera();
         for (Method m : cam.getClass().getMethods()) {
-            if (m.getParameterCount() == 0 && m.getReturnType() == Vec3d.class && m.getName().equals("getPos")) {
+            if (m.getParameterCount() == 0 && m.getReturnType() == Vec3d.class && m.getName().toLowerCase().contains("pos")) {
+                return (Vec3d) m.invoke(cam);
+            }
+        }
+        for (Method m : cam.getClass().getMethods()) {
+            if (m.getParameterCount() == 0 && m.getReturnType() == Vec3d.class) {
                 return (Vec3d) m.invoke(cam);
             }
         }

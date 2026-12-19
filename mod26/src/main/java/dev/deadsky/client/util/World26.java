@@ -219,7 +219,7 @@ public final class World26 {
         }
         for (Method m : cam.getClass().getMethods()) {
             if (m.getParameterCount() == 0 && m.getReturnType() == Vec3.class
-                    && (m.getName().equals("position") || m.getName().equals("getPosition") || m.getName().equals("getPos"))) {
+                    && m.getName().toLowerCase().contains("pos")) {
                 return (Vec3) m.invoke(cam);
             }
         }
