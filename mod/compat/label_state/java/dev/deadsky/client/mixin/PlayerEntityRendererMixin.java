@@ -2,24 +2,25 @@ package dev.deadsky.client.mixin;
 
 import dev.deadsky.client.module.impl.RainbowNamesModule;
 import dev.deadsky.client.util.Rainbow;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
-import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
+import net.minecraft.client.render.entity.state.EntityRenderState;
+import net.minecraft.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Regenbogen-Namen ab 1.21.2: der Name steckt im Render-State (displayName). Wir faerben ihn dort ein,
- * das gilt fuer alle Spieler und unabhaengig von der (je Version anderen) Label-Methode.
+ * Regenbogen-Namen ab 1.21.2: der Name steckt im Render-State (displayName). Wir haengen uns an die
+ * Basisklasse (stabile Signatur) und faerben dort ein, wenn der Renderer ein Spieler-Renderer ist.
  */
-@Mixin(PlayerEntityRenderer.class)
+@Mixin(EntityRenderer.class)
 public class PlayerEntityRendererMixin {
-    @Inject(method = "updateRenderState(Lnet/minecraft/client/network/AbstractClientPlayerEntity;Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;F)V",
+    @Inject(method = "updateRenderState(Lnet/minecraft/entity/Entity;Lnet/minecraft/client/render/entity/state/EntityRenderState;F)V",
             at = @At("RETURN"), require = 0)
-    private void deadsky$rainbowName(AbstractClientPlayerEntity player, PlayerEntityRenderState state, float tickDelta, CallbackInfo ci) {
-        if (RainbowNamesModule.active && state.displayName != null) {
+    private void deadsky$rainbowName(Entity entity, EntityRenderState state, float tickDelta, CallbackInfo ci) {
+        if (RainbowNamesModule.active && (Object) this instanceof PlayerEntityRenderer && state.displayName != null) {
             state.displayName = Rainbow.text(state.displayName.getString());
         }
     }
