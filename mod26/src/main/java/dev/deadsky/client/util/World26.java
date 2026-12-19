@@ -20,6 +20,7 @@ public final class World26 {
     }
 
     private static boolean broken;
+    private static Vec3 camCache = Vec3.ZERO;
     private static boolean logged;
     private static Object lines;
     private static Method renderShape;
@@ -32,9 +33,14 @@ public final class World26 {
                 return;
             }
             try {
-                final Object ps = call(ctx, "poseStack");
-                final Object bs = call(ctx, "bufferSource");
+                final Object ps = tryCall(ctx, "poseStack");
+                final Object bs = tryCall(ctx, "bufferSource");
                 final Vec3 cam = camPos();
+                camCache = cam;
+                if (!told) {
+                    told = true;
+                    say("Hook aktiv (Gizmos/Linien).");
+                }
                 WorldRenderContext adapter = new WorldRenderContext() {
                     @Override
                     public Object consumers() {
@@ -78,9 +84,10 @@ public final class World26 {
                     return true;
                 }
                 Vec3 cam = camPos();
+                camCache = cam;
                 float[] c = Rainbow.floats(0f);
-                Object bs = call(ctx, "bufferSource");
-                draw(call(ctx, "poseStack"), bs, shape, pos.getX() - cam.x, pos.getY() - cam.y, pos.getZ() - cam.z,
+                Object bs = tryCall(ctx, "bufferSource");
+                draw(tryCall(ctx, "poseStack"), bs, shape, pos.getX() - cam.x, pos.getY() - cam.y, pos.getZ() - cam.z,
                         c[0], c[1], c[2], 1.0f);
                 flush(bs);
                 return false;
@@ -91,13 +98,40 @@ public final class World26 {
         });
     }
 
+    private static boolean told;
+    private static boolean gizmoOff;
+
+    private static void say(String msg) {
+        try {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null) {
+                mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("\u00a7b[DeadSky 3D] \u00a7f" + msg), false);
+            }
+        } catch (Throwable ignored) {
+            // Diagnose darf nie abstuerzen
+        }
+    }
+
     private static void fail(Throwable t) {
         if (!logged) {
             logged = true;
             System.err.println("[DeadSky] 3D-Zeichnen deaktiviert: " + t);
             t.printStackTrace();
+            Throwable r = t;
+            while (r.getCause() != null) {
+                r = r.getCause();
+            }
+            say("Fehler: " + r);
         }
         broken = true;
+    }
+
+    private static Object tryCall(Object o, String name) {
+        try {
+            return call(o, name);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private static Object call(Object o, String name) throws Exception {
@@ -128,6 +162,9 @@ public final class World26 {
     }
 
     private static void flush(Object bs) throws Exception {
+        if (bs == null || !gizmoOff) {
+            return;
+        }
         if (endBatch == null) {
             endBatch = find(bs.getClass(), "endBatch", 1);
         }
@@ -139,6 +176,17 @@ public final class World26 {
     /** Zeichnet den Rahmen einer Form; Position relativ zur Kamera. */
     public static void draw(Object poseStack, Object bufferSource, VoxelShape shape, double x, double y, double z,
                             float r, float g, float b, float a) throws Exception {
+        if (!gizmoOff) {
+            try {
+                net.minecraft.world.phys.AABB bb = shape.bounds().move(x + camCache.x, y + camCache.y, z + camCache.z);
+                int col = (Math.round(a * 255f) << 24) | (Math.round(r * 255f) << 16) | (Math.round(g * 255f) << 8) | Math.round(b * 255f);
+                net.minecraft.gizmos.Gizmos.cuboid(bb, net.minecraft.gizmos.GizmoStyle.stroke(col, 2.0f));
+                return;
+            } catch (Throwable t) {
+                gizmoOff = true;
+                say("Gizmos nicht nutzbar: " + t);
+            }
+        }
         if (renderShape == null) {
             Class<?> sr = Class.forName("net.minecraft.client.renderer.ShapeRenderer");
             for (Method m : sr.getMethods()) {
