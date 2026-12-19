@@ -18,6 +18,13 @@ Im Repo unter **Releases** liegt nach jedem Build `DeadSky-Client.exe`. Nur dies
 Danach kannst du die heruntergeladene `.exe` löschen und über die Verknüpfung oder die `.exe` im `DeadSky`-Ordner starten.
 Für Mac und Linux gibt es `DeadSky-Client-macos.zip` und `DeadSky-Client-linux`.
 
+## Neu in v4
+- **Ingame-Menü:** neues Design mit Farbverläufen und Glow, 15 Module pro Seite, neue Menü-Knöpfe „Freunde“ und „Menü“ im Haupt- und Pausemenü, DeadSky-Krone über dem Hauptmenü.
+- **Über 80 Module:** viele neue Info-Anzeigen (XP bis Level-Up, Herzen-Leiste, Spieltag, Spiel-Uhrzeit, Lauf- und Sprung-Zähler, Speicher, TNT-Countdown, Reittier-HUD, Effekt-Restzeit und mehr), Chat+ (Zeitstempel, Spam-Falten, Emoji, Makros), Snap-Look, Perspektiv-Wechsel, Toggle-Sneak, Zoom mit Scrollrad, Haltbarkeits-Zahlen, Scoreboard-Optionen, Low Fire, Damage-Tint, Block-Overlay und **Sprung-Kreise** mit DeadSky-Krone.
+- **Eigenes Fadenkreuz:** neue Formen und **eigene PNG-Bilder**. Lege Bilder in `config/deadsky/crosshairs` (im Instanz-Ordner), wähle im Modul „Fadenkreuz+“ den Stil „Eigene Textur“ und stelle Nummer, Größe und Einfärben ein.
+- **Launcher:** Shader und Ressourcenpakete über Modrinth, **DeadSky-Mod an/aus** (ohne Deinstallation), **Dunkles Design** an/aus, der CurseForge-Key ist fest eingebaut (keine Eingabe nötig).
+- **3D-Hilfen** (Block-Rahmen, Sprung-Kreise, Wegpunkte, Chunk-Grenzen) werden für 1.21.11 und 26.x neu angebunden und sind noch in der Testphase. Bei einem Fehler zeigt der Client eine blaue Zeile „[DeadSky 3D]“ im Chat.
+
 ## Neu in v3
 - **Automatische Updates:** Der Launcher aktualisiert sich selbst, du musst nie wieder eine neue `.exe` herunterladen.
 - **Sprache:** Deutsch oder English, Auswahl beim ersten Start.
@@ -36,7 +43,7 @@ Für Mac und Linux gibt es `DeadSky-Client-macos.zip` und `DeadSky-Client-linux`
 - **Instanzen:** eigene Mods, Welten und Einstellungen pro Instanz (Fabric, Quilt, Forge, NeoForge).
 - **Modpacks:** Suche in Modrinth und CurseForge, Installation mit einem Klick, oder `.mrpack` / CurseForge-ZIP importieren.
 - **Mods:** Modrinth / CurseForge / Installiert, Abhängigkeiten werden mitinstalliert.
-- **Server**, **Welten**, **Fotos**, **Replay**, **Freunde**, **Konsole**, **Einstellungen** (Sprache, Design, Backup, RAM, Java, Hub, CurseForge-Key).
+- **Server**, **Welten**, **Fotos**, **Replay**, **Freunde**, **Konsole**, **Einstellungen** (Sprache, Design, Backup, RAM, Java, Hub).
 
 Standard-Ort ohne Auswahl: `%APPDATA%\.deadsky` (Windows), `~/Library/Application Support/deadsky` (macOS), `~/.deadsky` (Linux).
 Mit `DeadSky-Client.exe --setup` kann man den Ort neu wählen (vorhandene Daten werden nicht verschoben).
@@ -49,7 +56,7 @@ Die Mod gibt es für Minecraft 1.19.2, 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.3, 1
 - **Bauen:** Chunk-Grenzen, Platzier-Vorschau, Linien-Hilfe, Licht-Overlay, Messwerkzeug, Haltbarkeits- und Inventar-Warnung, Kompass, Block-Vorrat, Fall-Info, Wegpunkte.
 - **Render und Bewegung:** Zoom, Fullbright, Auto-Sprint, **Darkmode** (dunkle Menüs), Rainbow-Optionen, Replay.
 - Der Client enthält bewusst **keine Cheats** (kein KillAura, Reach, Scaffold, X-Ray, Radar). Fast Place und Fast Break sind standardmäßig aus; viele Server verbieten solche Funktionen.
-- Für Minecraft 1.21.11 und 26.x laufen die 3D-Hilfen (Chunk-Grenzen, Platzier-Vorschau, Block-Rahmen) noch nicht.
+- 3D-Hilfen für 1.21.11 und 26.x sind neu angebunden und in der Testphase (siehe „Neu in v4“).
 
 ### Freunde & Fake-LAN
 Ein kleiner Relay-Server („Hub“) verbindet alle Spieler. Der Launcher hält die Verbindung, ein Freund tritt über
@@ -72,9 +79,9 @@ Danach merkt sich der Launcher das Konto.
 3. Die App von Mojang freischalten lassen: https://aka.ms/mce-reviewappid (sonst meldet die Anmeldung „Invalid app registration“).
 
 ### CurseForge
-Für Nutzer ist nichts nötig, wenn der Betreiber einen Key eingebaut hat. Sonst gibt es einen kostenlosen API-Key auf https://console.curseforge.com/,
-der in den Einstellungen eingetragen wird. Modrinth braucht keinen Key.
-**Key fest einbauen:** GitHub-Secret `CF_API_KEY` anlegen (Settings → Secrets and variables → Actions); lokal geht auch `cf_key.txt` neben `launcher.py`.
+Für Spieler ist nichts nötig: Der Key ist im Build fest eingebaut. Betreiber legen ihn als GitHub-Secret `CF_API_KEY` an
+(Settings → Secrets and variables → Actions), lokal geht auch `cf_key.txt` neben `launcher.py`. Den Key niemals ins Repository schreiben.
+Modrinth braucht keinen Key.
 
 ## Entwickler
 - Mod bauen: über den GitHub-Workflow (eine Jar pro Minecraft-Version, siehe Matrix in `build.yml`). Versionsabhängiger Code liegt in `mod/compat/`.

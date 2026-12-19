@@ -325,7 +325,6 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
           <div class="card"><h3>DeadSky-Mod</h3><div class="fld row sp"><div><b>DeadSky-Mod aktiv</b><div class="hint">Ausschalten startet Minecraft ohne die DeadSky-Mod. Sie bleibt im Launcher erhalten und wird beim Einschalten sofort wieder genutzt.</div></div><div class="switch" id="swMod"></div></div></div>
           <div class="card"><h3>Sicherung</h3><div class="fld row sp"><div><b>Welten vor dem Spielstart sichern</b><div class="hint">Sichert die 3 zuletzt gespielten Welten, es bleiben die letzten 5 Backups je Welt.</div></div><div class="switch" id="swBk"></div></div></div>
           <div class="card"><h3>Sprache</h3><div class="row" style="gap:10px"><button class="btn sm" data-lang="en">English</button><button class="btn sm" data-lang="de">Deutsch</button></div></div>
-          <div class="card"><h3>CurseForge</h3><div class="fld"><label class="f">Eigener API-Key (optional, sonst der eingebaute)</label><input class="input" id="sCf" type="password"></div></div>
         </div>
       </section>
     </div>
@@ -807,10 +806,10 @@ function fillSettings(){
   $('#sRam').value=c.ram;$('#ramVal').textContent=(c.ram/1024).toFixed(1)+' GB';ramFill();
   $('#sJava').value=c.java||'';$('#sJvm').value=c.jvm_args||'';
   $('#swFabric').classList.toggle('on',!!c.fabric);$('#swSnap').classList.toggle('on',!!c.snapshots);$('#swUpd').classList.toggle('on',c.auto_update!==false);$('#swBk').classList.toggle('on',!!c.auto_backup);$('#swDark').classList.toggle('on',c.dark!==false);$('#swMod').classList.toggle('on',c.mod_enabled!==false);document.body.classList.toggle('light',c.dark===false);
-  $('#sHub').value=c.hub_addr||'';$('#sHubKey').value=c.hub_key||'';$('#sCf').value=c.cf_key||'';
+  $('#sHub').value=c.hub_addr||'';$('#sHubKey').value=c.hub_key||'';
 }
 const bind=(id,key,fn)=>$(id).addEventListener('input',e=>debounced({[key]:fn?fn(e.target.value):e.target.value}));
-bind('#sJava','java');bind('#sJvm','jvm_args');bind('#sHub','hub_addr');bind('#sHubKey','hub_key');bind('#sCf','cf_key');
+bind('#sJava','java');bind('#sJvm','jvm_args');bind('#sHub','hub_addr');bind('#sHubKey','hub_key');
 const ramFill=()=>{const r=$('#sRam'),p=100*(r.value-r.min)/(r.max-r.min);r.style.background=`linear-gradient(90deg,#8b5cf6 ${p}%,rgba(255,255,255,.12) ${p}%)`};
 $('#sRam').addEventListener('input',e=>{$('#ramVal').textContent=(e.target.value/1024).toFixed(1)+' GB';ramFill();debounced({ram:+e.target.value})});
 $('#swFabric').onclick=async()=>{await saveCfg({fabric:!S.cfg.fabric});fillSettings();renderDock();renderChrome()};
