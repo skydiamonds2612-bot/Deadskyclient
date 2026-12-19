@@ -37,10 +37,7 @@ public final class World26 {
                 final Object bs = tryCall(ctx, "bufferSource");
                 final Vec3 cam = camPos();
                 camCache = cam;
-                if (!told) {
-                    told = true;
-                    say("Hook aktiv (Gizmos/Linien).");
-                }
+
                 WorldRenderContext adapter = new WorldRenderContext() {
                     @Override
                     public Object consumers() {

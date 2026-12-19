@@ -67,12 +67,6 @@ public final class WorldRenderEvents {
     private static WorldRenderContext adapt(net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext real) throws Exception {
         final Object consumers = real.consumers();
         final Object matrices = real.matrices();
-        if (!told) {
-            told = true;
-            say("Hook aktiv. consumers=" + (consumers == null ? "FEHLT" : consumers.getClass().getSimpleName())
-                    + ", matrices=" + (matrices == null ? "FEHLT" : "ok"));
-        }
-        final Vec3d cam = camPos();
         return new WorldRenderContext() {
             @Override
             public Object consumers() {

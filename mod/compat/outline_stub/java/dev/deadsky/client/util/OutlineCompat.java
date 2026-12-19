@@ -21,8 +21,6 @@ public final class OutlineCompat {
     private OutlineCompat() {
     }
 
-    private static boolean drawn;
-    private static boolean reported;
 
     private static void report(String msg) {
         try {
@@ -38,10 +36,6 @@ public final class OutlineCompat {
     public static void flush(Object consumers) {
         if (consumers instanceof VertexConsumerProvider.Immediate im) {
             im.draw(RenderLayers.lines());
-        }
-        if (drawn && !reported) {
-            reported = true;
-            report("Formen gezeichnet (" + (consumers == null ? "?" : consumers.getClass().getSimpleName()) + ")");
         }
     }
 
@@ -73,7 +67,6 @@ public final class OutlineCompat {
         VertexConsumerProvider vcp = (VertexConsumerProvider) ctx.consumers();
         VertexConsumer vc = vcp.getBuffer(RenderLayers.lines());
         int argb = (Math.round(a * 255f) << 24) | (Math.round(r * 255f) << 16) | (Math.round(g * 255f) << 8) | Math.round(b * 255f);
-        drawn = true;
         VertexRendering.drawOutline((MatrixStack) ctx.matrixStack(), vc, shape, x, y, z, argb, 2.0f);
     }
 }
