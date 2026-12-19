@@ -18,4 +18,9 @@ public abstract class ChatSendMixin {
     private String deadsky$out2(String s) {
         return ChatModule.outgoing(s);
     }
+
+    @ModifyVariable(method = "sendMessage(Ljava/lang/String;Z)Z", at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 0)
+    private String deadsky$out3(String s) {
+        return ChatModule.outgoing(s);
+    }
 }

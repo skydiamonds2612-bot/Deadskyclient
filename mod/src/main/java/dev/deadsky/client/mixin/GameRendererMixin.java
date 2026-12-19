@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GameRenderer.class)
 public class GameRendererMixin {
-    @Inject(method = "tiltViewWhenHurt", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = {"tiltViewWhenHurt", "bobViewWhenHurt"}, at = @At("HEAD"), cancellable = true, require = 0)
     private void deadsky$noHurtCam(MatrixStack matrices, float tickDelta, CallbackInfo ci) {
         if (NoHurtCamModule.active) {
             ci.cancel();
