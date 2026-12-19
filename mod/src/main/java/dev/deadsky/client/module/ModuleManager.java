@@ -178,6 +178,10 @@ public final class ModuleManager {
         MODULES.add(new NoBobbingModule().cat("Render"));
         MODULES.add(new NoHurtCamModule().cat("Render"));
 
+        if (!dev.deadsky.client.Beta.enabled()) {
+            MODULES.removeIf(m -> m.beta);
+        }
+
         Config.Data saved = Config.load();
         FAVORITES.addAll(saved.favorites);
         for (Module module : MODULES) {

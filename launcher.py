@@ -54,6 +54,8 @@ import updater
 # --------------------------------------------------------------------------- Konstanten
 LAUNCHER_NAME = "DeadSky Client"
 LAUNCHER_VERSION = "4"
+# Minecraft-Namen (klein geschrieben), die noch nicht freigegebene Beta-Funktionen sehen
+BETA_TESTERS = {"skydiamonds2612"}
 UA = f"DeadSkyClient/{LAUNCHER_VERSION}"
 
 MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
@@ -1380,6 +1382,8 @@ class Core:
         cmd += shlex.split(cfg.get("jvm_args", ""), posix=(OS_NAME != "windows"))
         cmd += [substitute(a, vars_) for a in jvm]
         cmd += self.extra_jvm
+        if str((cfg.get("ms_account") or {}).get("name", "")).lower() in BETA_TESTERS:
+            cmd.append("-Ddeadsky.beta=true")
         cmd += [v["mainClass"]]
         cmd += [substitute(a, vars_) for a in game]
         hp = extras.parse_hostport(self.quick) if self.quick else None

@@ -12,6 +12,13 @@ public abstract class Module {
     public final String description;
     public final boolean defaultEnabled;
     public String category = "HUD";
+    /** Noch nicht freigegeben: nur fuer Beta-Tester sichtbar. */
+    public boolean beta = false;
+
+    public Module beta() {
+        this.beta = true;
+        return this;
+    }
     private boolean enabled;
 
     protected Module(String name, String description, boolean defaultEnabled) {

@@ -93,3 +93,6 @@ Modrinth needs no key.
 - **Language:** On first start you choose English or Deutsch (changeable later under Settings → Language).
 
 - **Automatic updates:** On start the launcher looks for a newer version in the GitHub releases, downloads only the new program file (checksum verified), replaces itself and restarts. Can be switched off under Settings → Updates. On macOS it only points you to the new version.
+
+## Beta mode
+Features that aren't released yet are flagged "beta" in the mod and are only visible to listed beta testers (Minecraft name, see `BETA_TESTERS` in `launcher.py`). The launcher starts the game with `-Ddeadsky.beta=true` for them. Once a feature is released, the flag is removed and everyone gets it. This is a convenience gate, not a security mechanism.
