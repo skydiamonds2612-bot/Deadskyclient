@@ -51,14 +51,41 @@ public final class OutlineCompat {
         return null;
     }
 
-    public static void flush(Object consumers) throws Exception {
-        if (consumers instanceof VertexConsumerProvider.Immediate) {
-            Method m = named(consumers, "draw", 1);
-            if (m != null) {
-                m.invoke(consumers, linesLayer());
+    private static boolean reported;
+
+    private static void report(String msg) {
+        try {
+            net.minecraft.client.MinecraftClient mc = net.minecraft.client.MinecraftClient.getInstance();
+            if (mc.inGameHud != null) {
+                mc.inGameHud.getChatHud().addMessage(net.minecraft.text.Text.literal("\u00a7b[DeadSky 3D] \u00a7f" + msg));
             }
+        } catch (Throwable ignored) {
+            // Diagnose
         }
     }
+
+    public static void flush(Object consumers) throws Exception {
+        if (consumers == null) {
+            return;
+        }
+        Method m = null;
+        for (Method c : consumers.getClass().getMethods()) {
+            if (c.getName().equals("draw") && c.getParameterCount() == 1
+                    && c.getParameterTypes()[0].isInstance(linesLayer())) {
+                m = c;
+                break;
+            }
+        }
+        if (m != null) {
+            m.invoke(consumers, linesLayer());
+        }
+        if (drawn && !reported) {
+            reported = true;
+            report("Formen gezeichnet, flush=" + (m != null ? "ja" : "NEIN (" + consumers.getClass().getName() + ")"));
+        }
+    }
+
+    private static boolean drawn;
 
     public static void draw(WorldRenderContext ctx, WorldRenderContext.BlockOutlineContext o, float[] c) {
         try {
@@ -100,6 +127,7 @@ public final class OutlineCompat {
                     }
                 }
             }
+            drawn = true;
             if (outlineMethod.getParameterCount() == 8) {
                 outlineMethod.invoke(null, (MatrixStack) ctx.matrixStack(), vc, shape, x, y, z, argb, 2.0f);
             } else {
