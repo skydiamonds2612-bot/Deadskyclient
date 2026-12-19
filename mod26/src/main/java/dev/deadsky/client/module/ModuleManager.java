@@ -196,6 +196,20 @@ public final class ModuleManager {
         }
     }
 
+
+    private static final java.util.Map<String, Integer> FAILS = new HashMap<>();
+
+    /** Ein kaputtes Modul darf das Spiel nicht abstuerzen lassen: nach 3 Fehlern wird es abgeschaltet. */
+    private static void fail(Module module, Throwable e) {
+        int c = FAILS.merge(module.name, 1, Integer::sum);
+        if (c == 1) {
+            System.err.println("[DeadSky] Fehler in Modul " + module.name + ": " + e);
+        }
+        if (c >= 3) {
+            try { module.setEnabled(false); } catch (Throwable ignored) { }
+        }
+    }
+
     public static List<Module> all() {
         return Collections.unmodifiableList(MODULES);
     }
@@ -229,12 +243,12 @@ public final class ModuleManager {
         if (!applied) {
             applied = true;
             for (Module module : MODULES) {
-                module.applyOnStart();
+                try { module.applyOnStart(); } catch (Throwable e) { fail(module, e); }
             }
         }
         for (Module module : MODULES) {
             if (module.isEnabled()) {
-                module.tick(mc);
+                try { module.tick(mc); } catch (Throwable e) { fail(module, e); }
             }
         }
     }
@@ -257,7 +271,11 @@ public final class ModuleManager {
         int sh = mc.getWindow().getGuiScaledHeight();
         for (Module module : MODULES) {
             if (module.isEnabled() && module.isHud()) {
-                module.renderHud(context, mc, module.hudX(mc, sw, sh), module.hudY(mc, sw, sh));
+                try {
+                    module.renderHud(context, mc, module.hudX(mc, sw, sh), module.hudY(mc, sw, sh));
+                } catch (Throwable e) {
+                    fail(module, e);
+                }
             }
         }
     }
