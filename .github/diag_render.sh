@@ -69,3 +69,9 @@ for c in net.minecraft.client.render.entity.PlayerEntityRenderer net.minecraft.c
   echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "label|displayName|nameLabel|updateRenderState|hasLabel|renderLabel|rror|not found" | cut -c1-260 | head -16
 done
 echo "=====ENDR10"
+echo "=====R11 $1"
+J=$(pickjar "$1")
+for c in net.minecraft.client.gui.screens.Screen net.minecraft.client.input.MouseButtonEvent net.minecraft.client.input.MouseButtonInfo net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.MouseHandler net.minecraft.client.gui.components.events.AbstractContainerEventHandler net.minecraft.client.gui.components.events.GuiEventListener; do
+  echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "mouse|click|release|drag|scroll|rror|not found|double|double |x\(|y\(|button|scale" | cut -c1-230 | head -24
+done
+echo "=====ENDR11"
