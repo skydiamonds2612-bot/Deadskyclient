@@ -50,3 +50,12 @@ for c in net.minecraft.gizmos.Gizmos net.minecraft.gizmos.GizmoStyle net.minecra
   echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -E "public|rror" | cut -c1-220 | head -30
 done
 echo "=====ENDR8"
+echo "=====R9 $1"
+Y=$(find ~/.gradle -name "minecraft-merged-1.21.11-*yarn*.jar" ! -name "*sources*" 2>/dev/null | head -1)
+echo "## yarn $Y"
+if [ -n "$Y" ]; then
+  for c in net.minecraft.client.render.RenderLayers net.minecraft.client.render.RenderLayer net.minecraft.client.render.VertexRendering; do
+    echo "## $c"; javap -p -cp "$Y" "$c" 2>&1 | grep -iE "line|drawOutline|rror" | cut -c1-200 | head -12
+  done
+fi
+echo "=====ENDR9"
