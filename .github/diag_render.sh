@@ -75,3 +75,6 @@ for c in net.minecraft.client.gui.screens.Screen net.minecraft.client.input.Mous
   echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "mouse|click|release|drag|scroll|rror|not found|double|double |x\(|y\(|button|scale" | cut -c1-230 | head -24
 done
 echo "=====ENDR11"
+echo "=====MIXVERIFY $1"
+for d in mod26/src mod/src; do [ -d "$d" ] && python3 .github/verify_mixins.py "$d" 2>&1 | head -80; done
+echo "=====ENDMIXVERIFY"
