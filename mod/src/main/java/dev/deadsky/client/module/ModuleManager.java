@@ -261,6 +261,8 @@ public final class ModuleManager {
     }
 
     /** Zeichnet die 3D-Hilfen aller eingeschalteten Welt-Module. */
+    private static boolean worldErrShown;
+
     public static void renderWorld(WorldRenderContext ctx) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player == null || mc.world == null) {
@@ -270,8 +272,21 @@ public final class ModuleManager {
             if (module.isEnabled() && module instanceof WorldRenderable w) {
                 try {
                     w.renderWorld(ctx, mc);
-                } catch (RuntimeException ignored) {
-                    // eine kaputte Hilfe darf das Spiel nie blockieren
+                } catch (RuntimeException e) {
+                    // eine kaputte Hilfe darf das Spiel nie blockieren; der erste Fehler wird im Chat gemeldet
+                    if (!worldErrShown) {
+                        worldErrShown = true;
+                        Throwable r = e;
+                        while (r.getCause() != null) {
+                            r = r.getCause();
+                        }
+                        try {
+                            String m = "\u00a7b[DeadSky 3D] \u00a7c" + module.name + ": " + r;
+                            mc.inGameHud.getChatHud().addMessage(net.minecraft.text.Text.literal(m));
+                        } catch (Throwable ignored) {
+                            // Diagnose
+                        }
+                    }
                 }
             }
         }
