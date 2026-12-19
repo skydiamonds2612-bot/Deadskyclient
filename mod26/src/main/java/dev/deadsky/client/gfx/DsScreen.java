@@ -20,7 +20,11 @@ public abstract class DsScreen extends Screen {
 
     private String lastEvent = "noch kein Klick";
 
+    private double trackX = -1, trackY = -1;
+
     private void diag(GuiGraphicsExtractor context, int mx, int my) {
+        trackX = mx;
+        trackY = my;
         // Diagnose-Zeile (Testphase): zeigt Mausposition und den letzten Klick, die dieses Menue erhalten hat.
         try {
             context.text(net.minecraft.client.Minecraft.getInstance().font,
@@ -57,19 +61,24 @@ public abstract class DsScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
         lastEvent = "Klick " + (int) click.x() + "," + (int) click.y() + " Taste " + click.button();
-        boolean r = onClick(click.x(), click.y(), click.button());
+        // Position aus dem Zeichnen verwenden (immer in Menue-Koordinaten), falls vorhanden
+        double cx = trackX >= 0 ? trackX : click.x();
+        double cy = trackY >= 0 ? trackY : click.y();
+        boolean r = onClick(cx, cy, click.button());
         lastEvent += r ? " -> verarbeitet" : " -> nicht getroffen";
         return r || super.mouseClicked(click, doubled);
     }
 
     @Override
     public boolean mouseDragged(MouseButtonEvent click, double dx, double dy) {
-        return onDrag(click.x(), click.y(), click.button(), dx, dy) || super.mouseDragged(click, dx, dy);
+        double cx = trackX >= 0 ? trackX : click.x();
+        double cy = trackY >= 0 ? trackY : click.y();
+        return onDrag(cx, cy, click.button(), dx, dy) || super.mouseDragged(click, dx, dy);
     }
 
     @Override
     public boolean mouseReleased(MouseButtonEvent click) {
-        return onRelease(click.x(), click.y(), click.button()) || super.mouseReleased(click);
+        return onRelease(trackX >= 0 ? trackX : click.x(), trackY >= 0 ? trackY : click.y(), click.button()) || super.mouseReleased(click);
     }
 
     @Override
