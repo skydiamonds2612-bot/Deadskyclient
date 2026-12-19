@@ -1717,6 +1717,9 @@ class LauncherApp:
                             i18n = (UI_DIR / "lang_en.json").read_text(encoding="utf-8").replace("</", "<\\/")
                         except OSError:
                             i18n = "null"
+                    # Beta-Optik (Politur) nur fuer eingetragene Tester, alle anderen bekommen sie noch nicht
+                    if str((app.cfg.get("ms_account") or {}).get("name", "")).lower() not in BETA_TESTERS:
+                        html = re.sub(r"/\*BETA-CSS\*/.*?/\*END-BETA-CSS\*/", "", html, flags=re.S)
                     html = html.replace("/*__I18N__*/null", i18n).replace("/*__LANG__*/\"\"", json.dumps(lang))
                     return self._send(200, html.replace("__TOKEN__", app.token).encode("utf-8"),
                                       "text/html; charset=utf-8")

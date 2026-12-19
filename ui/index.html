@@ -177,7 +177,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .bar2{height:8px;border-radius:6px;background:var(--grad);min-width:4px}
 .crbox{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:90;padding:20px}.crbox.on{display:flex}.crbox>div{background:var(--bg);border:1px solid var(--line);border-radius:14px;max-width:900px;width:100%;max-height:88vh;display:flex;flex-direction:column;padding:16px;gap:10px}.crbox pre{overflow:auto;flex:1;font-size:12px;white-space:pre-wrap}
 
-/* ---------- Politur v4: Bewegung, Glanz, Tiefe ---------- */
+/*BETA-CSS*//* ---------- Politur v4: Bewegung, Glanz, Tiefe ---------- */
 body::before,body::after{content:"";position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:blur(90px);opacity:.5}
 body::before{width:520px;height:520px;right:-120px;top:-140px;background:radial-gradient(circle,rgba(139,92,246,.55),transparent 70%);animation:orbA 18s ease-in-out infinite alternate}
 body::after{width:460px;height:460px;left:-120px;bottom:-160px;background:radial-gradient(circle,rgba(34,211,238,.4),transparent 70%);animation:orbB 22s ease-in-out infinite alternate}
@@ -202,7 +202,7 @@ body::after{width:460px;height:460px;left:-120px;bottom:-160px;background:radial
 .avatar{box-shadow:0 0 0 2px rgba(255,255,255,.12),0 6px 16px -6px rgba(0,0,0,.6)}
 @media (prefers-reduced-motion:reduce){body::before,body::after,.btn.primary::after,.play::after,.play{animation:none}}
 body.light::before,body.light::after{opacity:.18}
-</style>
+/*END-BETA-CSS*/</style>
 </head>
 <body>
 <div class="app">
