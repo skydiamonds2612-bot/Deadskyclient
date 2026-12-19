@@ -60,7 +60,11 @@ if [ -n "$Y" ]; then
 fi
 echo "=====ENDR9"
 echo "=====R10 $1"
-J=$(pickjar "$1")
+J=""
+for c in $(find / -name "*.jar" \( -path "*loom*" -o -path "*minecraft*" \) ! -name "*sources*" 2>/dev/null | head -200); do
+  if unzip -Z1 "$c" 2>/dev/null | grep -q "^net/minecraft/client/render/entity/PlayerEntityRenderer.class$"; then J="$c"; break; fi
+done
+echo "named jar: $J"
 for c in net.minecraft.client.render.entity.PlayerEntityRenderer net.minecraft.client.render.entity.EntityRenderer net.minecraft.client.render.entity.LivingEntityRenderer net.minecraft.client.render.entity.state.EntityRenderState net.minecraft.client.render.entity.state.PlayerEntityRenderState; do
   echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "label|displayName|nameLabel|updateRenderState|hasLabel|renderLabel|rror|not found" | cut -c1-260 | head -16
 done
