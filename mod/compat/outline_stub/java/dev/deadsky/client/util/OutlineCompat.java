@@ -22,22 +22,38 @@ public final class OutlineCompat {
 
     private static Object linesLayer() throws Exception {
         if (lines == null) {
+            Class<?> layerType = Class.forName("net.minecraft.client.render.RenderLayer");
+            StringBuilder seen = new StringBuilder();
             for (String cn : new String[]{"net.minecraft.client.render.RenderLayers", "net.minecraft.client.render.RenderLayer"}) {
+                Class<?> c;
                 try {
-                    Class<?> c = Class.forName(cn);
-                    for (String mn : new String[]{"lines", "getLines"}) {
-                        try {
-                            lines = c.getMethod(mn).invoke(null);
-                            return lines;
-                        } catch (NoSuchMethodException ignored) {
-                            // naechster Name
-                        }
+                    c = Class.forName(cn);
+                } catch (ClassNotFoundException e) {
+                    seen.append(cn).append(":fehlt ");
+                    continue;
+                }
+                for (java.lang.reflect.Field f : c.getDeclaredFields()) {
+                    String n = f.getName().toLowerCase();
+                    if (Modifier.isStatic(f.getModifiers()) && layerType.isAssignableFrom(f.getType())
+                            && n.contains("line") && !n.contains("outline") && !n.contains("translucent")) {
+                        f.setAccessible(true);
+                        lines = f.get(null);
+                        return lines;
                     }
-                } catch (ClassNotFoundException ignored) {
-                    // naechste Klasse
+                }
+                for (Method m : c.getDeclaredMethods()) {
+                    String n = m.getName().toLowerCase();
+                    if (Modifier.isStatic(m.getModifiers()) && m.getParameterCount() == 0 && layerType.isAssignableFrom(m.getReturnType())) {
+                        if (n.contains("line") && !n.contains("outline") && !n.contains("translucent")) {
+                            m.setAccessible(true);
+                            lines = m.invoke(null);
+                            return lines;
+                        }
+                        seen.append(m.getName()).append(' ');
+                    }
                 }
             }
-            throw new IllegalStateException("Linien-Layer nicht gefunden");
+            throw new IllegalStateException("Linien-Layer nicht gefunden; Kandidaten: " + seen);
         }
         return lines;
     }
