@@ -59,3 +59,9 @@ if [ -n "$Y" ]; then
   done
 fi
 echo "=====ENDR9"
+echo "=====R10 $1"
+J=$(pickjar "$1")
+for c in net.minecraft.client.render.entity.PlayerEntityRenderer net.minecraft.client.render.entity.EntityRenderer net.minecraft.client.render.entity.LivingEntityRenderer net.minecraft.client.render.entity.state.EntityRenderState net.minecraft.client.render.entity.state.PlayerEntityRenderState; do
+  echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "label|displayName|nameLabel|updateRenderState|hasLabel|renderLabel|rror|not found" | cut -c1-260 | head -16
+done
+echo "=====ENDR10"
