@@ -89,9 +89,10 @@ async def pump(src, dst):
 
 
 class Hub:
-    def __init__(self, data_path, key=""):
+    def __init__(self, data_path, key="", admin_key=""):
         self.path = Path(data_path)
         self.key = key or ""
+        self.admin_key = admin_key or ""
         self.users = {}      # id -> {"name", "hash", "friends": [ids], "created"}
         self.requests = {}   # Ziel-id -> [Absender-ids]
         self.control = {}    # id -> Control
@@ -293,6 +294,8 @@ class Hub:
                 await self.data_session(reader, writer, msg, ip)
             elif t == "join":
                 await self.join_session(reader, writer, msg, ip)
+            elif t == "stats":
+                await self.stats_session(writer, msg, ip)
         except Exception:  # noqa: BLE001
             pass
         finally:
@@ -300,6 +303,17 @@ class Hub:
                 writer.close()
             except Exception:  # noqa: BLE001
                 pass
+
+    async def stats_session(self, writer, msg, ip):
+        """Admin-Statistik: nur mit gesetztem und korrektem Admin-Schluessel (--admin-key / DEADSKY_ADMIN_KEY)."""
+        given = str(msg.get("admin", ""))
+        if not self.admin_key or not hmac.compare_digest(given, self.admin_key):
+            return await self.reject(writer, ip, "Kein Zugriff.")
+        online = [self.users[u]["name"] for u in self.control if u in self.users]
+        out = {"t": "stats", "online": len(self.control), "registered": len(self.users),
+               "rooms": len(self.rooms), "names": sorted(online, key=str.lower)[:200], "time": int(time.time())}
+        writer.write((json.dumps(out) + "\n").encode())
+        await writer.drain()
 
     async def reject(self, writer, ip, text):
         self.fail(ip)
@@ -420,7 +434,7 @@ async def main_async(args):
     if args.tls_cert:
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         ctx.load_cert_chain(args.tls_cert, args.tls_key or None)
-    hub = Hub(args.data, args.key)
+    hub = Hub(args.data, args.key, args.admin_key)
     server = await asyncio.start_server(hub.handle, args.host, args.port, ssl=ctx, limit=MAX_LINE)
     port = server.sockets[0].getsockname()[1]
     print(f"DeadSky Hub läuft auf {args.host}:{port} ({'TLS' if ctx else 'unverschlüsselt'}, "
@@ -435,6 +449,8 @@ def main():
     ap.add_argument("--port", type=int, default=25800)
     ap.add_argument("--data", default="hub_data.json")
     ap.add_argument("--key", default=os.environ.get("DEADSKY_HUB_KEY", ""))
+    ap.add_argument("--admin-key", default=os.environ.get("DEADSKY_ADMIN_KEY", ""),
+                    help="Schluessel fuer die Admin-Statistik im Launcher (leer = aus)")
     ap.add_argument("--tls-cert")
     ap.add_argument("--tls-key")
     args = ap.parse_args()

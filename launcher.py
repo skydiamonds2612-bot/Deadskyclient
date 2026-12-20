@@ -56,6 +56,8 @@ LAUNCHER_NAME = "DeadSky Client"
 LAUNCHER_VERSION = "4"
 # Minecraft-Namen (klein geschrieben), die noch nicht freigegebene Beta-Funktionen sehen
 BETA_TESTERS = {"skydiamonds2612"}
+# Minecraft-Namen mit Admin-Panel (zeigt die Hub-Statistik; der Hub verlangt zusaetzlich den Admin-Schluessel)
+ADMINS = {"skydiamonds2612"}
 UA = f"DeadSkyClient/{LAUNCHER_VERSION}"
 
 MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
@@ -1420,7 +1422,7 @@ THEMES = {"violet": ("#8b5cf6", "#22d3ee"), "ocean": ("#3b82f6", "#06b6d4"), "fo
 CONFIG_TYPES = {"mode": str, "name": str, "version": str, "instance": str, "snapshots": bool, "fabric": bool, "ram": int,
                 "java": str, "jvm_args": str, "ms_client_id": str, "onboarded": bool, "setup_done": bool, "cf_key": str, "hub_addr": str,
                 "hub_key": str, "allow_offline": bool, "lang": str, "auto_update": bool, "theme": str, "auto_backup": bool, "mod_enabled": bool, "dark": bool}
-SECRET_KEYS = ("ms_account", "hub_secret", "hub_id")
+SECRET_KEYS = ("ms_account", "hub_secret", "hub_id", "hub_admin_key")
 
 
 def find_browser():
@@ -1672,6 +1674,37 @@ class LauncherApp:
     def _progress(self, done, total, label):
         self.progress = {"label": label, "done": done, "total": total}
 
+    def is_admin(self):
+        return str((self.cfg.get("ms_account") or {}).get("name", "")).lower() in ADMINS
+
+    def admin_api(self, route, body):
+        if not self.is_admin():
+            return {"ok": False, "error": "Nur fuer Admins."}
+        if route == "key":
+            self._cfg_update({"hub_admin_key": str((body or {}).get("key", "")).strip()[:200]})
+            return {"ok": True}
+        if route == "stats":
+            addr = self.cfg.get("hub_addr", "")
+            key = self.cfg.get("hub_admin_key", "")
+            if not addr:
+                return {"ok": False, "error": "Kein Hub eingerichtet (Einstellungen oder Freunde)."}
+            if not key:
+                return {"ok": False, "error": "Admin-Schluessel fehlt."}
+            try:
+                sock = hub_client.open_socket(addr, timeout=8)
+                try:
+                    sock.sendall((json.dumps({"t": "stats", "admin": key}) + "\n").encode())
+                    msg = hub_client.read_line(sock, timeout=8)
+                finally:
+                    sock.close()
+            except Exception as e:  # noqa: BLE001
+                return {"ok": False, "error": "Hub nicht erreichbar: %s" % e}
+            if msg.get("t") != "stats":
+                return {"ok": False, "error": msg.get("msg") or "Kein Zugriff (Admin-Schluessel falsch oder am Hub nicht gesetzt)."}
+            return {"ok": True, "online": msg.get("online", 0), "registered": msg.get("registered", 0),
+                    "rooms": msg.get("rooms", 0), "names": msg.get("names", []), "time": msg.get("time", 0)}
+        return {"ok": False, "error": "Unbekannte Funktion."}
+
     def public_cfg(self):
         return {k: v for k, v in self.cfg.items() if k not in SECRET_KEYS}
 
@@ -1816,6 +1849,8 @@ class LauncherApp:
             return self.packs_api(route[6:], q, body)
         if route.startswith("mods/"):
             return self.mods_api(route[5:], q, body)
+        if route.startswith("admin/"):
+            return self.admin_api(route[6:], body)
         if route == "friends":
             return {"ok": True, **self.hub.snapshot()}
         if route.startswith("friends/"):
@@ -1872,7 +1907,7 @@ class LauncherApp:
         with self.lock:
             logs = [[n, t] for n, t in self.logs if n > since]
             return {"ok": True, "phase": self.phase, "progress": self.progress, "error": self.error,
-                    "log_n": self.log_n, "logs": logs, "cfg": self.public_cfg(), "hub": self.hub.snapshot(),
+                    "log_n": self.log_n, "logs": logs, "cfg": self.public_cfg(), "hub": self.hub.snapshot(), "admin": self.is_admin(),
                     "bundled": sorted(bundled_versions()), "features": FEATURES, "version": LAUNCHER_VERSION,
                     "os": OS_NAME, "default_version": DEFAULT_VERSION, "build": ("v%d.%d.%d" % self.build) if self.build[0] else "", "update": dict(self.upd),
                     "login": self.login, "login_busy": self.login_busy, "login_error": self.login_error,

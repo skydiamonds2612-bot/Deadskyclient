@@ -96,3 +96,6 @@ Modrinth braucht keinen Key.
 
 ## Beta-Modus
 Noch nicht freigegebene Funktionen sind im Mod als „Beta“ markiert und nur für eingetragene Beta-Tester (Minecraft-Name, siehe `BETA_TESTERS` in `launcher.py`) sichtbar. Der Launcher startet das Spiel dafür mit `-Ddeadsky.beta=true`. Sobald eine Funktion freigegeben ist, wird die Markierung entfernt und alle haben sie. Das ist eine Bequemlichkeits-Sperre, kein Sicherheitsmechanismus.
+
+## Admin-Panel
+Für Admin-Konten (`ADMINS` in `launcher.py`) erscheint im Launcher der Menüpunkt **Admin** mit der Zahl der gerade online befindlichen Spieler, der registrierten Nutzer und der offenen Welten. Die Zahlen kommen vom Hub: Starte ihn mit `--admin-key MEINSCHLUESSEL` (oder `DEADSKY_ADMIN_KEY`) und trage denselben Schlüssel im Admin-Panel ein. Ohne den Schlüssel liefert der Hub keine Statistik. Gezählt werden nur Spieler, die mit dem Hub verbunden sind (Freunde-Funktion). Es werden keine Daten von Spielern ohne Hub erhoben.

@@ -222,6 +222,7 @@ body.light::before,body.light::after{opacity:.18}
       <button data-page="shots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>Fotos</button>
       <button data-page="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-5-6.7"/></svg>Freunde<span class="badge" id="fbadge">0</span></button>
       <button data-page="console"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg>Konsole</button>
+      <button data-page="admin" id="navAdmin" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8.3-8 9-4.8-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>Admin</button>
       <button data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Einstellungen</button>
     </nav>
     <div class="spacer"></div>
@@ -323,6 +324,18 @@ body.light::before,body.light::after{opacity:.18}
       </section>
 
       <!-- SETTINGS -->
+      <section class="page" id="page-admin">
+        <div class="grid g3">
+          <div class="card"><h3>Online (Hub)</h3><div id="adOnline" style="font-size:44px;font-weight:850">–</div></div>
+          <div class="card"><h3>Registriert</h3><div id="adReg" style="font-size:44px;font-weight:850">–</div></div>
+          <div class="card"><h3>Offene Welten</h3><div id="adRooms" style="font-size:44px;font-weight:850">–</div></div>
+        </div>
+        <div class="card" style="margin-top:14px"><h3>Gerade online</h3><div id="adNames" style="color:var(--muted)">–</div>
+          <div style="margin-top:10px;font-size:12px;color:var(--faint)" id="adInfo"></div></div>
+        <div class="card" style="margin-top:14px"><h3>Admin-Schluessel</h3>
+          <div style="display:flex;gap:10px"><input class="input" id="adKey" type="password" placeholder="Schluessel (am Hub mit --admin-key gesetzt)"><button class="btn primary" id="adKeySave">Speichern</button></div>
+          <p style="margin-top:10px;font-size:12px;color:var(--faint)">Gezaehlt werden nur Spieler, die mit dem Hub verbunden sind (Freunde-Funktion). Spieler ohne Hub tauchen hier nicht auf.</p></div>
+      </section>
       <section class="page" id="page-settings">
         <div class="set">
           <div class="card"><h3>Konto</h3>
@@ -455,7 +468,7 @@ let S=null, logN=0, page='home', versionsFor=null, VERS=[];
 })();
 
 /* ---------- Navigation ---------- */
-const TITLES={home:'Home',inst:'Instanzen',packs:'Modpacks',mods:'Mods',replay:'Replay',servers:'Server',worlds:'Welten',shots:'Fotos',friends:'Freunde',console:'Konsole',settings:'Einstellungen'};
+const TITLES={home:'Home',inst:'Instanzen',packs:'Modpacks',mods:'Mods',replay:'Replay',servers:'Server',worlds:'Welten',shots:'Fotos',friends:'Freunde',admin:'Admin',console:'Konsole',settings:'Einstellungen'};
 function go(p){
   page=p;$$('.page').forEach(e=>e.classList.toggle('on',e.id==='page-'+p));
   $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
@@ -469,10 +482,24 @@ function go(p){
   if(p==='worlds')worldsEnter();
   if(p==='shots')shotsEnter();
   if(p==='home')statsEnter();
+  if(p==='admin')adminEnter();
+  if(p!=='admin'&&adTimer){clearInterval(adTimer);adTimer=0}
   if(p==='console'){scrollConsole(true);crashesEnter()}
 }
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.page)});
 $('#hubPill').onclick=()=>go('friends');
+/* ---------- Admin-Panel (nur fuer Admins) ---------- */
+let adTimer=0;
+async function adminLoad(){
+  const r=await api('admin/stats');
+  if(!r.ok){$('#adOnline').textContent=$('#adReg').textContent=$('#adRooms').textContent='–';$('#adNames').textContent=tr(r.error||'Fehler');return}
+  $('#adOnline').textContent=r.online;$('#adReg').textContent=r.registered;$('#adRooms').textContent=r.rooms;
+  $('#adNames').innerHTML=r.names.length?r.names.map(n=>'<span class="pill" style="margin:0 6px 6px 0">'+esc(n)+'</span>').join(''):tr('Niemand online.');
+  $('#adInfo').textContent=tr('Aktualisiert')+' '+new Date().toLocaleTimeString();
+}
+function adminEnter(){adminLoad();if(adTimer)clearInterval(adTimer);adTimer=setInterval(adminLoad,15000)}
+$('#adKeySave').onclick=async()=>{const r=await api('admin/key',{key:$('#adKey').value});if(r.ok){$('#adKey').value='';toast('Gespeichert');adminLoad()}else toast(r.error,'bad')};
+
 
 /* ---------- Zustand ---------- */
 async function refresh(){
@@ -532,6 +559,7 @@ function renderChrome(){
   $('#vnum').textContent=$('#vnum2').textContent=S.version;
   $('#acName').textContent=S.ms_name||'Spieler';$('#acMode').textContent=S.ms_name?'Microsoft-Konto':'Nicht angemeldet';
   $('#acAv').outerHTML=avatar(S.ms_name||'P').replace('class="avatar"','class="avatar" id="acAv"');
+  $('#navAdmin').style.display=S.admin?'':'none';
   const h=S.hub;let dot='',txt='';
   if(!h.configured){dot='';txt='Hub nicht eingerichtet'}else if(h.connected){dot='on';txt='Hub verbunden'}else{dot='bad';txt='Hub getrennt'}
   $('#hubDot').className='dot '+dot;$('#hubTxt').textContent=txt;

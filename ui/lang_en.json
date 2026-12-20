@@ -592,5 +592,20 @@
    "^Ressourcenpakete in dieser Instanz$",
    "Resource packs in this instance"
   ]
- ]
+ ],
+ "Admin": "Admin",
+ "Online (Hub)": "Online (hub)",
+ "Registriert": "Registered",
+ "Offene Welten": "Open worlds",
+ "Gerade online": "Online now",
+ "Admin-Schluessel": "Admin key",
+ "Speichern": "Save",
+ "Niemand online.": "Nobody online.",
+ "Aktualisiert": "Updated",
+ "Nur fuer Admins.": "Admins only.",
+ "Kein Hub eingerichtet (Einstellungen oder Freunde).": "No hub set up (settings or friends).",
+ "Admin-Schluessel fehlt.": "Admin key missing.",
+ "Gezaehlt werden nur Spieler, die mit dem Hub verbunden sind (Freunde-Funktion). Spieler ohne Hub tauchen hier nicht auf.": "Only players connected to the hub (friends feature) are counted. Players without the hub don't show up here.",
+ "Schluessel (am Hub mit --admin-key gesetzt)": "Key (set on the hub with --admin-key)",
+ "Kein Zugriff (Admin-Schluessel falsch oder am Hub nicht gesetzt).": "No access (admin key wrong or not set on the hub)."
 }
