@@ -28,7 +28,7 @@ public final class World26 {
     private static Method endBatch;
 
     public static void init() {
-        LevelRenderEvents.AFTER_TRANSLUCENT_FEATURES.register(ctx -> {
+        LevelRenderEvents.BEFORE_GIZMOS.register(ctx -> {
             if (broken) {
                 return;
             }
@@ -55,6 +55,13 @@ public final class World26 {
                     }
                 };
                 ModuleManager.renderWorld(adapter);
+                if (pendingPos != null && pendingShape != null && RainbowBlockOutlineModule.active) {
+                    float[] c = Rainbow.floats(0f);
+                    draw(ps, bs, pendingShape, pendingPos.getX() - cam.x, pendingPos.getY() - cam.y, pendingPos.getZ() - cam.z,
+                            c[0], c[1], c[2], 1.0f);
+                }
+                pendingPos = null;
+                pendingShape = null;
                 flush(bs);
             } catch (Throwable t) {
                 fail(t);
@@ -80,13 +87,9 @@ public final class World26 {
                 if (pos == null || shape == null) {
                     return true;
                 }
-                Vec3 cam = camPos();
-                camCache = cam;
-                float[] c = Rainbow.floats(0f);
-                Object bs = tryCall(ctx, "bufferSource");
-                draw(tryCall(ctx, "poseStack"), bs, shape, pos.getX() - cam.x, pos.getY() - cam.y, pos.getZ() - cam.z,
-                        c[0], c[1], c[2], 1.0f);
-                flush(bs);
+                // Gizmos sind nur waehrend BEFORE_GIZMOS aktiv: Umrandung merken, dort zeichnen
+                pendingPos = pos;
+                pendingShape = shape;
                 return false;
             } catch (Throwable t) {
                 fail(t);
@@ -95,6 +98,8 @@ public final class World26 {
         });
     }
 
+    private static BlockPos pendingPos;
+    private static VoxelShape pendingShape;
     private static boolean told;
     private static boolean gizmoOff;
 
