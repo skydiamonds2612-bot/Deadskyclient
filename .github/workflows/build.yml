@@ -316,6 +316,18 @@ jobs:
         with:
           name: ${{ matrix.artifact }}
           path: ${{ runner.os == 'macOS' && 'dist/DeadSky-Client-macos.zip' || matrix.path }}
+      - name: Windows-Ordnerversion (ohne Entpacken beim Start)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python build.py --onedir
+          Compress-Archive -Path dist/DeadSky-Client-Ordner -DestinationPath DeadSky-Client-Windows-Ordner.zip
+      - name: Ordnerversion hochladen
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeadSky-Client-windows-ordner
+          path: DeadSky-Client-Windows-Ordner.zip
 
   release:
     name: Release mit einer einzigen Datei
@@ -336,6 +348,10 @@ jobs:
           cp out/DeadSky-Client-windows/DeadSky-Client.exe DeadSky-Client.exe
           cp out/DeadSky-Client-linux/DeadSky-Client DeadSky-Client-linux
           FILES="DeadSky-Client.exe DeadSky-Client-linux"
+          if [ -f out/DeadSky-Client-windows-ordner/DeadSky-Client-Windows-Ordner.zip ]; then
+            cp out/DeadSky-Client-windows-ordner/DeadSky-Client-Windows-Ordner.zip DeadSky-Client-Windows-Ordner.zip
+            FILES="$FILES DeadSky-Client-Windows-Ordner.zip"
+          fi
           if [ -f out/DeadSky-Client-macos/DeadSky-Client-macos.zip ]; then
             cp out/DeadSky-Client-macos/DeadSky-Client-macos.zip DeadSky-Client-macos.zip
             FILES="$FILES DeadSky-Client-macos.zip"

@@ -99,3 +99,6 @@ Features that aren't released yet are flagged "beta" in the mod and are only vis
 
 ## Admin panel
 Admin accounts (`ADMINS` in `launcher.py`) get an **Admin** entry in the launcher showing how many players are online right now, registered users and open worlds. The numbers come from the hub: start it with `--admin-key YOURKEY` (or `DEADSKY_ADMIN_KEY`) and enter the same key in the admin panel. Without the key the hub returns no statistics. Only players connected to the hub (friends feature) are counted. No data is collected from players without the hub.
+
+## Troubleshooting: "Failed to extract entry" at startup
+The single file unpacks itself into a temp folder at startup, and antivirus tools and overlays (Defender, Medal, Epic) can interfere. Workaround: download **DeadSky-Client-Windows-Ordner.zip** from the release, extract the folder and start `DeadSky-Client.exe` inside it. Nothing is unpacked at startup there. Also try deleting the `_MEI…` folders in `%TEMP%` and don't run the file from inside a ZIP.

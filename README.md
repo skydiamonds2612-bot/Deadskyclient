@@ -102,3 +102,6 @@ Für Admin-Konten (`ADMINS` in `launcher.py`) erscheint im Launcher der Menüpun
 
 ## Neu (Beta): Speed-Vision
 Beim schnellen Drehen der Kamera blendet sich ein Gitternetz ein, das mit der Bewegung mitwandert (Maschenweite, Stärke, Drehtempo und Farbe einstellbar). Rein optisch, ohne Vorteil im Spiel. Sprung-Kreise haben unter 26.x zusätzlich den Stil „Scheibe“ (gefüllte, ausblendende Scheibe).
+
+## Fehlerbehebung: „Failed to extract entry“ beim Start
+Die Einzeldatei entpackt sich beim Start in einen Temp-Ordner. Virenscanner und Overlays (Defender, Medal, Epic) können das stören. Ausweg: Lade **DeadSky-Client-Windows-Ordner.zip** aus dem Release, entpacke den Ordner und starte darin `DeadSky-Client.exe`. Dort wird beim Start nichts entpackt. Weitere Hilfe: Ordner `_MEI…` in `%TEMP%` löschen und die Datei nicht aus dem ZIP heraus starten.

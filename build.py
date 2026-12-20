@@ -15,8 +15,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onefile", "--windowed",
-       "--name", "DeadSky-Client", "launcher.py"]
+# --onedir: Ordner statt Einzeldatei. Nichts wird beim Start entpackt (Ausweg, falls die Einzeldatei
+# wegen Virenscanner/Overlays "Failed to extract entry" meldet).
+ONEDIR = "--onedir" in sys.argv
+cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--noupx",
+       "--onedir" if ONEDIR else "--onefile", "--windowed",
+       "--name", "DeadSky-Client-Ordner" if ONEDIR else "DeadSky-Client", "launcher.py"]
 try:
     import certifi  # noqa: F401
     cmd[-1:-1] = ["--collect-data", "certifi"]
