@@ -36,6 +36,9 @@ public final class JumpCirclesModule extends Module implements WorldRenderable {
 
     private final List<Ring> list = new ArrayList<>();
     private boolean wasOnGround = true;
+    private double gx, gy, gz;
+    private float gyaw;
+    private long lastSpawn;
 
     /** Krone als Linienzug (x nach rechts, z nach vorn), Einheit = Radius des Logos. */
     private static final double[][] CROWN = {{-1, -0.55}, {1, -0.55}, {1, 0.45}, {0.5, 0.0}, {0, 0.7}, {-0.5, 0.0}, {-1, 0.45}, {-1, -0.55}};
@@ -48,18 +51,31 @@ public final class JumpCirclesModule extends Module implements WorldRenderable {
     @Override
     public void renderWorld(WorldRenderContext ctx, Minecraft mc) {
         if (!Mc.ready(mc)) {
+            list.clear();
             return;
         }
         long now = System.currentTimeMillis();
         boolean ground = Mc.onGround(mc);
-        if (wasOnGround && !ground && Mc.velY(mc) > 0.1) {
-            list.add(new Ring(Mc.x(mc), Math.floor(Mc.y(mc)) + 0.02, Mc.z(mc), now, Mc.yaw(mc)));
+        if (ground) {
+            // letzte Bodenposition merken: so sitzt der Ring auch auf Platten/Treppen exakt am Boden
+            gx = Mc.x(mc);
+            gy = Mc.y(mc);
+            gz = Mc.z(mc);
+            gyaw = Mc.yaw(mc);
+        }
+        if (wasOnGround && !ground && Mc.velY(mc) > 0.1 && now - lastSpawn > 300) {
+            list.add(new Ring(gx, gy + 0.02, gz, now, gyaw));
+            lastSpawn = now;
+            if (list.size() > 6) {
+                list.remove(0);
+            }
         }
         wasOnGround = ground;
         long dur = (long) duration.num();
         list.removeIf(r -> now - r.t0 > dur);
         int c = col.color();
         float[] rgb = WorldDraw.rgb(((c >> 16) & 0xFF) / 255f, ((c >> 8) & 0xFF) / 255f, (c & 0xFF) / 255f);
+        boolean chroma = col.chroma();
         int n = (int) dots.num();
         int nr = (int) rings.num();
         for (Ring r : list) {
@@ -74,7 +90,9 @@ public final class JumpCirclesModule extends Module implements WorldRenderable {
                 for (int i = 0; i < n; i++) {
                     double a = i * Math.PI * 2 / n;
                     double px = r.x + Math.cos(a) * rad, pz = r.z + Math.sin(a) * rad;
-                    WorldDraw.box(ctx, px - sz, r.y, pz - sz, px + sz, r.y + sz * 2, pz + sz, rgb);
+                    // Regenbogen: der Farbton laeuft einmal um den Ring herum
+                    float[] dc = chroma ? dev.deadsky.client.util.Rainbow.floats((float) (i / (double) n + k * 0.15 + p * 0.5)) : rgb;
+                    WorldDraw.box(ctx, px - sz, r.y, pz - sz, px + sz, r.y + sz * 2, pz + sz, dc);
                 }
             }
             if (logo.bool()) {
