@@ -78,3 +78,12 @@ echo "=====ENDR11"
 echo "=====MIXVERIFY $1"
 for d in mod26/src mod/src; do [ -d "$d" ] && python3 .github/verify_mixins.py "$d" 2>&1 | head -80; done
 echo "=====ENDMIXVERIFY"
+echo "=====R12 $1"
+J=$(pickjar "$1")
+for c in net.minecraft.gizmos.Gizmos net.minecraft.gizmos.GizmoCollector net.minecraft.gizmos.GizmoStyle net.minecraft.client.renderer.LevelRenderer net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives net.minecraft.client.renderer.GameRenderer; do
+  echo "## $c"; javap -p -cp "$J" "$c" 2>&1 | grep -iE "gizmo|collector|withCollector|class |rror|not found" | cut -c1-240 | head -30
+done
+FA=$(find / -name "fabric-rendering-v1*.jar" ! -name "*sources*" 2>/dev/null | head -1)
+echo "fabric-rendering: $FA"
+for c in $(unzip -Z1 "$FA" 2>/dev/null | grep -E "client/rendering/v1/level/.*\.class$" | sed 's/\.class$//;s#/#.#g' | grep -v '\$' | head -12); do echo "## $c"; javap -p -cp "$FA" "$c" 2>&1 | grep -E "\(|;" | cut -c1-220 | head -16; done
+echo "=====ENDR12"
