@@ -99,3 +99,6 @@ Noch nicht freigegebene Funktionen sind im Mod als „Beta“ markiert und nur f
 
 ## Admin-Panel
 Für Admin-Konten (`ADMINS` in `launcher.py`) erscheint im Launcher der Menüpunkt **Admin** mit der Zahl der gerade online befindlichen Spieler, der registrierten Nutzer und der offenen Welten. Die Zahlen kommen vom Hub: Starte ihn mit `--admin-key MEINSCHLUESSEL` (oder `DEADSKY_ADMIN_KEY`) und trage denselben Schlüssel im Admin-Panel ein. Ohne den Schlüssel liefert der Hub keine Statistik. Gezählt werden nur Spieler, die mit dem Hub verbunden sind (Freunde-Funktion). Es werden keine Daten von Spielern ohne Hub erhoben.
+
+## Neu (Beta): Speed-Vision
+Beim schnellen Drehen der Kamera blendet sich ein Gitternetz ein, das mit der Bewegung mitwandert (Maschenweite, Stärke, Drehtempo und Farbe einstellbar). Rein optisch, ohne Vorteil im Spiel. Sprung-Kreise haben unter 26.x zusätzlich den Stil „Scheibe“ (gefüllte, ausblendende Scheibe).

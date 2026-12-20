@@ -15,6 +15,7 @@ import dev.deadsky.client.module.impl.FireOverlayModule;
 import dev.deadsky.client.module.impl.LayoutModule;
 import dev.deadsky.client.module.impl.ParticleLimiterModule;
 import dev.deadsky.client.module.impl.DamageTintModule;
+import dev.deadsky.client.module.impl.SpeedVisionModule;
 import dev.deadsky.client.module.impl.ChatModule;
 import dev.deadsky.client.module.impl.JumpCirclesModule;
 import dev.deadsky.client.module.impl.NoOverlaysModule;
@@ -107,6 +108,7 @@ public final class ModuleManager {
         MODULES.add(new ZoomModule().cat("Bewegung"));
         MODULES.add(new CrosshairModule());
         MODULES.add(new DamageTintModule());
+        MODULES.add(new SpeedVisionModule());
         MODULES.add(new ChatModule());
         MODULES.add(new JumpCirclesModule());
         MODULES.add(new NoOverlaysModule());

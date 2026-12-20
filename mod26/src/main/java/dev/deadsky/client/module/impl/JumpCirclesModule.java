@@ -17,6 +17,7 @@ public final class JumpCirclesModule extends Module implements WorldRenderable {
     private final Setting duration = num("Dauer (ms)", 900, 300, 2500, 100);
     private final Setting rings = num("Ringe", 2, 1, 3, 1);
     private final Setting dots = num("Punkte pro Ring", 36, 16, 96, 4);
+    private final Setting style = mode("Stil", "Scheibe", "Scheibe", "Punkte");
     private final Setting logo = bool("DeadSky-Logo zeigen", true);
     private final Setting col = colorSetting("Farbe", 0xFFA78BFA, true);
 
@@ -81,7 +82,27 @@ public final class JumpCirclesModule extends Module implements WorldRenderable {
         for (Ring r : list) {
             double p = (now - r.t0) / (double) dur;
             double ease = 1 - (1 - p) * (1 - p);
-            for (int k = 0; k < nr; k++) {
+            boolean discDone = false;
+            if (style.modeIndex() == 0) {
+                // Anubis-aehnlich: gefuellte, durchscheinende Scheibe mit hellem Rand, die nach aussen laeuft und ausblendet
+                discDone = true;
+                float fade = (float) Math.max(0.0, 1.0 - p);
+                for (int k = 0; k < nr; k++) {
+                    double rad = radius.num() * ease * (1.0 - 0.28 * k);
+                    if (rad < 0.15) {
+                        continue;
+                    }
+                    float[] dc = chroma ? dev.deadsky.client.util.Rainbow.floats((float) (k * 0.15 + p * 0.5)) : rgb;
+                    int base = (Math.round(dc[0] * 255) << 16) | (Math.round(dc[1] * 255) << 8) | Math.round(dc[2] * 255);
+                    int stroke = (Math.round(255 * fade) << 24) | base;
+                    int fill = (Math.round(90 * fade) << 24) | base;
+                    if (!dev.deadsky.client.util.World26.disc(r.x, r.y, r.z, (float) rad, stroke, fill)) {
+                        discDone = false;
+                        break;
+                    }
+                }
+            }
+            for (int k = 0; k < nr && !discDone; k++) {
                 double rad = radius.num() * ease * (1.0 - 0.28 * k);
                 if (rad < 0.15) {
                     continue;

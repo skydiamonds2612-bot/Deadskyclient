@@ -207,6 +207,54 @@ public final class World26 {
         }
     }
 
+    private static Method circleM, styleM;
+    private static Object planeFlat;
+    private static boolean circleInit, circleOff;
+
+    /** Flache, gefuellte Kreisscheibe auf dem Boden (nur 26.x mit Gizmos). Liefert false, wenn nicht moeglich. */
+    public static boolean disc(double x, double y, double z, float radius, int strokeArgb, int fillArgb) {
+        if (circleOff || gizmoOff) {
+            return false;
+        }
+        try {
+            if (!circleInit) {
+                circleInit = true;
+                Class<?> gz = Class.forName("net.minecraft.gizmos.Gizmos");
+                Class<?> st = Class.forName("net.minecraft.gizmos.GizmoStyle");
+                styleM = st.getMethod("strokeAndFill", int.class, float.class, int.class);
+                try {
+                    Class<?> pl = Class.forName("net.minecraft.gizmos.CircleGizmo$Plane");
+                    for (Object k : pl.getEnumConstants()) {
+                        String n = k.toString().toUpperCase();
+                        if (n.contains("XZ") || n.contains("HORIZ") || n.contains("FLAT") || n.contains("GROUND")) {
+                            planeFlat = k;
+                            break;
+                        }
+                    }
+                    if (planeFlat != null) {
+                        circleM = gz.getMethod("circle", Vec3.class, float.class, pl, st);
+                    }
+                } catch (Throwable ignored) {
+                    planeFlat = null;
+                }
+                if (circleM == null) {
+                    circleM = gz.getMethod("circle", Vec3.class, float.class, st);
+                }
+            }
+            Object style = styleM.invoke(null, strokeArgb, 2.0f, fillArgb);
+            Vec3 c = new Vec3(x, y, z);
+            if (planeFlat != null && circleM.getParameterCount() == 4) {
+                circleM.invoke(null, c, radius, planeFlat, style);
+            } else {
+                circleM.invoke(null, c, radius, style);
+            }
+            return true;
+        } catch (Throwable t) {
+            circleOff = true;
+            return false;
+        }
+    }
+
     public static Vec3 camPos() throws Exception {
         Object gr = Minecraft.getInstance().gameRenderer;
         Object cam = null;
