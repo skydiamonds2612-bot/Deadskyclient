@@ -358,6 +358,8 @@ jobs:
           else
             echo "Hinweis: macOS-Build fehlt (Runner nicht verfuegbar) - Release ohne Mac-Datei."
           fi
+          sha256sum $FILES > SHA256SUMS.txt
+          FILES="$FILES SHA256SUMS.txt"
           gh release create "v2.${{ github.run_number }}.${{ github.run_attempt }}" $FILES \
             --repo "$GITHUB_REPOSITORY" --title "DeadSky Client V2 (Build ${{ github.run_number }})" \
             --notes "Windows: nur DeadSky-Client.exe herunterladen und starten. Alles Weitere wird beim ersten Start installiert."
