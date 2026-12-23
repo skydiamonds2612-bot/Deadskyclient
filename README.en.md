@@ -28,7 +28,7 @@ Mac and Linux builds are available as `DeadSky-Client-macos.zip` and `DeadSky-Cl
 ## New in v3
 - **Automatic updates:** the launcher updates itself, no more downloading a new `.exe`.
 - **Language:** Deutsch or English, chosen on first start.
-- **Minecraft 26.x:** mod for 26.1 to 26.4, in addition to 1.19.2 to 1.21.11.
+- **Minecraft 26.x:** mod for 26.1 to 26.4.1, in addition to 1.19.2 to 1.21.11.
 - **Servers:** your own server list with live ping, player count and version. “Join” starts Minecraft and connects directly.
 - **Worlds and backups:** back up and restore worlds with one click (an existing world is never deleted), optionally automatic before launch.
 - **Photos:** screenshot gallery with full-size view and delete.
@@ -49,7 +49,7 @@ Default location if you don't choose one: `%APPDATA%\.deadsky` (Windows), `~/Lib
 Run `DeadSky-Client.exe --setup` to choose a new location (existing data is not moved).
 
 ### In game (DeadSky mod, Fabric)
-The mod is built for Minecraft 1.19.2, 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.11 and 26.1, 26.2, 26.3, 26.4 (neighbouring versions are covered too, see `MOD_COVERS` in `launcher.py`).
+The mod is built for Minecraft 1.19.2, 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.11 and 26.1, 26.2, 26.3, 26.4, 26.4.1 (neighbouring versions are covered too, see `MOD_COVERS` in `launcher.py`).
 - **Right Shift** opens the DeadSky menu. Right-click a module to open its settings.
 - **HUD and info:** FPS, coordinates, CPS, ping, keystrokes, armor with durability, items, clock, biome, light level and more; movable in the **HUD editor**.
 - **PvP (fair):** combo counter, attack cooldown, combat timer, kill stats, supply display, ender pearl timer, effect display, low-health warning.

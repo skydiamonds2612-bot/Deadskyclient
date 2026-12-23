@@ -28,7 +28,7 @@ Für Mac und Linux gibt es `DeadSky-Client-macos.zip` und `DeadSky-Client-linux`
 ## Neu in v3
 - **Automatische Updates:** Der Launcher aktualisiert sich selbst, du musst nie wieder eine neue `.exe` herunterladen.
 - **Sprache:** Deutsch oder English, Auswahl beim ersten Start.
-- **Minecraft 26.x:** Mod für 26.1 bis 26.4, zusätzlich zu 1.19.2 bis 1.21.11.
+- **Minecraft 26.x:** Mod für 26.1 bis 26.4.1, zusätzlich zu 1.19.2 bis 1.21.11.
 - **Server:** eigene Serverliste mit Live-Ping, Spielerzahl und Version. „Beitreten“ startet Minecraft und verbindet direkt.
 - **Welten und Backups:** Welten mit einem Klick sichern und wiederherstellen (eine vorhandene Welt wird dabei nie gelöscht), optional automatisch vor dem Spielstart.
 - **Fotos:** Screenshot-Galerie mit Großansicht und Löschen.
@@ -49,7 +49,7 @@ Standard-Ort ohne Auswahl: `%APPDATA%\.deadsky` (Windows), `~/Library/Applicatio
 Mit `DeadSky-Client.exe --setup` kann man den Ort neu wählen (vorhandene Daten werden nicht verschoben).
 
 ### Im Spiel (DeadSky-Mod, Fabric)
-Die Mod gibt es für Minecraft 1.19.2, 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.11 sowie 26.1, 26.2, 26.3 und 26.4 (Nachbarversionen werden mit abgedeckt, siehe `MOD_COVERS` in `launcher.py`).
+Die Mod gibt es für Minecraft 1.19.2, 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.11 sowie 26.1, 26.2, 26.3, 26.4 und 26.4.1 (Nachbarversionen werden mit abgedeckt, siehe `MOD_COVERS` in `launcher.py`).
 - **Rechts-Shift** öffnet das DeadSky-Menü. Rechtsklick auf ein Modul öffnet dessen Einstellungen.
 - **HUD und Info:** FPS, Koordinaten, CPS, Ping, Tasten, Rüstung mit Haltbarkeit, Items, Uhrzeit, Biom, Lichtstufe und mehr; verschiebbar im **HUD-Editor**.
 - **PvP (fair):** Combo-Zähler, Angriffs-Cooldown, Kampf-Timer, Kill-Statistik, Vorrats-Anzeige, Perlen-Timer, Effekt-Anzeige, Warnung bei wenig Leben.
