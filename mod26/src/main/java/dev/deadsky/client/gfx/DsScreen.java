@@ -89,12 +89,17 @@ public abstract class DsScreen extends Screen {
         return false;
     }
 
+    /** Maustaste in der klassischen Zaehlweise (0 links, 1 rechts, 2 Mitte). Ab 26.4 zaehlt Minecraft anders, dort ersetzt der Build den Rumpf. */
+    private static int btn(MouseButtonEvent c) {
+        return c.button();
+    }
+
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        lastEvent = "Klick " + (int) click.x() + "," + (int) click.y() + " (Fenster " + this.width + "x" + this.height + ") Taste " + click.button();
+        lastEvent = "Klick " + (int) click.x() + "," + (int) click.y() + " (Fenster " + this.width + "x" + this.height + ") Taste " + btn(click) + " (roh " + click.button() + ")";
         // Position aus dem Zeichnen verwenden (immer in Menue-Koordinaten), falls vorhanden
         double[] p = resolve(click.x(), click.y());
-        boolean r = onClick(p[0], p[1], click.button());
+        boolean r = onClick(p[0], p[1], btn(click));
         lastEvent += r ? " -> verarbeitet" : " -> nicht getroffen";
         return r || super.mouseClicked(click, doubled);
     }
@@ -102,13 +107,13 @@ public abstract class DsScreen extends Screen {
     @Override
     public boolean mouseDragged(MouseButtonEvent click, double dx, double dy) {
         double[] p = resolve(click.x(), click.y());
-        return onDrag(p[0], p[1], click.button(), dx, dy) || super.mouseDragged(click, dx, dy);
+        return onDrag(p[0], p[1], btn(click), dx, dy) || super.mouseDragged(click, dx, dy);
     }
 
     @Override
     public boolean mouseReleased(MouseButtonEvent click) {
         double[] p = resolve(click.x(), click.y());
-        return onRelease(p[0], p[1], click.button()) || super.mouseReleased(click);
+        return onRelease(p[0], p[1], btn(click)) || super.mouseReleased(click);
     }
 
     @Override
