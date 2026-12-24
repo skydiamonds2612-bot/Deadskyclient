@@ -29,6 +29,10 @@ public abstract class DsScreen extends Screen {
             trackY = my;
         }
         // Diagnose-Zeile (Testphase): zeigt Mausposition und den letzten Klick, die dieses Menue erhalten hat.
+        // Nur im Beta-Modus sichtbar, normale Spieler sehen sie nicht.
+        if (!dev.deadsky.client.Beta.enabled()) {
+            return;
+        }
         try {
             context.text(net.minecraft.client.Minecraft.getInstance().font,
                     "Maus " + mx + "," + my + " | " + lastEvent, 2, 2, 0x88FFFFFF, false);
@@ -37,13 +41,20 @@ public abstract class DsScreen extends Screen {
         }
     }
 
-    /** Klickposition in Menue-Koordinaten: gemerkte Zeichenposition, sonst Ereignis, sonst auf GUI-Skalierung umgerechnet. */
+    /**
+     * Klickposition in Menue-Koordinaten. Das Ereignis selbst ist am genauesten (es ist die Stelle, an der wirklich geklickt wurde);
+     * die zuletzt gezeichnete Mausposition kann einen Frame alt sein und bei schnellen Mausbewegungen knapp danebenliegen.
+     * Nur wenn das Ereignis keine gueltige Position hat (26.4 meldet das, wenn die Maus unterdrueckt ist), gilt die gemerkte
+     * Position, zuletzt die auf GUI-Skalierung umgerechnete Ereignisposition.
+     */
     private double[] resolve(double ex, double ey) {
+        if (ex >= 0 && ey >= 0 && ex <= this.width && ey <= this.height) {
+            trackX = ex;
+            trackY = ey;
+            return new double[] {ex, ey};
+        }
         if (trackX >= 0 && trackY >= 0) {
             return new double[] {trackX, trackY};
-        }
-        if (ex >= 0 && ey >= 0 && ex <= this.width && ey <= this.height) {
-            return new double[] {ex, ey};
         }
         double sc = 1.0;
         try {

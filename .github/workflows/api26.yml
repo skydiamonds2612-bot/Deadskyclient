@@ -30,5 +30,9 @@ jobs:
           J() { for c in "$@"; do echo "##### $c"; javap -cp "$CP" -public "$c" 2>&1 | head -400; done; }
           { for j in $(find ~/.gradle -name "fabric-screen-api-v1*.jar" ! -name "*sources*") $(find ~/.gradle -name "fabric-rendering-v1*.jar" ! -name "*sources*"); do echo "JAR $j"; for c in 'net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$AfterExtract' net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement; do javap -public -cp "$j:$MC" "$c" 2>&1 | grep -E 'abstract|not found'; done; done; } > /tmp/o/api2.txt 2>&1
           echo '=====BEGIN'; cat /tmp/o/api2.txt; echo '=====END'
+          echo '=====MOUSEBEGIN'
+          for c in net.minecraft.client.input.MouseButtonEvent net.minecraft.client.input.MouseButtonInfo net.minecraft.client.input.InputWithModifiers; do echo "##### $c"; javap -c -p -cp "$CP" "$c" 2>&1 | head -150; done
+          echo "##### MouseHandler.onButton"; javap -c -p -cp "$CP" net.minecraft.client.MouseHandler 2>&1 | sed -n '/void onButton/,/^$/p' | head -220
+          echo '=====MOUSEEND'
       - uses: actions/upload-artifact@v4
         with: { name: api26, path: /tmp/o }
