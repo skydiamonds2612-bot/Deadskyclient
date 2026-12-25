@@ -349,6 +349,11 @@ jobs:
         with:
           pattern: DeadSky-Client-*
           path: out
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: deadsky-mod-*
+          merge-multiple: true
+          path: modjars
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -366,8 +371,12 @@ jobs:
           else
             echo "Hinweis: macOS-Build fehlt (Runner nicht verfuegbar) - Release ohne Mac-Datei."
           fi
+          for j in modjars/deadsky-client-*.jar; do
+            case "$j" in *-sources.jar|*-dev.jar) continue;; esac
+            cp "$j" . && FILES="$FILES $(basename "$j")"
+          done
           sha256sum $FILES > SHA256SUMS.txt
           FILES="$FILES SHA256SUMS.txt"
           gh release create "v2.${{ github.run_number }}.${{ github.run_attempt }}" $FILES \
             --repo "$GITHUB_REPOSITORY" --title "DeadSky Client V2 (Build ${{ github.run_number }})" \
-            --notes "Windows: nur DeadSky-Client.exe herunterladen und starten. Alles Weitere wird beim ersten Start installiert."
+            --notes "Windows: nur DeadSky-Client.exe herunterladen und starten (unter 20 MB). Mod, Java und Minecraft werden beim ersten Start geladen."

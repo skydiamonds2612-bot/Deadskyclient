@@ -134,6 +134,7 @@ ASSETS = ROOT / "assets"
 RUNTIME = ROOT / "runtime"
 INSTANCES = ROOT / "instances"
 BUNDLED_MODS = app_dir() / "bundled_mods"
+MOD_CACHE = ROOT / "modcache"
 UI_DIR = app_dir() / "ui"
 DEFAULT_VERSION = "1.21.1"
 CONFIG = ROOT / "launcher_config.json"
@@ -742,25 +743,71 @@ def _jar_key(p: Path):
     return m.group(1) if m else None
 
 
+def _mod_dirs():
+    """Orte, an denen DeadSky-Mod-Jars liegen: eingebaut (nur Entwickler-Builds) und der Nachlade-Ordner."""
+    return [BUNDLED_MODS, MOD_CACHE]
+
+
 def bundled_mod_jars(mc):
-    """Mitgelieferte Jar(s), die zur Minecraft-Version passen (auch wenn sie für eine Nachbarversion gebaut wurde)."""
-    if not BUNDLED_MODS.is_dir():
-        return []
+    """Vorhandene Jar(s), die zur Minecraft-Version passen (auch wenn sie für eine Nachbarversion gebaut wurde)."""
     keys = {k for k, covered in MOD_COVERS.items() if mc == k or mc in covered}
     keys.add(mc)
-    return sorted(p for p in BUNDLED_MODS.glob("deadsky-client-*.jar")
-                  if _jar_key(p) in keys and "sources" not in p.name and "dev" not in p.name)
+    out = []
+    for d in _mod_dirs():
+        if d.is_dir():
+            out += [p for p in d.glob("deadsky-client-*.jar")
+                    if _jar_key(p) in keys and "sources" not in p.name and "dev" not in p.name]
+    return sorted(out, key=lambda p: p.name)
 
 
 def bundled_versions():
+    """Versionen mit DeadSky-Mod. Die Programmdatei ist nur die Startdatei: Die Mod wird beim ersten Start
+    aus dem neuesten Release nachgeladen, daher gelten alle Versionen aus MOD_COVERS."""
     out = set()
-    if BUNDLED_MODS.is_dir():
-        for p in BUNDLED_MODS.glob("deadsky-client-*.jar"):
-            key = _jar_key(p)
-            if key and "sources" not in p.name:
-                out.add(key)
-                out.update(MOD_COVERS.get(key, []))
+    for covered in MOD_COVERS.values():
+        out.update(covered)
     return out
+
+
+def ensure_release_mod(mc, log):
+    """Laedt die zur Minecraft-Version passende DeadSky-Mod aus dem neuesten Release nach (einmalig, danach
+    nur wenn es eine neuere gibt). Ohne Internet bleibt eine schon geladene Jar nutzbar."""
+    keys = {k for k, covered in MOD_COVERS.items() if mc == k or mc in covered}
+    keys.add(mc)
+    try:
+        rel = fetch_json("https://api.github.com/repos/skydiamonds2612-bot/Deadskyclient/releases/latest")
+    except Exception as e:  # noqa: BLE001
+        if not bundled_mod_jars(mc):
+            log(f"DeadSky-Mod konnte nicht geladen werden (kein Internet?): {e}")
+        return
+    hits = []
+    for a in rel.get("assets", []):
+        name = a.get("name", "")
+        if name.startswith("deadsky-client-") and name.endswith(".jar") and "sources" not in name and "dev" not in name \
+                and _jar_key(Path(name)) in keys:
+            hits.append(a)
+    if not hits:
+        return
+    a = sorted(hits, key=lambda x: x["name"])[-1]
+    dest = MOD_CACHE / a["name"]
+    want = str(a.get("digest") or "")
+    want = want.removeprefix("sha256:").lower() if want.startswith("sha256:") else ""
+
+    def sha256_of(path):
+        h = hashlib.sha256()
+        h.update(path.read_bytes())
+        return h.hexdigest()
+
+    if dest.exists() and (not want or sha256_of(dest) == want):
+        return
+    log(f"Lade DeadSky-Mod: {a['name']}")
+    download(a["browser_download_url"], dest)
+    if want and sha256_of(dest) != want:
+        dest.unlink(missing_ok=True)
+        raise RuntimeError("DeadSky-Mod: Prüfsumme stimmt nicht überein")
+    for old in MOD_CACHE.glob("deadsky-client-*.jar"):
+        if old.name != dest.name and _jar_key(old) == _jar_key(dest):
+            old.unlink(missing_ok=True)
 
 
 def _same_file(a: Path, b: Path):
@@ -786,6 +833,10 @@ def install_bundled_mods(mc, mods: Path, log):
                 meta.pop(old.name, None)
             meta_save(mods, meta)
         return
+    try:
+        ensure_release_mod(mc, log)
+    except Exception as e:  # noqa: BLE001
+        log(f"DeadSky-Mod konnte nicht nachgeladen werden: {e}")
     jars = bundled_mod_jars(mc)
     if not jars:
         return
@@ -2709,8 +2760,8 @@ def selftest():
         check("pythonnet (clr)", lambda: __import__("clr").__name__)
     check("hub_client", lambda: __import__("hub_client").__name__)
     check("updater", lambda: __import__("updater").__name__)
-    jars = sorted(p.name for p in BUNDLED_MODS.glob("*.jar"))
-    lines.append("OK     bundled_mods: " + (", ".join(jars) if jars else "KEINE Mod-Jar eingebaut (nur Hinweis)"))
+    jars = sorted(p.name for p in BUNDLED_MODS.glob("*.jar")) if BUNDLED_MODS.is_dir() else []
+    lines.append("OK     bundled_mods: " + (", ".join(jars) if jars else "keine eingebaut - Mod wird beim ersten Start aus dem Release geladen"))
     check("ms_client_id", lambda: "vorhanden" if ms_builtin_id() else "nicht eingebaut (nur Hinweis)")
     out = Path(tempfile.gettempdir()) / "deadsky-selftest.txt"
     out.write_text("\n".join(lines) + f"\nERGEBNIS: {'OK' if ok else 'FEHLER'}\n", encoding="utf-8")

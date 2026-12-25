@@ -43,11 +43,12 @@ icon = {"win32": "assets/icon.ico", "darwin": "assets/icon.icns"}.get(sys.platfo
 if icon and Path(icon).exists():
     cmd[-1:-1] = ["--icon", icon]          # Symbol auf dem Desktop, in der Taskleiste und im Task-Manager
 cmd[-1:-1] = ["--add-data", f"ui{sep}ui"]
-if list(Path("bundled_mods").glob("*.jar")):
+# Die Programmdatei ist nur die Startdatei (unter 20 MB). Die DeadSky-Mod wird beim ersten Start aus dem
+# neuesten GitHub-Release nachgeladen. Nur mit --with-mods (lokale Tests ohne Internet) wird sie eingebaut.
+if "--with-mods" in sys.argv and list(Path("bundled_mods").glob("*.jar")):
     cmd[-1:-1] = ["--add-data", f"bundled_mods{sep}bundled_mods"]
 else:
-    print("Hinweis: bundled_mods/ enthält keine .jar - der DeadSky-Mod wird NICHT eingebaut "
-          "(erst 'gradle build' in mod/ ausführen und die Jar dorthin kopieren).")
+    print("Hinweis: Mod-Jars werden nicht eingebaut, sie werden beim ersten Start nachgeladen.")
 
 if Path("ms_client_id.txt").exists():
     cmd[-1:-1] = ["--add-data", f"ms_client_id.txt{sep}."]
@@ -65,4 +66,8 @@ else:
     print("Hinweis: cf_key.txt fehlt - CurseForge braucht dann einen eigenen API-Key des Nutzers.")
 
 subprocess.check_call(cmd)
+if not ONEDIR and "--with-mods" not in sys.argv:
+    exe = next((p for p in Path("dist").glob("DeadSky-Client*") if p.is_file()), None)
+    if exe and exe.stat().st_size > 20 * 1000 * 1000:
+        sys.exit(f"FEHLER: {exe.name} ist {exe.stat().st_size / 1e6:.1f} MB gross - die Startdatei muss unter 20 MB bleiben.")
 print("\nFertig: siehe Ordner dist/")
